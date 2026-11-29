@@ -2,8 +2,6 @@ package app.waqti.amana;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.widget.TextView;
 import android.webkit.RenderProcessGoneDetail;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -29,7 +27,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        installCrashLogger();
 
         String act = cleanAction(getIntent());
         if (!act.isEmpty()) {
@@ -65,37 +62,6 @@ public class MainActivity extends Activity {
         }
 
         AlarmScheduler.scheduleNext(this);
-        showLastErrorIfAny();
-    }
-
-    /** Saves any crash's stack trace so the next launch can show it. */
-    private void installCrashLogger() {
-        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
-        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
-            try {
-                AlarmScheduler.prefs(getApplicationContext()).edit()
-                        .putString("lastError", android.util.Log.getStackTraceString(e))
-                        .commit();
-            } catch (Throwable ignored) {
-            }
-            if (prev != null) prev.uncaughtException(t, e);
-        });
-    }
-
-    private void showLastErrorIfAny() {
-        SharedPreferences p = AlarmScheduler.prefs(this);
-        String err = p.getString("lastError", null);
-        if (err == null) return;
-        p.edit().remove("lastError").apply();
-        TextView tv = new TextView(this);
-        tv.setText(err);
-        tv.setTextIsSelectable(true);
-        tv.setTextSize(11);
-        tv.setPadding(32, 32, 32, 32);
-        android.widget.ScrollView sv = new android.widget.ScrollView(this);
-        sv.addView(tv);
-        new AlertDialog.Builder(this).setTitle("سجل خطأ - صوّره وابعته").setView(sv)
-                .setPositiveButton("حسناً", null).show();
     }
 
     @Override
