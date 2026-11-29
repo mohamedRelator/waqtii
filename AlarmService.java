@@ -92,11 +92,14 @@ public class AlarmService extends Service {
         SharedPreferences p = AlarmScheduler.prefs(this);
         String tone = p.getString("tone", "chime");
         String adhanUri = p.getString("adhanUri", null);
-        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && "prayer".equals(kind);
+        String asset = p.getString("adhanAsset", "");
+        boolean haveAsset = asset != null && !asset.isEmpty();
+        boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null) && "prayer".equals(kind);
 
         boolean started = false;
         if (useAdhan) {
-            started = start(Uri.parse(adhanUri), false);
+            if (haveAsset) started = startAsset(asset);
+            if (!started && adhanUri != null) started = start(Uri.parse(adhanUri), false);
         }
         if (!started) {
             useAdhan = false;
@@ -115,6 +118,28 @@ public class AlarmService extends Service {
                     .build());
             mp.setDataSource(this, uri);
             mp.setLooping(loop);
+            mp.setOnCompletionListener(m -> finishAlarm());
+            mp.prepare();
+            mp.start();
+            player = mp;
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Plays one of the muezzin recordings bundled in the app's assets. */
+    private boolean startAsset(String path) {
+        try {
+            android.content.res.AssetFileDescriptor afd = getAssets().openFd(path);
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            mp.setLooping(false);
             mp.setOnCompletionListener(m -> finishAlarm());
             mp.prepare();
             mp.start();

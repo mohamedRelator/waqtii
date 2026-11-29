@@ -288,6 +288,13 @@ textarea{resize:vertical;line-height:1.7}
 .vl .m small{color:var(--ink2);font-size:12px;direction:ltr;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vl .x{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--hi);padding:6px}
 .vempty{color:var(--ink2);text-align:center;padding:24px 0}
+.mu{display:grid;gap:8px}
+.mu-row{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 10px}
+.mu-row[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.mu-pick{flex:1;display:flex;align-items:center;gap:10px;background:transparent;border:0;text-align:start;font-size:15px;min-height:44px;cursor:pointer;color:var(--ink);font-family:inherit}
+.mu-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink2);flex:none}
+.mu-row[aria-checked="true"] .mu-dot{border-color:var(--accent);background:radial-gradient(var(--accent) 45%,transparent 50%)}
+.mu-play{min-width:72px}
 </style>
 </head>
 <body>
@@ -440,6 +447,11 @@ textarea{resize:vertical;line-height:1.7}
         <div class="field"><label for="sleep">موعد النوم</label><input id="sleep" type="time" value="22:30"></div>
         <div class="field"><label for="iqama">من الأذان للإقامة</label><select id="iqama"></select></div>
       </div>
+      <fieldset class="field" id="muBox">
+        <legend>اختر المؤذن</legend>
+        <div class="mu" id="muList" role="radiogroup" aria-label="المؤذن"></div>
+        <p class="hint" id="muInfo"></p>
+      </fieldset>
       <fieldset class="field">
         <legend>نغمة التنبيه</legend>
         <div class="radios" id="toneRadios"></div>
@@ -515,6 +527,7 @@ textarea{resize:vertical;line-height:1.7}
 
 <script src="quran.js"></script>
 <script src="adhkar.js"></script>
+<script src="adhan.js"></script>
 <script>
 /*<core>*/
 const RAD=Math.PI/180;
@@ -762,7 +775,7 @@ function chime(){
     os.start(t+o); os.stop(t+o+1.5);
   });
 }
-let adhanRaw=null, adhanBuf=null, adhanName='', adhanSrc=null;
+let adhanRaw=null, adhanBuf=null, adhanName='', adhanSrc=null, adhanEl=null;
 function idb(){
   return new Promise((res,rej)=>{
     try{
@@ -793,13 +806,14 @@ async function decodeAdhan(){
 }
 function playAdhan(){
   stopAdhan();
+  if(S.adhanId){ try{ const a=new Audio(S.adhanId); adhanEl=a; a.play().catch(()=>{}); return true; }catch(e){} }
   if(!AC||!adhanBuf) return false;
   const s=AC.createBufferSource();
   s.buffer=adhanBuf; s.connect(AC.destination); s.start();
   adhanSrc=s; s.onended=()=>{ if(adhanSrc===s) adhanSrc=null };
   return true;
 }
-function stopAdhan(){ if(adhanSrc){ try{adhanSrc.stop()}catch(e){} adhanSrc=null } }
+function stopAdhan(){ if(adhanSrc){ try{adhanSrc.stop()}catch(e){} adhanSrc=null } if(adhanEl){ try{adhanEl.pause()}catch(e){} adhanEl=null } }
 function startChime(force){
   stopChime();
   if(!soundOn) return;
@@ -1181,16 +1195,48 @@ $('#qLead').addEventListener('change',e=>{ S.qiyam.lead=+e.target.value; saveAll
 $('#qWird').addEventListener('input',e=>{ S.qiyam.wird=e.target.value; saveAll(); });
 $('#qDuas').addEventListener('input',e=>{ S.qiyam.duas=e.target.value; saveAll(); });
 
+/* muezzin list: listen, then pick the one used for the prayer alert */
+const ADHANS=Array.isArray(window.ADHANS)?window.ADHANS:[];
+let muAudio=null, muPlaying=null;
+function muStop(){ if(muAudio){ try{muAudio.pause()}catch(e){} muAudio=null } muPlaying=null; }
+function renderMu(){
+  const sel=(S.tone==='adhan'&&S.adhanId)?S.adhanId:'';
+  const row=(id,name,play)=>'<div class="mu-row" role="radio" aria-checked="'+(sel===id)+'" data-id="'+esc(id)+'"><button class="mu-pick" type="button" data-a="pick"><span class="mu-dot"></span><span>'+esc(name)+'</span></button>'
+    +(play?'<button class="mini-btn mu-play" type="button" data-a="play">'+(muPlaying===id?'إيقاف':'استمع')+'</button>':'')+'</div>';
+  $('#muList').innerHTML=row('','الجرس الهادئ (افتراضي)',false)+ADHANS.map(a=>row(a.f,a.n,true)).join('');
+  $('#muInfo').textContent=ADHANS.length?'اضغط «استمع» لتسمع المؤذن، واضغط على الاسم لتختاره لتنبيه الصلاة.':'لم تُضَف تسجيلات مؤذنين لهذه النسخة بعد.';
+}
+$('#muList').addEventListener('click',e=>{
+  const row=e.target.closest('.mu-row'), b=e.target.closest('[data-a]'); if(!row||!b) return;
+  const id=row.dataset.id;
+  if(b.dataset.a==='play'){
+    if(muPlaying===id){ muStop(); renderMu(); return; }
+    muStop(); stopChime();
+    const a=new Audio(id); muAudio=a; muPlaying=id;
+    const fail=()=>{ if(muAudio===a){ muAudio=null; muPlaying=null; renderMu(); toast('تعذّر تشغيل الملف'); } };
+    a.onended=()=>{ if(muAudio===a){ muAudio=null; muPlaying=null; renderMu(); } };
+    a.onerror=fail; a.play().catch(fail);
+    renderMu(); return;
+  }
+  muStop();
+  const m=ADHANS.find(x=>x.f===id);
+  if(m){ S.tone='adhan'; S.adhanId=id; } else { S.tone='chime'; S.adhanId=''; }
+  if(NAT){ try{NAT.setAdhanAsset(m?m.f:'',m?m.n:'')}catch(err){} }
+  saveAll(); syncTone(); renderMu(); toast(m?'تم اختيار: '+m.n:'تم اختيار الجرس الهادئ');
+});
 /* alert tone */
 $('#toneRadios').innerHTML=[['chime','جرس هادئ'],['adhan','تنبيه من اختيارك']].map(([v,l])=>'<label class="chip"><input type="radio" name="tone" value="'+v+'"><span>'+l+'</span></label>').join('');
 function setInfo(m){ $('#adhanInfo').textContent=m }
 function syncTone(){
   for(const r of document.querySelectorAll('input[name=tone]')) r.checked=(r.value===S.tone);
-  setInfo(adhanName
+  const mu=(S.tone==='adhan'&&S.adhanId)?ADHANS.find(a=>a.f===S.adhanId):null;
+  setInfo(mu
+    ? 'المؤذن المختار: '+mu.n+'. يرنّ مرة واحدة عند التنبيه، ويقف عند الضغط على «تم» أو «إيقاف».'
+    : adhanName
     ? 'ملف التنبيه: '+adhanName+'. يعمل مرة واحدة وينتهي، أو يقف عند الضغط على «تم».'
     : 'لم تختر ملف تنبيه بعد، وإلى أن تختار يرنّ الجرس الهادئ. اختر النغمة أو الأذان اللي تحبه من ملفات موبايلك (mp3 أو m4a).');
 }
-$('#toneRadios').addEventListener('change',e=>{S.tone=e.target.value;saveAll()});
+$('#toneRadios').addEventListener('change',e=>{S.tone=e.target.value;saveAll();renderMu();syncTone()});
 $('#adhanFile').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];
   if(!f) return;
@@ -1200,7 +1246,8 @@ $('#adhanFile').addEventListener('change',async e=>{
     if(ensureAudio()){ soundOn=true; renderSound(); }
     await decodeAdhan();
     const ok=await idbPut({name:f.name,data:adhanRaw});
-    S.tone='adhan'; saveAll(); syncTone();
+    S.tone='adhan'; S.adhanId=''; if(NAT){ try{NAT.setAdhanAsset('','')}catch(_e){} }
+    saveAll(); syncTone(); renderMu();
     if(!ok) setInfo('ملف التنبيه: '+f.name+'. لن يُحفظ بعد إغلاق الصفحة، اختره مرة أخرى عند الفتح.');
   }catch(err){ setInfo('تعذّر قراءة الملف.') }
   e.target.value='';
@@ -1211,7 +1258,8 @@ $('#adhanTest').addEventListener('click',async()=>{ if(NAT){ NAT.test(); return;
   showAlert('dhuhr',Date.now()+S.lead*60000,true);
 });
 idbGet().then(v=>{ if(v&&v.data){adhanRaw=v.data;adhanName=v.name||''} syncTone(); });
-syncTone();
+syncTone(); renderMu();
+if(NAT&&S.tone==='adhan'&&S.adhanId){ const m0=ADHANS.find(x=>x.f===S.adhanId); try{NAT.setAdhanAsset(m0?m0.f:'',m0?m0.n:'')}catch(_e){} }
 
 /* which day the planner shows: after Isha it opens on tomorrow */
 let planDay=0;

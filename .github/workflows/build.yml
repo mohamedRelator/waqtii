@@ -26,6 +26,7 @@ jobs:
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
           mv ic_launcher_fg.xml ic_stat.xml app/src/main/res/drawable/
           mv colors.xml app/src/main/res/values/
+          python3 tools/make_adhan.py adhan app/src/main/assets
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4

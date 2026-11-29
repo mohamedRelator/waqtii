@@ -125,6 +125,18 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Chooses one of the bundled muezzin recordings (empty path = none). */
+        @JavascriptInterface
+        public void setAdhanAsset(String path, String name) {
+            try {
+                AlarmScheduler.prefs(MainActivity.this).edit()
+                        .putString("adhanAsset", path == null ? "" : path)
+                        .putString("adhanAssetName", name == null ? "" : name)
+                        .apply();
+            } catch (Exception ignored) {
+            }
+        }
+
         @JavascriptInterface
         public String getLaunchAction() {
             String a = pendingAction;
