@@ -228,15 +228,20 @@ textarea{resize:vertical;line-height:1.7}
 .mini{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent);color:var(--on-accent);border-radius:14px;padding:10px 16px;border:0;cursor:pointer;font-weight:600;width:calc(100% - 24px);max-width:596px;margin-inline:auto}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13.5px}
 .cele{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:16px}
-.cele i{position:absolute;top:-24px;border-radius:2px;opacity:0;animation-name:celefall;animation-timing-function:ease-in;animation-fill-mode:forwards}
-@keyframes celefall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),108vh) rotate(var(--r))}}
-.cele-card{position:relative;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:20px;padding:22px 26px;text-align:center;width:min(86vw,360px);box-shadow:0 10px 40px rgba(0,0,0,.28);animation:celepop .45s cubic-bezier(.2,1.3,.4,1)}
-@keyframes celepop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
-.cele-t{font-family:var(--font-display);font-size:34px;font-weight:700;color:var(--accent);line-height:1.3}
-.cele-m{font-size:16px;margin-top:4px;text-wrap:balance}
-.cele-s{font-size:13.5px;color:var(--ink2);margin-top:8px;overflow-wrap:anywhere}
-.cele-n{font-size:13px;color:var(--accent);margin-top:6px;font-weight:600}
-@media (prefers-reduced-motion:reduce){.cele-card{animation:none}}
+.cele i{position:absolute;bottom:-20px;opacity:0;animation-name:celeshoot;animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-fill-mode:forwards}
+.cele i.r{border-radius:50%}
+.cele i.s{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+@keyframes celeshoot{0%{opacity:1;transform:translate(0,0) rotate(0)}45%{opacity:1;transform:translate(calc(var(--dx)*.6),calc(var(--up)*-1)) rotate(calc(var(--r)*.5))}100%{opacity:1;transform:translate(var(--dx),30vh) rotate(var(--r))}}
+.cele-card{pointer-events:auto;position:relative;width:min(88vw,380px);padding:24px 22px 20px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(135deg,#d9366a,#e07b00 35%,#0d9a72 70%,#2a78c9);background-size:300% 300%;box-shadow:0 14px 50px rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.55);animation:celepop .55s cubic-bezier(.2,1.5,.4,1),celehue 3s ease-in-out infinite alternate}
+@keyframes celepop{from{opacity:0;transform:scale(.55) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes celehue{from{background-position:0% 50%}to{background-position:100% 50%}}
+.cele-e{font-size:64px;line-height:1.1;display:inline-block;animation:celebounce .8s ease-in-out infinite alternate}
+@keyframes celebounce{from{transform:translateY(0) rotate(-8deg) scale(1)}to{transform:translateY(-12px) rotate(8deg) scale(1.12)}}
+.cele-t{font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1.3;margin-top:4px;text-shadow:0 2px 0 rgba(0,0,0,.28);text-wrap:balance}
+.cele-m{font-size:16px;font-weight:500;line-height:1.75;margin-top:6px;text-shadow:0 1px 0 rgba(0,0,0,.28);text-wrap:balance}
+.cele-s{display:inline-block;max-width:100%;margin-top:12px;background:rgba(255,255,255,.92);color:#1d2b2f;border-radius:99px;padding:3px 14px;font-size:13.5px;overflow-wrap:anywhere}
+.cele-n{margin-top:8px;font-size:14px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.28)}
+@media (prefers-reduced-motion:reduce){.cele-card,.cele-e{animation:none}}
 .awact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 
 /* priority colours: high red, medium orange, low yellow */
@@ -1375,25 +1380,38 @@ function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTim
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
 /* ---- celebration when a task is completed ---- */
-const CEL_MSGS=['ما شاء الله، أنجزت مهمة جديدة','بارك الله في وقتك وجهدك','أحسنت، تقبّل الله منك','واصل، فالقليل الدائم أحب إلى الله','جعله الله في ميزان حسناتك','خطوة جديدة في سبيل رضا الله'];
-let celT=null;
+const CEL=[
+  {e:'🎉',t:'عاش يا جامد!',m:'استمر وكمل، هتوصل بس ما تستسلمش'},
+  {e:'🏆',t:'برافو عليك والله!',m:'نفسك عايزة تهزمك؟ جاهدها وما تخليهاش تسيطر عليك'},
+  {e:'🔥',t:'يا سلام عليك!',m:'اللي بيبدأ بيوصل، كمّل وربنا يبارك في وقتك'},
+  {e:'💪',t:'كده تمام يا بطل!',m:'غلبت الكسل مرة، وتقدر تغلبه كل مرة'},
+  {e:'🚀',t:'جامد جداً!',m:'خطوة كمان وقرّبت من هدفك'},
+  {e:'🌟',t:'إيه الجمال ده!',m:'بارك الله في وقتك وهمّتك'},
+  {e:'🥳',t:'أسطورة والله!',m:'«وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا»'},
+  {e:'👏',t:'تصفيق حار!',m:'القليل الدائم أحب إلى الله من الكثير المنقطع، كمّل'}
+];
+let celT=null, celLast=-1;
+function celHide(){ const el=$('#cele'); if(!el) return; el.hidden=true; el.innerHTML=''; clearTimeout(celT); }
 function celebrate(title){
   const el=$('#cele'); if(!el) return;
   const n=T.filter(x=>x.done&&x.doneOn===todayKey()).length;
-  const msg=CEL_MSGS[Math.floor(Math.random()*CEL_MSGS.length)];
+  let k; do{ k=Math.floor(Math.random()*CEL.length); }while(k===celLast&&CEL.length>1);
+  celLast=k; const c=CEL[k];
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   let conf='';
   if(!reduce){
-    const cols=['--accent','--sun','--hi','--lo','--mid'];
-    for(let i=0;i<44;i++){
-      const w=6+Math.random()*7;
-      conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+w.toFixed(1)+'px;height:'+(w*1.6).toFixed(1)+'px;background:var('+cols[i%5]+');animation-delay:'+(Math.random()*0.5).toFixed(2)+'s;animation-duration:'+(1.8+Math.random()*1.4).toFixed(2)+'s;--dx:'+((Math.random()*2-1)*60).toFixed(0)+'px;--r:'+(Math.random()*360).toFixed(0)+'deg"></i>';
+    const cols=['#ff4d6d','#ffb703','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'], kinds=['','r','s'];
+    for(let i=0;i<90;i++){
+      const left=i%2===0, w=7+Math.random()*9, dx=(60+Math.random()*190)*(left?1:-1);
+      conf+='<i class="'+kinds[i%3]+'" style="'+(left?'left:0':'right:0')+';width:'+w.toFixed(1)+'px;height:'+(kinds[i%3]?w:w*1.7).toFixed(1)+'px;background:'+cols[i%6]+';animation-delay:'+(Math.random()*0.35).toFixed(2)+'s;animation-duration:'+(2.2+Math.random()*1.6).toFixed(2)+'s;--dx:'+dx.toFixed(0)+'px;--up:'+(45+Math.random()*40).toFixed(0)+'vh;--r:'+((Math.random()*2-1)*900).toFixed(0)+'deg"></i>';
     }
   }
-  el.innerHTML=conf+'<div class="cele-card"><div class="cele-t">أحسنت!</div><div class="cele-m">'+esc(msg)+'</div><div class="cele-s">«'+esc(title||'')+'»</div>'+(n>1?'<div class="cele-n">أنجزت اليوم '+AR(n)+' مهام</div>':'')+'</div>';
-  el.hidden=false; buzz([20,40,20,40,80]);
-  clearTimeout(celT); celT=setTimeout(()=>{ el.hidden=true; el.innerHTML=''; },3200);
+  el.innerHTML=conf+'<div class="cele-card"><div class="cele-e">'+c.e+'</div><div class="cele-t">'+c.t+'</div><div class="cele-m">'+c.m+'</div><div class="cele-s">«'+esc(title||'')+'»</div>'+(n>1?'<div class="cele-n">أنجزت اليوم '+AR(n)+' مهام، كمّل!</div>':'')+'</div>';
+  el.hidden=false; buzz([30,50,30,50,120]);
+  try{ if(window.celebrateSound) window.celebrateSound(c.t); }catch(e){}
+  clearTimeout(celT); celT=setTimeout(celHide,4800);
 }
+{ const ce=$('#cele'); if(ce) ce.addEventListener('click',e=>{ if(e.target.closest('.cele-card')) celHide(); }); }
 
 /* sub navigation */
 function setAw(name){
@@ -1657,8 +1675,21 @@ const SND={
   count:()=>tone(1250,.03,'triangle',.18),                                    // dhikr counter
   done:()=>{tone(660,.08,'sine',.16);tone(830,.08,'sine',.16,.08);tone(990,.14,'sine',.16,.16)},
   page:()=>swish(),                                                           // mushaf page turn
-  del:()=>tone(240,.12,'sawtooth',.07)
+  del:()=>tone(240,.12,'sawtooth',.07),
+  cheer:()=>{                                                                 // task completed
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.16,'triangle',.2,i*.09));
+    tone(1046.5,.8,'triangle',.18,.38);tone(783.99,.8,'sine',.12,.38);tone(659.25,.8,'sine',.1,.38);
+    tone(700,.55,'sine',.09,.5,2000);
+    for(let i=0;i<30;i++) clapBurst(.45+Math.random()*1.6,.07+Math.random()*.1);
+  }
 };
+function clapBurst(when,vol){
+  const n=Math.floor(AC.sampleRate*.07),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=b;f.type='bandpass';f.frequency.value=1400+Math.random()*2200;f.Q.value=.8;g.gain.value=vol;
+  s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+when);
+}
 function kindOf(el){
   if(el.dataset.snd) return el.dataset.snd;
   if(el.closest('.seg')) return 'main';
@@ -1668,6 +1699,18 @@ function kindOf(el){
   return 'sub';
 }
 function play(k){ if(!X.snd) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); SND[k]&&SND[k](); }catch(e){} }
+/* celebration sound: fanfare + applause, then the phrase read aloud when the phone has an Arabic voice */
+try{ window.speechSynthesis&&window.speechSynthesis.getVoices(); }catch(e){}
+window.celebrateSound=function(text){
+  if(!X.snd) return;
+  setTimeout(()=>play('cheer'),120);
+  try{
+    const ss=window.speechSynthesis; if(!ss) return;
+    const v=ss.getVoices().find(v=>/^ar/i.test(v.lang)); if(!v) return;
+    const u=new SpeechSynthesisUtterance(text); u.voice=v; u.lang=v.lang; u.rate=1.05; u.pitch=1.2; u.volume=1;
+    setTimeout(()=>{ try{ ss.cancel(); ss.speak(u); }catch(e){} },900);
+  }catch(e){}
+};
 document.addEventListener('click',e=>{
   const el=e.target.closest('button,a,label,select,input[type=radio],input[type=checkbox],[data-snd]'); if(!el) return;
   if(el.id==='sdBtn'&&!X.snd) return;
