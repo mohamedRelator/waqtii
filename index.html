@@ -927,30 +927,37 @@ function renderTimeCard(plan,now,tom,tz){
   for(const it of plan.items) if(it.type==='prayer') prayer+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
   prayer=Math.round(prayer);
   const avail=Math.max(0,total-prayer);
-  const asked=Math.round(T.reduce((a,t)=>a+t.hours*60,0));
-  const used=Math.min(asked,avail), waste=avail-used, over=Math.max(0,asked-avail);
+  /* Only tasks the user has finished (ticked) today reduce the wasted time. */
+  const key=todayKey();
+  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(t.done&&t.doneOn===key?t.hours*60:0),0));
+  const done=Math.min(doneRaw,avail);
+  const waste=avail-done;                               /* everything not yet achieved */
+  const pend=Math.min(Math.round(plan.planned),waste);   /* planned but not finished: still counted as wasted */
+  const free=waste-pend;                                /* nothing planned for it */
   const C=2*Math.PI*52; let off=0;
   const seg=(v,c)=>{ if(v<=0) return ''; const l=v/total*C; const r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>'; off+=l; return r; };
   const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع وقت اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'
-    +seg(prayer,'var(--sun)')+seg(used,'var(--accent)')+seg(waste,'var(--hi)')
+    +seg(prayer,'var(--sun)')+seg(done,'var(--accent)')+seg(pend,'var(--mid)')+seg(free,'var(--hi)')
     +'<text x="70" y="64" font-size="11" style="fill:var(--ink2)">وقت ضائع</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
-  const leg='<ul class="tleg"><li><i style="background:var(--line)"></i>وقت اليوم كله<b class="num">'+dur(total)+'</b></li>'
-    +'<li><i style="background:var(--sun)"></i>الصلوات<b class="num">'+dur(prayer)+'</b></li>'
-    +'<li><i style="background:var(--accent)"></i>وقت مخطط<b class="num">'+dur(used)+'</b></li>'
-    +'<li><i style="background:var(--hi)"></i>وقت ضائع<b class="num">'+dur(waste)+'</b></li></ul>';
+  const row=(c,l,v)=>'<li><i style="background:'+c+'"></i>'+l+'<b class="num">'+dur(v)+'</b></li>';
+  const leg='<ul class="tleg">'+row('var(--line)','وقت اليوم كله',total)+row('var(--sun)','الصلوات',prayer)+row('var(--accent)','منجز',done)
+    +row('var(--mid)','مخطط لم يُنجز',pend)+row('var(--hi)','غير مخطط',free)+'</ul>';
   const day=tom?'بكرة':'اليوم';
+  const parts=[]; if(pend>0) parts.push(dur(pend)+' مخطط لسه ما أنجزتوش'); if(free>0) parts.push(dur(free)+' من غير خطة');
   let w;
-  if(over>0) w='<div class="twarn bad">خطتك أكبر من الوقت المتاح بـ '+dur(over)+'. قلّل الساعات أو أجّل مهمة.</div>';
-  else if(waste>=60) w='<div class="twarn bad">خلّي بالك! وقتك الضائع '+day+' '+dur(waste)+' (وقت ما كتبتش فيه خطة). أضف مهام أو أوراداً تستغله فيها.</div>';
-  else if(waste>0) w='<div class="twarn">وقتك الضائع '+day+' '+dur(waste)+'. استغله في مهمة أو ورد.</div>';
-  else w='<div class="twarn ok">ممتاز، وقتك كله مخطط '+day+'.</div>';
-  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w;
+  if(waste<=0) w='<div class="twarn ok">ممتاز، أنجزت كل وقتك '+day+'.</div>';
+  else if(waste>=60) w='<div class="twarn bad">خلّي بالك! وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'. بيقلّ أول ما تعلّم مهامك منجزة.</div>';
+  else w='<div class="twarn">وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'.</div>';
+  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w+'<p class="src" style="text-align:start">الوقت المخطط يفضل محسوباً ضائعاً لحد ما تعلّم المهمة منجزة.</p>';
   el.hidden=false;
 }
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
-  const plan=buildPlan({times:tom?D.tomorrow:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+(tom?864e5:0),tasks:T});
+  const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:T});
+  /* what does not fit in today's remaining time moves to tomorrow */
+  const spill=today.unplaced.map(u=>Object.assign({},u.task,{hours:u.rem/60,spill:true}));
+  const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:spill}):today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
   if(un>0) st+='<span>لم يتسع: <b class="num">'+dur(un)+'</b></span>';
@@ -963,7 +970,7 @@ function renderPlan(now,D){
       h+='<li class="tl prayer'+(past?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>الأذان</small></div><div class="tl-body"><div class="tl-name">صلاة '+NAMES[it.k]+'</div><div class="tl-sub num">الإقامة '+fmtTime(it.end,tz)+' · بلا مهام في هذا الوقت'+(on?' · تنبيه قبلها بـ '+S.lead+' د':'')+'</div></div></li>';
     }else if(it.type==='task'){
       const t=it.task;
-      h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+esc(t.title)+(it.cont?' (تكملة)':'')+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+'</div></div></li>';
+      h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+esc(t.title)+(it.cont?' (تكملة)':(t.spill?' (متبقي من اليوم)':''))+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+'</div></div></li>';
     }else if(it.type==='gap'){
       h+='<li class="tl gap"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">وقت حر</div><div class="tl-sub num">'+dur((it.end-it.start)/60000)+' للراحة أو الأهل أو ذكر</div></div></li>';
     }else{
@@ -972,7 +979,7 @@ function renderPlan(now,D){
   }
   $('#timeline').innerHTML=h;
   $('#unplaced').innerHTML=plan.unplaced.length
-    ? '<div class="unplaced"><b>لم يتسع اليوم:</b><ul>'+plan.unplaced.map(u=>'<li>'+esc(u.task.title)+' <span class="num">('+dur(u.rem)+')</span></li>').join('')+'</ul>رتّبها لبكرة أو قلّل ساعاتها.</div>'
+    ? '<div class="unplaced"><b>'+(tom?'لم يتسع بكرة:':'لم يتسع اليوم:')+'</b><ul>'+plan.unplaced.map(u=>'<li>'+esc(u.task.title)+' <span class="num">('+dur(u.rem)+')</span></li>').join('')+'</ul>'+(tom?'هتنتقل لليوم اللي بعده تلقائياً.':'اتنقلت تلقائياً لخطة بكرة.')+'</div>'
     : '';
 }
 function renderAll(now,D,nx){
@@ -1027,7 +1034,7 @@ $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
-  if(e.target.closest('.chk')) t.done=!t.done;
+  if(e.target.closest('.chk')){ t.done=!t.done; if(t.done) t.doneOn=todayKey(); else delete t.doneOn; }
   else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
   else return;
   saveAll(); renderTasks(); refresh();
@@ -1468,7 +1475,7 @@ function startTimer(id){
   tmrHid=false; lockScreen(); saveAll(); renderTasks(); updateTimer(Date.now());
 }
 function endTimer(markDone){
-  if(M&&markDone){ const t=T.find(x=>x.id===M.id); if(t) t.done=true; }
+  if(M&&markDone){ const t=T.find(x=>x.id===M.id); if(t){ t.done=true; t.doneOn=todayKey(); } }
   M=null; tmrHid=false; stopRing(); unlockScreen(); saveAll(); renderTasks(); refresh(); updateTimer(Date.now());
 }
 function updateTimer(now){
@@ -1512,6 +1519,7 @@ $('#tmrCancel').addEventListener('click',()=>endTimer(false));
 $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now()); });
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
+for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
 renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
