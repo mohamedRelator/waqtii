@@ -159,6 +159,17 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openUrl(String u) {
+            if (u == null || !(u.startsWith("http://") || u.startsWith("https://"))) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void keepScreen(boolean on) {
             runOnUiThread(() -> web.setKeepScreenOn(on));
         }
