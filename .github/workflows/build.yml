@@ -19,6 +19,8 @@ jobs:
           mkdir -p app/src/main/java/app/waqti/amana app/src/main/assets app/src/main/res/drawable app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values
           mv *.java app/src/main/java/app/waqti/amana/
           mv index.html app/src/main/assets/
+          mv quran.js app/src/main/assets/
+          if [ -f adhkar.js ]; then mv adhkar.js app/src/main/assets/; fi
           mv AndroidManifest.xml app/src/main/
           mv app-build.gradle app/build.gradle
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/

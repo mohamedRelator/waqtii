@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
     private static String cleanAction(Intent in) {
         if (in == null) return "";
         String a = in.getStringExtra("action");
-        if ("qiyam".equals(a) || "prayer".equals(a)) return a;
+        if ("qiyam".equals(a) || "prayer".equals(a) || "timer".equals(a)) return a;
         return "";
     }
 
@@ -156,6 +156,16 @@ public class MainActivity extends Activity {
             s.putExtra("title", "تنبيه تجريبي");
             s.putExtra("text", "هكذا سيبدو تنبيه الصلاة");
             startForegroundService(s);
+        }
+
+        @JavascriptInterface
+        public void stopAlarm() {
+            try {
+                Intent s = new Intent(MainActivity.this, AlarmService.class);
+                s.setAction(AlarmService.ACTION_STOP);
+                startService(s);
+            } catch (Exception ignored) {
+            }
         }
 
         @JavascriptInterface

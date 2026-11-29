@@ -90,7 +90,7 @@ public class AlarmService extends Service {
         SharedPreferences p = AlarmScheduler.prefs(this);
         String tone = p.getString("tone", "chime");
         String adhanUri = p.getString("adhanUri", null);
-        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && !"qiyam".equals(kind);
+        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && "prayer".equals(kind);
 
         boolean started = false;
         if (useAdhan) {
