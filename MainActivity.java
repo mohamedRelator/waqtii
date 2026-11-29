@@ -151,6 +151,11 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void test() {
+            // Second press stops the sound instead of starting it again.
+            if (AlarmService.running) {
+                stopService(new Intent(MainActivity.this, AlarmService.class));
+                return;
+            }
             Intent s = new Intent(MainActivity.this, AlarmService.class);
             s.putExtra("kind", "prayer");
             s.putExtra("title", "تنبيه تجريبي");

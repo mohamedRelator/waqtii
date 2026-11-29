@@ -46,7 +46,7 @@ public class AlarmService extends Service {
         String title = intent != null ? intent.getStringExtra("title") : null;
         String text = intent != null ? intent.getStringExtra("text") : null;
         if (kind == null) kind = "prayer";
-        if (title == null || title.isEmpty()) title = "وقتي أمانة";
+        if (title == null || title.isEmpty()) title = "ساعة صفا";
         if (text == null) text = "";
 
         createChannel();
@@ -92,7 +92,7 @@ public class AlarmService extends Service {
         SharedPreferences p = AlarmScheduler.prefs(this);
         String tone = p.getString("tone", "chime");
         String adhanUri = p.getString("adhanUri", null);
-        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && !"qiyam".equals(kind);
+        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && "prayer".equals(kind);
 
         boolean started = false;
         if (useAdhan) {
