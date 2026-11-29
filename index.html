@@ -227,6 +227,16 @@ textarea{resize:vertical;line-height:1.7}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mini{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent);color:var(--on-accent);border-radius:14px;padding:10px 16px;border:0;cursor:pointer;font-weight:600;width:calc(100% - 24px);max-width:596px;margin-inline:auto}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13.5px}
+.cele{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:16px}
+.cele i{position:absolute;top:-24px;border-radius:2px;opacity:0;animation-name:celefall;animation-timing-function:ease-in;animation-fill-mode:forwards}
+@keyframes celefall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),108vh) rotate(var(--r))}}
+.cele-card{position:relative;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:20px;padding:22px 26px;text-align:center;width:min(86vw,360px);box-shadow:0 10px 40px rgba(0,0,0,.28);animation:celepop .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes celepop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.cele-t{font-family:var(--font-display);font-size:34px;font-weight:700;color:var(--accent);line-height:1.3}
+.cele-m{font-size:16px;margin-top:4px;text-wrap:balance}
+.cele-s{font-size:13.5px;color:var(--ink2);margin-top:8px;overflow-wrap:anywhere}
+.cele-n{font-size:13px;color:var(--accent);margin-top:6px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.cele-card{animation:none}}
 .awact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 
 /* priority colours: high red, medium orange, low yellow */
@@ -267,7 +277,7 @@ textarea{resize:vertical;line-height:1.7}
 .mus-bar .btn{min-height:40px;padding:6px 12px}
 .mus-bar input{width:64px;text-align:center}
 .mus-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);padding:0 6px}
-.mpage{position:relative;background:var(--paper);color:var(--paper-ink);border:2px solid var(--gold);border-radius:10px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--paper-line),0 2px 14px rgba(0,0,0,.12);padding:20px 18px 14px;height:calc(100dvh - 255px);min-height:380px;overflow:hidden;text-align:justify;font-family:'Amiri Quran','Amiri',serif;line-height:2.15;touch-action:pan-y}
+.mpage{position:relative;background:var(--paper);color:var(--paper-ink);border:2px solid var(--gold);border-radius:10px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--paper-line),0 2px 14px rgba(0,0,0,.12);padding:28px 26px 34px;height:calc(100dvh - 255px);min-height:380px;overflow:hidden;text-align:justify;font-family:'Amiri Quran','Amiri',serif;line-height:2.15;touch-action:pan-y}
 .mpage.go-n{animation:pgn .28s ease}.mpage.go-p{animation:pgp .28s ease}
 @keyframes pgn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes pgp{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
@@ -497,6 +507,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <button class="mini" id="tmrMini" type="button" hidden><span id="tmrMiniT"></span><span class="num" id="tmrMiniC"></span></button>
+  <div class="cele" id="cele" hidden role="status" aria-live="polite"></div>
   <div class="toast" id="toast" hidden role="status"></div>
 
   <section id="tab-quran" hidden></section>
@@ -1048,7 +1059,7 @@ $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
-  if(e.target.closest('.chk')){ t.done=!t.done; if(t.done) t.doneOn=todayKey(); else delete t.doneOn; }
+  if(e.target.closest('.chk')){ t.done=!t.done; if(t.done){ t.doneOn=todayKey(); celebrate(t.title); } else delete t.doneOn; }
   else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
   else return;
   saveAll(); renderTasks(); refresh();
@@ -1362,6 +1373,27 @@ let toastT=null;
 function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},1800)}
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
+/* ---- celebration when a task is completed ---- */
+const CEL_MSGS=['ما شاء الله، أنجزت مهمة جديدة','بارك الله في وقتك وجهدك','أحسنت، تقبّل الله منك','واصل، فالقليل الدائم أحب إلى الله','جعله الله في ميزان حسناتك','خطوة جديدة في سبيل رضا الله'];
+let celT=null;
+function celebrate(title){
+  const el=$('#cele'); if(!el) return;
+  const n=T.filter(x=>x.done&&x.doneOn===todayKey()).length;
+  const msg=CEL_MSGS[Math.floor(Math.random()*CEL_MSGS.length)];
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let conf='';
+  if(!reduce){
+    const cols=['--accent','--sun','--hi','--lo','--mid'];
+    for(let i=0;i<44;i++){
+      const w=6+Math.random()*7;
+      conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+w.toFixed(1)+'px;height:'+(w*1.6).toFixed(1)+'px;background:var('+cols[i%5]+');animation-delay:'+(Math.random()*0.5).toFixed(2)+'s;animation-duration:'+(1.8+Math.random()*1.4).toFixed(2)+'s;--dx:'+((Math.random()*2-1)*60).toFixed(0)+'px;--r:'+(Math.random()*360).toFixed(0)+'deg"></i>';
+    }
+  }
+  el.innerHTML=conf+'<div class="cele-card"><div class="cele-t">أحسنت!</div><div class="cele-m">'+esc(msg)+'</div><div class="cele-s">«'+esc(title||'')+'»</div>'+(n>1?'<div class="cele-n">أنجزت اليوم '+AR(n)+' مهام</div>':'')+'</div>';
+  el.hidden=false; buzz([20,40,20,40,80]);
+  clearTimeout(celT); celT=setTimeout(()=>{ el.hidden=true; el.innerHTML=''; },3200);
+}
+
 /* sub navigation */
 function setAw(name){
   for(const b of document.querySelectorAll('#awSub button')) b.setAttribute('aria-pressed',String(b.dataset.aw===name));
@@ -1523,7 +1555,7 @@ function startTimer(id){
   tmrHid=false; lockScreen(); saveAll(); renderTasks(); updateTimer(Date.now());
 }
 function endTimer(markDone){
-  if(M&&markDone){ const t=T.find(x=>x.id===M.id); if(t){ t.done=true; t.doneOn=todayKey(); } }
+  if(M&&markDone){ const t=T.find(x=>x.id===M.id); if(t){ t.done=true; t.doneOn=todayKey(); celebrate(t.title); } }
   M=null; tmrHid=false; stopRing(); unlockScreen(); saveAll(); renderTasks(); refresh(); updateTimer(Date.now());
 }
 function updateTimer(now){
@@ -1700,7 +1732,8 @@ async function renderQuran(){
     box.innerHTML='<div id="qT">'+h+'</div><div class="pn">'+toAr(n)+'</div>';
     $('#qM1').textContent='سورة '+SURA[a[0].s-1]; $('#qM2').textContent='الجزء '+toAr(a[0].j);
     let fs=X.qfs; const inner=$('#qT'); box.style.fontSize=fs+'px';
-    while(fs>14&&inner.scrollHeight>box.clientHeight-24){fs--;box.style.fontSize=fs+'px'}
+    const cs=getComputedStyle(box), avail=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-6;
+    while(fs>14&&inner.scrollHeight>avail){fs--;box.style.fontSize=fs+'px'}
     X.qp=n; saveX();
     if(n<604) getPage(n+1).catch(()=>{});
   }catch(e){ box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. تأكد من الإنترنت (الصفحات تُحفظ بعد أول فتح لتعمل بدون اتصال).<br><br><button class="btn" id="qRetry" type="button">إعادة المحاولة</button></div>'; }
