@@ -23,6 +23,7 @@ public class AlarmService extends Service {
     static final String CHANNEL = "waqti_alarm";
     static final String ACTION_STOP = "app.waqti.amana.STOP";
     private static final int NOTIF_ID = 77;
+    static volatile boolean running = false;
 
     private MediaPlayer player;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -45,7 +46,7 @@ public class AlarmService extends Service {
         String title = intent != null ? intent.getStringExtra("title") : null;
         String text = intent != null ? intent.getStringExtra("text") : null;
         if (kind == null) kind = "prayer";
-        if (title == null || title.isEmpty()) title = "ساعة صفا";
+        if (title == null || title.isEmpty()) title = "وقتي أمانة";
         if (text == null) text = "";
 
         createChannel();
@@ -82,6 +83,7 @@ public class AlarmService extends Service {
         }
 
         play(kind);
+        running = true;
         return START_NOT_STICKY;
     }
 
@@ -90,7 +92,7 @@ public class AlarmService extends Service {
         SharedPreferences p = AlarmScheduler.prefs(this);
         String tone = p.getString("tone", "chime");
         String adhanUri = p.getString("adhanUri", null);
-        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && "prayer".equals(kind);
+        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && !"qiyam".equals(kind);
 
         boolean started = false;
         if (useAdhan) {
@@ -135,6 +137,7 @@ public class AlarmService extends Service {
     }
 
     private void finishAlarm() {
+        running = false;
         handler.removeCallbacks(killer);
         releasePlayer();
         stopForeground(STOP_FOREGROUND_REMOVE);
@@ -154,6 +157,7 @@ public class AlarmService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         handler.removeCallbacks(killer);
         releasePlayer();
         super.onDestroy();
