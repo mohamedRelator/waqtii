@@ -23,6 +23,7 @@ public class AlarmService extends Service {
     static final String CHANNEL = "waqti_alarm";
     static final String ACTION_STOP = "app.waqti.amana.STOP";
     private static final int NOTIF_ID = 77;
+    static volatile boolean running = false;
 
     private MediaPlayer player;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -82,6 +83,7 @@ public class AlarmService extends Service {
         }
 
         play(kind);
+        running = true;
         return START_NOT_STICKY;
     }
 
@@ -135,6 +137,7 @@ public class AlarmService extends Service {
     }
 
     private void finishAlarm() {
+        running = false;
         handler.removeCallbacks(killer);
         releasePlayer();
         stopForeground(STOP_FOREGROUND_REMOVE);
@@ -154,6 +157,7 @@ public class AlarmService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         handler.removeCallbacks(killer);
         releasePlayer();
         super.onDestroy();

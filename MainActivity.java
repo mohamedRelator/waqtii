@@ -151,6 +151,11 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void test() {
+            // Second press stops the sound instead of starting it again.
+            if (AlarmService.running) {
+                stopService(new Intent(MainActivity.this, AlarmService.class));
+                return;
+            }
             Intent s = new Intent(MainActivity.this, AlarmService.class);
             s.putExtra("kind", "prayer");
             s.putExtra("title", "تنبيه تجريبي");
@@ -166,6 +171,17 @@ public class MainActivity extends Activity {
                 startService(s);
             } catch (Exception ignored) {
             }
+        }
+
+        @JavascriptInterface
+        public void openUrl(String u) {
+            if (u == null || !(u.startsWith("http://") || u.startsWith("https://"))) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+                } catch (Exception ignored) {
+                }
+            });
         }
 
         @JavascriptInterface
