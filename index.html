@@ -13,20 +13,20 @@
 :root{
   --bg:#f1f4f2; --surface:#fbfcfb; --surface2:#e5ebe7; --ink:#12262a; --ink2:#506469; --line:#d0dad5;
   --accent:#0b6b62; --on-accent:#ffffff; --sun:#c27c14;
-  --hi:#b3432b; --mid:#946a0b; --lo:#2f7a5a;
+  --hi:#c62828; --mid:#c76a00; --lo:#9a7600;
   --font-ui:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
   --font-display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0b191c; --surface:#122427; --surface2:#1a3135; --ink:#e4eeeb; --ink2:#9cb3b2; --line:#24403f;
-    --accent:#4cc4b1; --on-accent:#05201c; --sun:#ecae4e; --hi:#f29277; --mid:#e6b04a; --lo:#7dcaa4;
+    --accent:#4cc4b1; --on-accent:#05201c; --sun:#ecae4e; --hi:#ff7b72; --mid:#ffa14a; --lo:#f5d13d;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0b191c; --surface:#122427; --surface2:#1a3135; --ink:#e4eeeb; --ink2:#9cb3b2; --line:#24403f;
-  --accent:#4cc4b1; --on-accent:#05201c; --sun:#ecae4e; --hi:#f29277; --mid:#e6b04a; --lo:#7dcaa4;
+  --accent:#4cc4b1; --on-accent:#05201c; --sun:#ecae4e; --hi:#ff7b72; --mid:#ffa14a; --lo:#f5d13d;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -228,6 +228,29 @@ textarea{resize:vertical;line-height:1.7}
 .mini{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent);color:var(--on-accent);border-radius:14px;padding:10px 16px;border:0;cursor:pointer;font-weight:600;width:calc(100% - 24px);max-width:596px;margin-inline:auto}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13.5px}
 .awact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+/* priority colours: high red, medium orange, low yellow */
+#priChips .chip span{font-weight:600}
+#priChips .chip:nth-child(1) span{border-color:var(--hi);color:var(--hi)}
+#priChips .chip:nth-child(2) span{border-color:var(--mid);color:var(--mid)}
+#priChips .chip:nth-child(3) span{border-color:var(--lo);color:var(--lo)}
+#priChips .chip:nth-child(1) input:checked+span{background:#d32f2f;border-color:#d32f2f;color:#fff}
+#priChips .chip:nth-child(2) input:checked+span{background:#f57c00;border-color:#f57c00;color:#1a0f00}
+#priChips .chip:nth-child(3) input:checked+span{background:#f9c80e;border-color:#f9c80e;color:#2b2200}
+/* time ring */
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.tcard-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.donut{width:150px;height:150px;flex:none}
+.donut .trk{fill:none;stroke:var(--surface2);stroke-width:14}
+.donut .seg{fill:none;stroke-width:14}
+.donut text{fill:var(--ink);text-anchor:middle}
+.tleg{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;min-width:150px;flex:1}
+.tleg li{display:flex;align-items:center;gap:8px}
+.tleg i{width:12px;height:12px;border-radius:4px;flex:none}
+.tleg b{margin-inline-start:auto}
+.twarn{margin:12px 0 0;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.7;border:1px solid var(--line);background:var(--surface2)}
+.twarn.bad{border-color:var(--hi);color:var(--hi);font-weight:600}
+.twarn.ok{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -311,10 +334,6 @@ textarea{resize:vertical;line-height:1.7}
           <div class="chips" id="priChips"></div>
         </fieldset>
       </div>
-      <fieldset class="field">
-        <legend>بنية (اختياري)</legend>
-        <div class="chips" id="niyyaChips"></div>
-      </fieldset>
       <div class="formrow">
         <button class="btn primary" type="submit">أضف للخطة</button>
         <span class="msg" id="formMsg" role="status"></span>
@@ -325,6 +344,7 @@ textarea{resize:vertical;line-height:1.7}
 
     <h2>جدولك حول الصلوات</h2>
     <div class="chips daychips" id="dayChips"></div>
+    <div class="tcard" id="timeCard" hidden></div>
     <div class="stats" id="stats"></div>
     <ol class="tl-list" id="timeline"></ol>
     <div id="unplaced"></div>
@@ -626,7 +646,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const P5=['fajr','dhuhr','asr','maghrib','isha'];
 const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 const PRI={high:'عالية',mid:'متوسطة',low:'منخفضة'};
-const NIYYAT=['إتقان العمل','طلب العلم','القيام على الأهل','برّ الوالدين','قوة على الطاعة'];
 const IQAMA_OPTS=[15,20,25,30,35,40,45];
 
 const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'22:30',tone:'chime',qiyam:{on:true,lead:60,wird:'',duas:''},
@@ -649,10 +668,10 @@ S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
 if(!S.sharqia){ S.sharqia=true; S.city='zagazig'; }
 const mkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const SEED=[
-  {title:'مراجعة تقرير العمل',hours:2,pri:'high',niyya:'إتقان العمل'},
-  {title:'قراءة في كتاب نافع',hours:1,pri:'mid',niyya:'طلب العلم'},
-  {title:'مشاوير البيت والأولاد',hours:1.5,pri:'mid',niyya:'القيام على الأهل'},
-  {title:'مشي خفيف',hours:0.5,pri:'low',niyya:'قوة على الطاعة'}
+  {title:'مراجعة تقرير العمل',hours:2,pri:'high'},
+  {title:'قراءة في كتاب نافع',hours:1,pri:'mid'},
+  {title:'مشاوير البيت والأولاد',hours:1.5,pri:'mid'},
+  {title:'مشي خفيف',hours:0.5,pri:'low'}
 ].map(t=>Object.assign({id:mkId(),done:false,example:true},t));
 let T=saved&&Array.isArray(saved.T)?saved.T:SEED;
 let W=saved&&Array.isArray(saved.W)?saved.W:[];
@@ -852,17 +871,47 @@ function renderRows(now,D,nx){
   $('#calcNote').textContent='المواقيت محسوبة تلقائياً لمدينة '+D.city.name+' بطريقة '+mth.name+'. قارنها بتقويم رسمي أو بمسجدك، وعدّل الدقائق من الإعدادات لو فيه فرق.';
 }
 function renderTasks(){
-  const h=T.map(t=>
+  const rk={high:0,mid:1,low:2};
+  const sorted=T.map((t,i)=>({t,i})).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i).map(o=>o.t);
+  const h=sorted.map(t=>
     '<li class="task has-start'+(t.done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+!!t.done+'" aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+t.pri+'">'+PRI[t.pri]+'</span><span class="num">'+dur(t.hours*60)+'</span>'
-    +(t.niyya?'<span>نية: '+esc(t.niyya)+'</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +(t.done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>').join('');
   $('#tasks').innerHTML=h;
   $('#exrow').innerHTML=T.some(t=>t.example)
     ? '<span>المهام المعلّمة «مثال» للتجربة فقط.</span><button class="linkbtn" id="clearEx" type="button">امسح الأمثلة</button>'
     : (T.length?'':'<span>لا توجد مهام بعد. أضف أول مهمة من النموذج.</span>');
+}
+function renderTimeCard(plan,now,tom,tz){
+  const el=$('#timeCard'), MIN=60000;
+  const total=Math.round((plan.dayEnd-plan.dayStart)/MIN);
+  if(total<=0){ el.hidden=true; return; }
+  let prayer=0;
+  for(const it of plan.items) if(it.type==='prayer') prayer+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
+  prayer=Math.round(prayer);
+  const avail=Math.max(0,total-prayer);
+  const asked=Math.round(T.reduce((a,t)=>a+t.hours*60,0));
+  const used=Math.min(asked,avail), waste=avail-used, over=Math.max(0,asked-avail);
+  const C=2*Math.PI*52; let off=0;
+  const seg=(v,c)=>{ if(v<=0) return ''; const l=v/total*C; const r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>'; off+=l; return r; };
+  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع وقت اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'
+    +seg(prayer,'var(--sun)')+seg(used,'var(--accent)')+seg(waste,'var(--hi)')
+    +'<text x="70" y="64" font-size="11" style="fill:var(--ink2)">وقت ضائع</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
+  const leg='<ul class="tleg"><li><i style="background:var(--line)"></i>وقت اليوم كله<b class="num">'+dur(total)+'</b></li>'
+    +'<li><i style="background:var(--sun)"></i>الصلوات<b class="num">'+dur(prayer)+'</b></li>'
+    +'<li><i style="background:var(--accent)"></i>وقت مخطط<b class="num">'+dur(used)+'</b></li>'
+    +'<li><i style="background:var(--hi)"></i>وقت ضائع<b class="num">'+dur(waste)+'</b></li></ul>';
+  const day=tom?'بكرة':'اليوم';
+  let w;
+  if(over>0) w='<div class="twarn bad">خطتك أكبر من الوقت المتاح بـ '+dur(over)+'. قلّل الساعات أو أجّل مهمة.</div>';
+  else if(waste>=60) w='<div class="twarn bad">خلّي بالك! وقتك الضائع '+day+' '+dur(waste)+' (وقت ما كتبتش فيه خطة). أضف مهام أو أوراداً تستغله فيها.</div>';
+  else if(waste>0) w='<div class="twarn">وقتك الضائع '+day+' '+dur(waste)+'. استغله في مهمة أو ورد.</div>';
+  else w='<div class="twarn ok">ممتاز، وقتك كله مخطط '+day+'.</div>';
+  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w;
+  el.hidden=false;
 }
 function renderPlan(now,D){
   const tz=D.tz;
@@ -872,6 +921,7 @@ function renderPlan(now,D){
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
   if(un>0) st+='<span>لم يتسع: <b class="num">'+dur(un)+'</b></span>';
   $('#stats').innerHTML=st;
+  renderTimeCard(plan,now,tom,tz);
   let h='';
   for(const it of plan.items){
     if(it.type==='prayer'){
@@ -879,7 +929,7 @@ function renderPlan(now,D){
       h+='<li class="tl prayer'+(past?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>الأذان</small></div><div class="tl-body"><div class="tl-name">صلاة '+NAMES[it.k]+'</div><div class="tl-sub num">الإقامة '+fmtTime(it.end,tz)+' · بلا مهام في هذا الوقت'+(on?' · تنبيه قبلها بـ '+S.lead+' د':'')+'</div></div></li>';
     }else if(it.type==='task'){
       const t=it.task;
-      h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+esc(t.title)+(it.cont?' (تكملة)':'')+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+(t.niyya?' · نية: '+esc(t.niyya):'')+'</div></div></li>';
+      h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+esc(t.title)+(it.cont?' (تكملة)':'')+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+'</div></div></li>';
     }else if(it.type==='gap'){
       h+='<li class="tl gap"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">وقت حر</div><div class="tl-sub num">'+dur((it.end-it.start)/60000)+' للراحة أو الأهل أو ذكر</div></div></li>';
     }else{
@@ -929,7 +979,6 @@ $('#rows').addEventListener('click',e=>{
 
 /* planner form */
 $('#priChips').innerHTML=[['high','عالية'],['mid','متوسطة'],['low','منخفضة']].map(([v,l])=>'<label class="chip"><input type="radio" name="pri" value="'+v+'"'+(v==='mid'?' checked':'')+'><span>'+l+'</span></label>').join('');
-$('#niyyaChips').innerHTML='<label class="chip"><input type="radio" name="niyya" value="" checked><span>بدون</span></label>'+NIYYAT.map(n=>'<label class="chip"><input type="radio" name="niyya" value="'+n+'"><span>'+n+'</span></label>').join('');
 $('#taskForm').addEventListener('submit',e=>{
   e.preventDefault();
   const title=$('#tTitle').value.trim(), msg=$('#formMsg');
@@ -937,7 +986,7 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!title){msg.textContent='اكتب اسم المهمة أولاً';return}
   if(!(hours>=0.25&&hours<=12)){msg.textContent='الساعات بين ربع ساعة و12 ساعة';return}
   msg.textContent='';
-  T.push({id:mkId(),title,hours,done:false,pri:$('input[name=pri]:checked').value,niyya:$('input[name=niyya]:checked').value});
+  T.push({id:mkId(),title,hours,done:false,pri:$('input[name=pri]:checked').value});
   $('#tTitle').value=''; saveAll(); renderTasks(); refresh();
 });
 $('#tasks').addEventListener('click',e=>{
@@ -1197,8 +1246,24 @@ if(NAT){
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const QURAN=Array.isArray(window.QURAN)?window.QURAN:null;
-const ADHKAR=Array.isArray(window.ADHKAR)?window.ADHKAR:null;
+let ADHKAR=null;
 const norm=s=>String(s).replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+/* Evening adhkar always include the last two verses of Al-Baqarah (2:285-286), taken verbatim from the Quran text. */
+function buildAdhkar(){
+  const base=Array.isArray(window.ADHKAR)?window.ADHKAR.slice():[];
+  if(QURAN&&QURAN[1]&&QURAN[1][1].length>=286){
+    const v1=QURAN[1][1][284], v2=QURAN[1][1][285];
+    const item={text:v1+' '+v2,count:1,desc:'آخر آيتين من سورة البقرة (٢٨٥–٢٨٦)'};
+    const nm=c=>String(c.name||c.category||c.title||'');
+    const key=norm(v1).slice(0,25);
+    const hasIt=c=>(c.items||c.array||[]).some(it=>norm(String(it.text||it.t||'')).includes(key));
+    const i=base.findIndex(c=>/مساء/.test(nm(c))&&!/صباح/.test(nm(c)));
+    if(i>=0){ if(!hasIt(base[i])) base[i]=Object.assign({},base[i],{items:(base[i].items||base[i].array||[]).concat([item])}); }
+    else if(!base.some(hasIt)) base.push({name:'أذكار المساء: آخر آيتين من سورة البقرة',items:[item]});
+  }
+  return base.length?base:null;
+}
+ADHKAR=buildAdhkar();
 function todayParts(){return ymd(cityOf().tz,Date.now())}
 function todayKey(){const p=todayParts();return p.y+'-'+p.m+'-'+p.d}
 function todayWd(){const p=todayParts();return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()}
