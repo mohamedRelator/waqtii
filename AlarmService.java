@@ -1,0 +1,161 @@
+package app.waqti.amana;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
+import android.graphics.drawable.Icon;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+
+/** Plays the alarm sound (the chosen adhan file, or the phone's alarm tone) and shows the notification. */
+public class AlarmService extends Service {
+    static final String CHANNEL = "waqti_alarm";
+    static final String ACTION_STOP = "app.waqti.amana.STOP";
+    private static final int NOTIF_ID = 77;
+
+    private MediaPlayer player;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable killer = this::finishAlarm;
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            // Must still be a foreground service when started with startForegroundService.
+            finishAlarm();
+            return START_NOT_STICKY;
+        }
+
+        String kind = intent != null ? intent.getStringExtra("kind") : null;
+        String title = intent != null ? intent.getStringExtra("title") : null;
+        String text = intent != null ? intent.getStringExtra("text") : null;
+        if (kind == null) kind = "prayer";
+        if (title == null || title.isEmpty()) title = "وقتي أمانة";
+        if (text == null) text = "";
+
+        createChannel();
+
+        Intent open = new Intent(this, MainActivity.class);
+        open.putExtra("action", kind);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent openPi = PendingIntent.getActivity(
+                this, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Intent stop = new Intent(this, AlarmService.class);
+        stop.setAction(ACTION_STOP);
+        PendingIntent stopPi = PendingIntent.getForegroundService(
+                this, 2, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Notification.Action stopAction = new Notification.Action.Builder(
+                Icon.createWithResource(this, R.drawable.ic_stat), "إيقاف", stopPi).build();
+
+        Notification n = new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(openPi)
+                .setFullScreenIntent(openPi, true)
+                .addAction(stopAction)
+                .setOngoing(true)
+                .build();
+
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } else {
+            startForeground(NOTIF_ID, n);
+        }
+
+        play(kind);
+        return START_NOT_STICKY;
+    }
+
+    private void play(String kind) {
+        releasePlayer();
+        SharedPreferences p = AlarmScheduler.prefs(this);
+        String tone = p.getString("tone", "chime");
+        String adhanUri = p.getString("adhanUri", null);
+        boolean useAdhan = "adhan".equals(tone) && adhanUri != null && !"qiyam".equals(kind);
+
+        boolean started = false;
+        if (useAdhan) {
+            started = start(Uri.parse(adhanUri), false);
+        }
+        if (!started) {
+            useAdhan = false;
+            started = start(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), true);
+        }
+        handler.removeCallbacks(killer);
+        handler.postDelayed(killer, useAdhan ? 6 * 60_000L : 90_000L);
+    }
+
+    private boolean start(Uri uri, boolean loop) {
+        try {
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            mp.setDataSource(this, uri);
+            mp.setLooping(loop);
+            mp.setOnCompletionListener(m -> finishAlarm());
+            mp.prepare();
+            mp.start();
+            player = mp;
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void releasePlayer() {
+        if (player != null) {
+            try {
+                player.stop();
+            } catch (Exception ignored) {
+            }
+            player.release();
+            player = null;
+        }
+    }
+
+    private void finishAlarm() {
+        handler.removeCallbacks(killer);
+        releasePlayer();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    private void createChannel() {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm.getNotificationChannel(CHANNEL) != null) return;
+        NotificationChannel ch = new NotificationChannel(
+                CHANNEL, "تنبيهات الصلاة والقيام", NotificationManager.IMPORTANCE_HIGH);
+        ch.setSound(null, null);
+        ch.enableVibration(true);
+        ch.setBypassDnd(false);
+        nm.createNotificationChannel(ch);
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacks(killer);
+        releasePlayer();
+        super.onDestroy();
+    }
+}
