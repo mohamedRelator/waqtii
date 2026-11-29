@@ -29,6 +29,15 @@ public final class AlarmScheduler {
     }
 
     public static void scheduleNext(Context c) {
+        try {
+            scheduleNextUnsafe(c);
+        } catch (Throwable t) {
+            // Never let scheduling problems crash the app or a receiver; keep the reason for display.
+            prefs(c).edit().putString("lastError", "scheduleNext: " + android.util.Log.getStackTraceString(t)).apply();
+        }
+    }
+
+    private static void scheduleNextUnsafe(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
 
