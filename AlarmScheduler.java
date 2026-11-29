@@ -32,8 +32,8 @@ public final class AlarmScheduler {
         try {
             scheduleNextUnsafe(c);
         } catch (Throwable t) {
-            // Never let scheduling problems crash the app or a receiver; keep the reason for display.
-            prefs(c).edit().putString("lastError", "scheduleNext: " + android.util.Log.getStackTraceString(t)).apply();
+            // Never let scheduling problems crash the app or a receiver.
+            android.util.Log.e("Waqti", "scheduleNext failed", t);
         }
     }
 
@@ -80,6 +80,11 @@ public final class AlarmScheduler {
         PendingIntent show = PendingIntent.getActivity(
                 c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         // setAlarmClock fires exactly, even in Doze, and needs no special permission.
-        am.setAlarmClock(new AlarmManager.AlarmClockInfo(bestAt, show), pi);
+        try {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(bestAt, show), pi);
+        } catch (SecurityException e) {
+            // Exact alarms not allowed on this device: fall back to the closest inexact alarm.
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, bestAt, pi);
+        }
     }
 }
