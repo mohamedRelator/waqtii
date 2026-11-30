@@ -2629,12 +2629,14 @@ renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 renderSound(); renderTasks(); tick();
 setInterval(tick,1000);
 /* عند الرجوع للتطبيق من الخلفية، أظهر ملخص الصلوات من جديد. */
+let foregroundTimer=null;
+window.onAppForeground=()=>{
+  tick(); opnPending=true;
+  clearTimeout(foregroundTimer);
+  foregroundTimer=setTimeout(showOpen,350);
+};
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden){
-    tick();
-    opnPending=true;
-    setTimeout(showOpen,350);
-  }
+  if(!document.hidden&&window.onAppForeground) window.onAppForeground();
 });
 })();
 </script>
