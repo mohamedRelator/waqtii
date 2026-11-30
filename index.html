@@ -84,6 +84,14 @@ button{font:inherit;color:inherit}
 .soundbar small{display:block;color:var(--ink2);font-size:12px}
 
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.prev-day-wrap{list-style:none;padding:10px 8px 12px;border-bottom:1px solid var(--line);background:var(--surface2);border-radius:12px;margin:0 0 10px}
+.prev-day-title{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 8px}
+.prev-day-prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.prev-prayer{min-width:0;display:grid;justify-items:center;gap:3px;padding:7px 2px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.prev-prayer b{font-size:12px;white-space:nowrap}
+.prev-prayer small{font-size:10px;color:var(--ink2)}
+.prev-prayer .pchk{margin-top:2px;min-height:29px;padding:2px 6px;font-size:10.5px;white-space:nowrap}
+@media(max-width:360px){.prev-day-prayers{gap:3px}.prev-prayer{padding-inline:0}.prev-prayer .pchk{font-size:9.5px;padding-inline:3px}}
 .row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;padding:12px 8px;border-bottom:1px solid var(--line)}
 .row.past{color:var(--ink2)}
 .row.next{background:var(--surface)}
@@ -532,7 +540,8 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .q-duas{display:block;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .q-duas summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:700;list-style:none}.q-duas summary::-webkit-details-marker{display:none}.q-duas summary:after{content:'＋';color:var(--accent);font-size:20px}.q-duas[open] summary:after{content:'−'}.q-duas[open] #qDuaList{display:grid;gap:8px;margin-top:10px}
 .q-duas summary{font-size:15px}.q-dua-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px;border-radius:10px;background:var(--bg);font-size:13px}
-.q-dua-item button{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--accent);padding:6px 9px;font:inherit;font-size:12px;white-space:nowrap}
+.q-dua-item button{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--accent);padding:6px 9px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+.q-dua-item button:disabled{background:var(--surface2);color:var(--ink2);border-color:var(--line);opacity:1;cursor:default}
 .folder-row{display:flex;align-items:center;gap:7px;margin:7px 0}.folder-create{flex:0 0 auto;min-height:38px;padding:6px 10px;font-size:12px;opacity:.88}.folder-row .vf{flex:1;margin:0}.folder-delete{border:1px solid #d98b82;background:rgba(214,69,69,.08);color:var(--hi);border-radius:10px;padding:8px 10px;font:inherit;font-size:12px;min-height:40px}
 .vault-panel{padding:16px;box-shadow:0 5px 18px rgba(0,0,0,.035)}.vault-panel .vrow{gap:8px;margin:12px 0}.vault-panel .vrow input{min-width:0;flex:1}
 .vault-panel .vf{width:100%;text-align:start;display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:13px;margin:7px 0;background:var(--bg);border:1px solid var(--line)}.vault-panel .vf .n{flex:1;font-weight:600}.vault-panel .vf small{color:var(--ink2)}
@@ -1656,7 +1665,7 @@ function renderRows(now,D,nx){
   let h='';
   if(now<D.times.fajr){
     const yp=ymd(D.tz,D.yesterday.fajr), yKey=yp.y+'-'+yp.m+'-'+yp.d, wasPrayed=!!prayedMap(yKey).isha;
-    h+='<li class="row'+(wasPrayed?'':' over')+'"><div><div class="rname">العشاء السابقة</div><div class="rsub">صلاة الليلة الماضية · حتى أذان الفجر</div><button class="pchk'+(wasPrayed?' ok':'')+'" type="button" data-k="isha" data-date="'+yKey+'" data-at="'+D.yesterday.isha+'" aria-pressed="'+wasPrayed+'">'+(wasPrayed?'✓ صليت':'لم تصلِّ')+'</button></div><div class="rtime num">'+fmtTime(D.yesterday.isha,D.tz)+'</div><span class="swspace"></span></li>';
+    h+='<li class="prev-day-wrap"><div class="prev-day-title">صلوات اليوم السابق</div><div class="prev-day-prayers">'+P5.map(k=>{const marked=!!prayedMap(yKey)[k];return '<div class="prev-prayer"><b>'+NAMES[k]+'</b><small class="num">'+fmtTime(D.yesterday[k],D.tz)+'</small><button class="pchk'+(marked?' ok':'')+'" type="button" data-k="'+k+'" data-date="'+yKey+'" data-at="'+D.yesterday[k]+'" aria-pressed="'+marked+'">'+(marked?'✓ صليت':'لم تصلِّ')+'</button></div>';}).join('')+'</div></li>';
   }
   for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
     const at=D.times[k], past=at<=now, isNext=nx.k===k&&!nx.tomorrow;
@@ -1705,12 +1714,13 @@ function renderTimeCard(plan,now,tom,tz){
   const free=waste-pend;                                /* nothing planned for it */
   const C=2*Math.PI*52; let off=0;
   const seg=(v,c)=>{ if(v<=0) return ''; const l=v/total*C; const r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>'; off+=l; return r; };
+  const chartColors={prayer:'#2878d0',done:'#159b62',pending:'#805ad5',free:'#d64545'};
   const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع وقت اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'
-    +seg(prayer,'var(--sun)')+seg(done,'var(--accent)')+seg(pend,'var(--mid)')+seg(free,'var(--hi)')
+    +seg(prayer,chartColors.prayer)+seg(done,chartColors.done)+seg(pend,chartColors.pending)+seg(free,chartColors.free)
     +'<text x="70" y="64" font-size="11" style="fill:var(--ink2)">وقت ضائع</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
   const row=(c,l,v)=>'<li><i style="background:'+c+'"></i>'+l+'<b class="num">'+dur(v)+'</b></li>';
-  const leg='<ul class="tleg">'+row('var(--line)','وقت اليوم كله',total)+row('var(--sun)','الصلوات',prayer)+row('var(--accent)','منجز',done)
-    +row('var(--mid)','مخطط لم يُنجز',pend)+row('var(--hi)','غير مخطط',free)+'</ul>';
+  const leg='<ul class="tleg">'+row('var(--line)','وقت اليوم كله',total)+row(chartColors.prayer,'الصلوات',prayer)+row(chartColors.done,'منجز',done)
+    +row(chartColors.pending,'مخطط لم يُنجز',pend)+row(chartColors.free,'غير مخطط',free)+'</ul>';
   const day=tom?'بكرة':'اليوم';
   const parts=[]; if(pend>0) parts.push(dur(pend)+' مخطط لسه ما أنجزتوش'); if(free>0) parts.push(dur(free)+' من غير خطة');
   let w;
@@ -1950,7 +1960,7 @@ $('#qWird').value=S.qiyam.wird; $('#qDuas').value=S.qiyam.duas;
 $('#qOn').addEventListener('click',()=>{ S.qiyam.on=!S.qiyam.on; $('#qOn').setAttribute('aria-checked',String(S.qiyam.on)); saveAll(); refresh(); });
 $('#qLead').addEventListener('change',e=>{ S.qiyam.lead=+e.target.value; saveAll(); refresh(); });
 $('#qWird').addEventListener('input',e=>{ S.qiyam.wird=e.target.value; saveAll(); });
-$('#qDuas').addEventListener('input',e=>{ S.qiyam.duas=e.target.value; saveAll(); });
+$('#qDuas').addEventListener('input',e=>{ S.qiyam.duas=e.target.value; saveAll(); syncQduaButtons(); });
 const QIYAM_DUAS=[
   "اللهم إنك عفو تحب العفو فاعفُ عني.",
   "اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي إليها معادي.",
@@ -1973,12 +1983,22 @@ const QIYAM_DUAS=[
   "ربنا أفرغ علينا صبرًا وثبت أقدامنا وانصرنا على القوم الكافرين.",
   "اللهم اختم لنا بخير، واجعل عاقبة أمورنا إلى خير."
 ];
+function syncQduaButtons(){
+ const current=$('#qDuas').value;
+ document.querySelectorAll('#qDuaList [data-qdua]').forEach(b=>{
+  const d=QIYAM_DUAS[+b.dataset.qdua], added=!!d&&current.includes(d);
+  b.disabled=added; b.textContent=added?'تمت الإضافة':'أضف لدعواتي';
+  b.setAttribute('aria-pressed',String(added));
+ });
+}
 $('#qDuaList').innerHTML=QIYAM_DUAS.map((d,i)=>'<div class="q-dua-item"><span>'+d+'</span><button type="button" data-qdua="'+i+'">أضف لدعواتي</button></div>').join('');
+syncQduaButtons();
 $('#tab-qiyam').addEventListener('click',e=>{
- const b=e.target.closest('[data-qdua]'); if(!b)return;
+ const b=e.target.closest('[data-qdua]'); if(!b||b.disabled)return;
  const d=QIYAM_DUAS[+b.dataset.qdua]; if(!d)return;
- const t=$('#qDuas'); t.value=(t.value.trim()?t.value.trim()+'\n':'')+d;
- S.qiyam.duas=t.value; saveAll(); t.focus();
+ const t=$('#qDuas'); if(t.value.includes(d)){syncQduaButtons();return;}
+ t.value=(t.value.trim()?t.value.trim()+'\n':'')+d;
+ S.qiyam.duas=t.value; saveAll(); syncQduaButtons(); t.focus();
 });
 $('#guideBtn').addEventListener('click',()=>{$('#guideModal').hidden=false});
 $('#guideClose').addEventListener('click',()=>{$('#guideModal').hidden=true});
