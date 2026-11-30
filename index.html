@@ -444,7 +444,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .tl.prayer .tl-body{background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
 .btn.primary{background:linear-gradient(135deg,var(--accent),var(--c3));border-color:transparent;color:var(--on-accent)}
 .pchk{margin-top:8px;border:0;border-radius:12px;min-height:40px;padding:6px 18px;font-size:14.5px;font-weight:700;background:linear-gradient(135deg,var(--c4),var(--sun));color:#3a2600;box-shadow:0 3px 10px color-mix(in srgb,var(--sun) 40%,transparent)}
-.pchk.ok{background:linear-gradient(135deg,var(--lo),var(--accent));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--lo) 35%,transparent)}
+.pchk.ok{background:#198754;border-color:#198754;color:#fff;box-shadow:0 3px 10px rgba(25,135,84,.25)}
 .row.over .pchk{background:linear-gradient(135deg,#ff7a59,#d6453d);color:#fff;border:0}
 
 /* زر الصلاة الحالية (فوق، واضح) */
@@ -452,7 +452,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .cp-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:72px;padding:10px 18px;border:0;border-radius:22px;cursor:pointer;color:var(--on-accent);font-family:var(--font-display);font-size:24px;font-weight:700;background:linear-gradient(135deg,#d64545,#a91f2b);box-shadow:0 8px 22px rgba(214,69,69,.28);animation:cpPulse 2.4s ease-in-out infinite}
 .cp-btn small{display:block;font-family:var(--font-ui);font-size:12.5px;font-weight:500;opacity:.92;margin-top:2px}
 .cp-ic{font-size:30px;line-height:1}
-.cp-btn.done{min-height:56px;font-size:18px;animation:none;box-shadow:none;background:linear-gradient(135deg,var(--lo),color-mix(in srgb,var(--lo) 60%,var(--accent)));color:#fff}
+.cp-btn.done{min-height:56px;font-size:18px;animation:none;box-shadow:none;background:linear-gradient(135deg,#198754,#126b42);color:#fff}
 @keyframes cpPulse{50%{box-shadow:0 8px 32px color-mix(in srgb,var(--accent) 70%,transparent)}}
 @media (prefers-reduced-motion:reduce){.cp-btn{animation:none}}
 
@@ -564,12 +564,12 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <div class="countline">بعد <span class="count num" id="count">--:--:--</span></div>
       <div class="alertline" id="alertLine"></div>
       <div class="curpray" id="curPray"></div>
+      <div id="daySum"></div>
       <svg id="arc" viewBox="0 0 400 192" role="img" aria-label="مسار اليوم بين الفجر والعشاء"></svg>
     </div>
     <div class="soundbar" id="soundbar"></div>
     <ul class="rows" id="rows"></ul>
     <div class="prsum" id="prSum"></div>
-    <div id="daySum"></div>
     <p class="note" id="calcNote"></p>
   </section>
 
