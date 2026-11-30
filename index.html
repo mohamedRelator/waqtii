@@ -937,6 +937,17 @@ const CITIES=[
   {id:'dubai',name:'دبي',lat:25.2048,lng:55.2708,tz:'Asia/Dubai'},
   {id:'amman',name:'عمّان',lat:31.9539,lng:35.9106,tz:'Asia/Amman'}
 ];
+const EGYPT_GOVERNORATES=[
+  {id:'cairo',name:'القاهرة'},{id:'giza',name:'الجيزة'},{id:'alex',name:'الإسكندرية'},
+  {id:'mansoura',name:'الدقهلية'},{id:'zagazig',name:'الشرقية'},{id:'tanta',name:'الغربية'},
+  {id:'menoufia',name:'المنوفية'},{id:'qalyubia',name:'القليوبية'},{id:'kafr-elsheikh',name:'كفر الشيخ'},
+  {id:'damietta',name:'دمياط'},{id:'beheira',name:'البحيرة'},{id:'ismailia',name:'الإسماعيلية'},
+  {id:'portsaid',name:'بورسعيد'},{id:'suez',name:'السويس'},{id:'north-sinai',name:'شمال سيناء'},
+  {id:'south-sinai',name:'جنوب سيناء'},{id:'beni-suef',name:'بني سويف'},{id:'fayoum',name:'الفيوم'},
+  {id:'minya-governorate',name:'المنيا'},{id:'assiut',name:'أسيوط'},{id:'sohag',name:'سوهاج'},
+  {id:'qena',name:'قنا'},{id:'luxor',name:'الأقصر'},{id:'aswan',name:'أسوان'},
+  {id:'red-sea',name:'البحر الأحمر'},{id:'new-valley',name:'الوادي الجديد'},{id:'matrouh',name:'مطروح'}
+];
 const METHODS={
   egypt:{name:'الهيئة المصرية العامة للمساحة',fajr:19.5,isha:17.5},
   mwl:{name:'رابطة العالم الإسلامي',fajr:18,isha:17},
@@ -1385,7 +1396,7 @@ function NAG_SYNC(list,now,c,mth,base){
     P5.forEach((k,j)=>{
       if(pm[k]) return;
       const end=j<4?a.t[P5[j+1]]:Math.min(b.t.fajr,a.t.isha+4*3600000);
-      for(let r=0;r<12;r++){
+      for(let r=0;r<24;r++){
         const at=a.t[k]+n.start*60000+r*n.every*60000;
         if(at>=end) break;
         if(at>now) list.push({at:at,kind:'nag',title:'نداء ربّك: صلاة '+NAMES[k],text:NAG_SHORT[(j+r)%NAG_SHORT.length]+' — ثم اضغط «صليت ✓» في التطبيق'});
@@ -1439,7 +1450,8 @@ S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20;
-if(!S.sharqia){ S.sharqia=true; S.city='zagazig'; }
+if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
+if(!EGYPT_GOVERNORATES.some(c=>c.id===S.city)) S.city='zagazig';
 const mkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const SEED=[
   {title:'مراجعة تقرير العمل',hours:2,pri:'high'},
@@ -1786,7 +1798,7 @@ $('#exrow').addEventListener('click',e=>{
 });
 
 /* settings */
-$('#city').innerHTML=CITIES.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+$('#city').innerHTML=EGYPT_GOVERNORATES.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
 $('#method').innerHTML=Object.keys(METHODS).map(k=>'<option value="'+k+'">'+METHODS[k].name+'</option>').join('');
 initNagSettings();
 $('#lead').innerHTML=[3,5,10,15].map(n=>'<option value="'+n+'">'+n+' دقائق</option>').join('');
@@ -1945,6 +1957,7 @@ $('#guideModal').addEventListener('click',e=>{if(e.target.id==='guideModal')$('#
 
 /* muezzin list: listen, then pick the one used for the prayer alert */
 const ADHANS=Array.isArray(window.ADHANS)?window.ADHANS:[];
+if(ADHANS.length){S.adhanId=S.adhanId||ADHANS[0].f;S.tone='adhan';saveAll();}
 let muAudio=null, muPlaying=null;
 function muStop(){ if(muAudio){ try{muAudio.pause()}catch(e){} muAudio=null } muPlaying=null; }
 function renderMu(){
