@@ -1422,12 +1422,16 @@ function renderDaySum(now,D){
   const quotes=['الصلاة صلة بينك وبين ربنا؛ كل ما تحافظ عليها، ترجع لقلبك السكينة وتفتكر إنك مش لوحدك.','كل صلاة فرصة تبدأ من جديد، وتسيب اللي شاغل قلبك وتقف بين إيدين ربنا.','الصلاة مش حمل على يومك؛ دي نور وبركة وراحة لقلبك وسط زحمة الحياة.','لما تقوم تصلي، افتكر إنك بتلبي نداء ربنا، وبتاخد خطوة تقرّبك منه.','حافظ على صلاتك في وقتها؛ دي من أعظم أبواب الثبات والطمأنينة.'];
   const qIndex=(new Date(D.dateKey+'T00:00:00').getDate()+done.length)%quotes.length;
   const allDone=done.length===5;
-  el.innerHTML=(allDone?'<div class="prayer-complete"><b>🌟 ما شاء الله! أتممت صلوات اليوم</b><p>الحمد لله الذي أعانك على ذكره وشكره وحسن عبادته. نسأل الله أن يتقبّل منك ويثبت قلبك.</p><p>﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾</p></div>':'')+'<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
-   +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
-   +(missed.length?'<div class="ds bad">✗ فات وقتها: '+missed.join('، ')+'</div>':'')
-   +(left.length?'<div class="ds cur">⏳ وقتها الآن: '+left.join('، ')+'</div>':'')
-   +(future.length?'<div class="ds cur">🕒 لسه موعدها ما جاش: '+future.join('، ')+'</div>':'')
-   +'<div class="prayer-encourage">'+quotes[qIndex]+'</div><small>علّم على كل صلاة بعد ما تصليها، وربنا يتقبل منك.</small></div>';
+  if(allDone){
+    el.innerHTML='<div class="prayer-complete"><b>🌟 ما شاء الله! أتممت صلوات اليوم</b><p>الحمد لله الذي أعانك على ذكره وشكره وحسن عبادته. نسأل الله أن يتقبّل منك ويثبت قلبك.</p><p>﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾</p></div>';
+  }else{
+    el.innerHTML='<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
+     +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
+     +(missed.length?'<div class="ds bad">✗ فات وقتها: '+missed.join('، ')+'</div>':'')
+     +(left.length?'<div class="ds cur">⏳ وقتها الآن: '+left.join('، ')+'</div>':'')
+     +(future.length?'<div class="ds cur">🕒 لسه موعدها ما جاش: '+future.join('، ')+'</div>':'')
+     +'<div class="prayer-encourage">'+quotes[qIndex]+'</div><small>علّم على كل صلاة بعد ما تصليها، وربنا يتقبل منك.</small></div>';
+  }
 }
 function nagBlocked(){ return !$('#opn').hidden||!$('#nag').hidden||!$('#virt').hidden||!$('#glory').hidden; }
 function showDayEnd(done,missed){
