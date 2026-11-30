@@ -1293,7 +1293,8 @@ function showVirt(k){
   if(m.k==='v'){ body.classList.add('q'); body.textContent='﴿ '+qv(m.r[0],m.r[1],m.r[2])+' ﴾'; $('#virtSrc').textContent=qref(m.r[0],m.r[1],m.r[2]); }
   else { body.textContent='«'+m.b+'»'; $('#virtSrc').textContent=m.s; }
   $('#virtH').textContent='تقبّل الله صلاتك';
-  const pm=prayedMap(todayKey()), c=P5.filter(x=>pm[x]).length;
+  const now=Date.now(), D=day(now), PD=D&&D.times?prayerDayContext(now,D):null;
+  const pm=prayedMap(PD?PD.dateKey:todayKey()), c=P5.filter(x=>pm[x]).length;
   $('#virtN').textContent=m.h+' · صلاة '+NAMES[k]+(m.n?' · '+m.n:'');
   $('#virtDots').innerHTML=P5.map(x=>'<i class="'+(pm[x]?'on':'')+'"></i>').join('');
   if(c===5) $('#virtH').textContent='ما شاء الله! أتممت صلوات يومك';
