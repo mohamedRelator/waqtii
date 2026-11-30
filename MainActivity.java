@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.webkit.RenderProcessGoneDetail;
 import android.content.Intent;
+import android.content.ContentValues;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -11,6 +12,10 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.widget.Toast;
+import java.io.OutputStream;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -37,6 +42,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final int REQ_ADHAN = 11;
     private static final int REQ_VAULT_FILE = 12;
+    private static final int REQ_SAVE_VAULT = 13;
     private static final long MIN_SPLASH_MS = 5000L;
 
     private ValueCallback<Uri[]> vaultFileCallback;
@@ -49,6 +55,7 @@ public class MainActivity extends Activity {
     private boolean splashDismissStarted = false;
     private boolean notificationPermissionRequested = false;
     private volatile String pendingAction = "";
+    private byte[] pendingVaultBytes;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -283,6 +290,15 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == REQ_SAVE_VAULT) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingVaultBytes != null) {
+                try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                    if (out != null) { out.write(pendingVaultBytes); Toast.makeText(this, "تم حفظ الملف في الهاتف ✓", Toast.LENGTH_LONG).show(); }
+                } catch (Exception e) { Toast.makeText(this, "تعذر حفظ الملف", Toast.LENGTH_LONG).show(); }
+            }
+            pendingVaultBytes = null;
+            return;
+        }
         if (requestCode != REQ_ADHAN || resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (uri == null) return;
@@ -313,6 +329,46 @@ public class MainActivity extends Activity {
 
     /** Functions the page can call. */
     private class Bridge {
+        @JavascriptInterface
+        public void saveVaultFile(String name, String mime, String base64) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                String safeName = (name == null || name.trim().isEmpty()) ? "vault-file" : name;
+                String type = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+                runOnUiThread(() -> {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            ContentValues values = new ContentValues();
+                            values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                            values.put(MediaStore.Downloads.MIME_TYPE, type);
+                            values.put(MediaStore.Downloads.IS_PENDING, 1);
+                            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                            if (uri == null) throw new Exception("create failed");
+                            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                                if (out == null) throw new Exception("open failed");
+                                out.write(bytes);
+                            }
+                            ContentValues done = new ContentValues();
+                            done.put(MediaStore.Downloads.IS_PENDING, 0);
+                            getContentResolver().update(uri, done, null, null);
+                            Toast.makeText(MainActivity.this, "تم حفظ الملف في مجلد التنزيلات ✓", Toast.LENGTH_LONG).show();
+                        } else {
+                            pendingVaultBytes = bytes;
+                            Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                            create.addCategory(Intent.CATEGORY_OPENABLE);
+                            create.setType(type);
+                            create.putExtra(Intent.EXTRA_TITLE, safeName);
+                            startActivityForResult(create, REQ_SAVE_VAULT);
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "تعذر حفظ الملف على الهاتف", Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "تعذر تجهيز الملف للتنزيل", Toast.LENGTH_LONG).show());
+            }
+        }
+
         @JavascriptInterface
         public void setAlarms(String json) {
             try {
