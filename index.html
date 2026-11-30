@@ -539,6 +539,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .prayer-complete b{display:block;color:var(--lo);font-size:16px}.prayer-complete p{margin:4px 0 0;color:var(--ink2);font-size:13px}
 @keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
+@media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
 </style>
 </head>
 <body>
@@ -700,7 +701,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
   <section id="tab-set" hidden>
     <h2>الإعدادات</h2>
     <div class="panel setgrid">
-      <div class="field"><label for="city">المدينة</label><select id="city"></select></div>
+      <div class="field"><label for="city">المحافظة</label><select id="city"></select></div>
       <div class="field"><label for="method">طريقة الحساب</label><select id="method"></select></div>
       <fieldset class="field">
         <legend>وقت العصر</legend>
