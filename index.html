@@ -463,6 +463,21 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .dsum .ok{color:#1fae6b}.dsum .bad{color:#d6453d}.dsum .cur{color:#c77700}
 .virt .prdots i.on{background:#1fae6b;border-color:#1fae6b}
 .rd .twq,.rd .twh{margin:0 0 12px}
+.opn{position:fixed;inset:0;z-index:74;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,#04120d 70%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.opn[hidden]{display:none}
+.opn-card{position:relative;width:min(92vw,360px);display:grid;gap:12px;padding:20px 16px 16px;border-radius:26px;text-align:center;color:#f4f1e6;
+  background:linear-gradient(165deg,#0f4a3a,#0a2c23);border:1px solid #d9b45b;box-shadow:0 0 0 5px rgba(217,180,91,.14),0 18px 50px rgba(0,0,0,.45);animation:glPop .45s cubic-bezier(.2,1.3,.4,1) both}
+.opn-x{position:absolute;top:8px;inset-inline-start:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.opn-t{font-family:var(--font-display);font-size:24px;margin:0;color:#ffdf8e}
+.opn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.opn-i{display:grid;gap:2px;justify-items:center;padding:10px 2px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.opn-i b{font-size:22px;line-height:1.2}.opn-i span{font-size:13px;font-weight:700}.opn-i small{font-size:10.5px;opacity:.85}
+.opn-i.on{background:rgba(31,174,107,.28);border-color:#1fae6b}.opn-i.on b{color:#7dffc0}
+.opn-i.bad{background:rgba(214,69,61,.3);border-color:#d6453d}.opn-i.bad b{color:#ff9a90}
+.opn-i.cur{background:rgba(242,163,58,.25);border-color:#f2a33a}.opn-i.nx{opacity:.55}
+.opn-note{font-size:15px;color:#ffe6a8;font-weight:600}
+.opn-v{font-family:'Amiri Quran','KFGQPC Uthmanic Script HAFS','Scheherazade New','Noto Naskh Arabic',serif;font-size:21px;line-height:2.1;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px dashed rgba(217,180,91,.5)}
+.opn-src{font-size:12.5px;color:#ffdf8e;margin-top:-6px}
 </style>
 </head>
 <body>
@@ -701,6 +716,18 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
   <div class="rd" id="fadl" hidden role="dialog" aria-modal="true" aria-labelledby="fadlT">
     <div class="rd-head"><button class="mini-btn" id="fadlBack" type="button">رجوع</button><div class="ttl" id="fadlT">فضل قيام الليل</div></div>
     <div class="rd-body" id="fadlBody"></div>
+  </div>
+
+  <div class="opn" id="opn" hidden role="dialog" aria-modal="true" aria-labelledby="opnT">
+    <div class="opn-card">
+      <button class="opn-x" id="opnX" type="button" aria-label="إغلاق">✕</button>
+      <h3 class="opn-t" id="opnT">صلواتك اليوم</h3>
+      <div class="opn-grid" id="opnGrid"></div>
+      <div class="opn-note" id="opnNote"></div>
+      <div class="opn-v" id="opnV"></div>
+      <div class="opn-src" id="opnSrc"></div>
+      <button class="gl-ok" id="opnOk" type="button">حسناً</button>
+    </div>
   </div>
 
   <div class="virt" id="virt" hidden role="dialog" aria-modal="true" aria-labelledby="virtH">
@@ -959,7 +986,7 @@ const SURAN=['الفاتحة','البقرة','آل عمران','النساء','�
 function qv(s,a,b){ /* نص الآيات من المصحف المضمّن كما هو بدون أي تعديل */
   try{ const q=window.QURAN[s-1][1]; let o=[]; for(let i=a;i<=(b||a);i++){ if(!q[i-1]) return ''; let t=q[i-1]; if(i===1&&s!==1&&s!==9) t=t.split(' ').slice(4).join(' '); o.push(t); } return o.join(' '); }catch(e){ return ''; }
 }
-function qref(s,a,b){ return 'سورة '+SURAN[s-1]+' · آية '+AR(a)+(b?'–'+AR(b):''); }
+function qref(s,a,b){ return 'سورة '+SURAN[s-1]+' · آية '+AR(a)+(b&&b!==a?'–'+AR(b):''); }
 const H={
  rizq:['إنَّ العبد ليُحرَم الرزق بالذنب يصيبه','رواه ابن ماجه وأحمد'],
  nar:['إنَّ بين الرجل وبين الشرك والكفر ترك الصلاة','رواه مسلم'],
@@ -1118,6 +1145,7 @@ function checkNag(now,D){
     return;
   }
   if(now<nagNextAt) return;
+  if(opnPending||!$('#opn').hidden) return;
   if(!$('#tmr').hidden||!$('#glory').hidden||!$('#virt').hidden) return;
   showNag(list,now,D);
 }
@@ -1208,6 +1236,30 @@ function renderFadl(){
 }
 $('#qFadl').addEventListener('click',()=>{ renderFadl(); $('#fadl').hidden=false; $('#fadl').scrollTop=0; });
 $('#fadlBack').addEventListener('click',()=>{ $('#fadl').hidden=true; });
+
+/* ===== نافذة عند فتح التطبيق: صليت إيه وفاتك إيه ===== */
+const OPN_V=[[29,45,45],[20,14,14],[2,238,238],[23,1,2],[70,34,35],[87,14,15],[11,114,114],[4,103,103],[20,132,132]];
+function closeOpn(){ $('#opn').hidden=true; }
+let opnPending=true;
+function showOpen(){
+  opnPending=false;
+  try{
+    const now=Date.now(), D=day(now); if(!D||!D.times) return;
+    if(now<D.times.fajr) return;
+    if(!$('#virt').hidden||!$('#glory').hidden) return;
+    const st=P5.map(k=>[k,prState(k,now,D)]);
+    const ic={on:'✓',bad:'✗',cur:'⏳','':'·'}, tx2={on:'صليت',bad:'فاتتك',cur:'وقتها الآن','':'لم يحن'};
+    $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+NAMES[x[0]]+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
+    const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
+    $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' — اقضِها وجدّد العهد مع ربك':(cur.length?'وقت '+cur[0]+' الآن، لا تؤخّرها':'ما شاء الله، محافظ على صلواتك');
+    const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
+    if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
+    $('#opn').hidden=false;
+  }catch(e){}
+}
+$('#opnX').addEventListener('click',closeOpn); $('#opnOk').addEventListener('click',closeOpn);
+$('#opn').addEventListener('click',e=>{ if(e.target.id==='opn') closeOpn(); });
+window.addEventListener('load',()=>setTimeout(showOpen,700));
 /* إعدادات التذكير */
 function initNagSettings(){
   const n=nagCfg();
@@ -1262,7 +1314,7 @@ function renderDaySum(now,D){
   const key=D.dateKey; const d=P[key]||(P[key]={});
   if(dEnd && !d.sum && !nagBlocked()){ d.sum=1; saveAll(); showDayEnd(done,missed); }
 }
-function nagBlocked(){ return !$('#nag').hidden||!$('#virt').hidden||!$('#glory').hidden; }
+function nagBlocked(){ return !$('#opn').hidden||!$('#nag').hidden||!$('#virt').hidden||!$('#glory').hidden; }
 function showDayEnd(done,missed){
   $('#virtH').textContent='ملخص يومك مع الصلاة';
   $('#virtN').textContent=done.length+' من ٥ صلوات';
