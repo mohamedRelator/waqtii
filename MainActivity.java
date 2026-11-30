@@ -323,18 +323,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (web != null) {
-            web.postDelayed(() -> {
-                if (web != null && pageLoaded) {
-                    web.evaluateJavascript("window.onAppForeground&&window.onAppForeground()", null);
-                }
-            }, 250);
-        }
-    }
-
-    @Override
     public void onBackPressed() {
         moveTaskToBack(true);
     }
