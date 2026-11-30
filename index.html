@@ -271,6 +271,18 @@ textarea{resize:vertical;line-height:1.7}
 .twarn.ok{border-color:var(--accent);color:var(--accent)}
 
 /* Vault cards, separate notes and IndexedDB file storage */
+.glory.layout-1{background:radial-gradient(90% 70% at 50% 20%,#294d70,#101d35 75%)}
+.glory.layout-2{background:radial-gradient(90% 70% at 50% 20%,#6a3e2d,#241a25 75%)}
+.glory.layout-3{background:radial-gradient(90% 70% at 50% 20%,#315b48,#101f24 75%)}
+.glory.layout-4{background:radial-gradient(90% 70% at 50% 20%,#594b79,#201b37 75%)}
+.glory.layout-1 .gl-card{padding:24px 18px;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:rgba(255,255,255,.07);backdrop-filter:blur(8px)}
+.glory.layout-2 .gl-medal{width:104px;height:104px}
+.glory.layout-3 .gl-big{font-size:29px}
+.glory.layout-4 .gl-card{padding:22px;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.02));box-shadow:0 18px 60px rgba(0,0,0,.24)}
+.cele.layout-1 .cele-card{border-radius:10px;background:linear-gradient(145deg,#164e63,#3b2870)}
+.cele.layout-2 .cele-card{border-radius:38px 12px 38px 12px;background:linear-gradient(145deg,#733d27,#a62e55)}
+.cele.layout-3 .cele-card{background:linear-gradient(145deg,#155e48,#164e82);box-shadow:0 0 0 5px rgba(255,255,255,.16),0 14px 50px rgba(0,0,0,.35)}
+.cele.layout-4 .cele-card{border-radius:18px;background:linear-gradient(145deg,#49316e,#174c5d)}
 .vault-head{margin-bottom:12px}.vault-head h2{margin-bottom:4px}
 .vault-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 16px}
 .vault-card{min-width:0;display:grid;justify-items:center;gap:5px;padding:14px 6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.04);transition:transform .2s,border-color .2s,background .2s}
@@ -2037,8 +2049,9 @@ const CEL=[
   {e:"🚀",t:"خطوة طيبة",m:"ابدأ باسم الله، وكمّل مستعين بيه."},
   {e:"🌄",t:"ربنا شايفك",m:"اللي فات بقدر الله، واللي جاي بتدبيره."},
   {e:"🌻",t:"استمر",m:"ربنا قادر يعوّضك عن كل تعب."},
-  {e:"الحمد",t:"اطمئن",m:"الحمد لله على السعي، ونسأله القبول والتوفيق."}
-]
+  {e:"الحمد",t:"اطمئن",m:"الحمد لله على السعي، ونسأله القبول والتوفيق."},
+  {e:"🌼",t:"ربنا لا يضيع أجرك",m:"﴿إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾"}
+];
 let celT=null, celLast=-1;
 function celHide(){ const el=$('#cele'); if(!el) return; el.hidden=true; el.innerHTML=''; clearTimeout(celT); }
 function celebrate(title){
