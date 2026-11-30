@@ -299,7 +299,12 @@ textarea{resize:vertical;line-height:1.7}
 .note-open b,.file-meta b{overflow-wrap:anywhere}.note-open small,.file-meta small{font-size:11px;color:var(--ink2)}
 .note-open span{font-size:13px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
 .note-actions{display:flex;gap:4px;flex-wrap:wrap}
-.file-ico{font-size:25px}.file-meta{display:grid;gap:4px;flex:1;min-width:0}
+.file-ico{font-size:25px}
+.vault-preview{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.72)}
+.vault-preview-card{width:min(100%,720px);height:min(90dvh,900px);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--surface);color:var(--ink)}
+.vault-preview-card .barrow{margin:0}.vault-preview-card .barrow b{flex:1;overflow-wrap:anywhere}
+.vault-preview-card iframe{flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:10px;background:#fff}
+.vault-preview-card>a{align-self:flex-start;text-decoration:none;padding:8px 14px}.file-meta{display:grid;gap:4px;flex:1;min-width:0}
 @media(max-width:380px){.vault-cards{gap:5px}.vault-card{padding:11px 3px}.note-card,.file-card{flex-wrap:wrap}.note-actions{width:100%;justify-content:flex-end}}
 
 /* ===== v2 additions: nav, theme tools, adhkar, mushaf, vault ===== */
@@ -2759,8 +2764,17 @@ async function renderVaultFiles(){
 }
 async function openVaultFile(id){
   const files=await allVaultFiles(),f=files.find(x=>x.id===id);if(!f)return;
-  const url=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=url;a.download=f.name;a.target='_blank';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const url=URL.createObjectURL(f.blob);
+  if(f.type==='application/pdf'||f.type.startsWith('image/')){
+    const old=$('#vaultPreview');if(old)old.remove();
+    const box=document.createElement('div');box.id='vaultPreview';box.className='vault-preview';
+    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div><iframe title="'+esc(f.name)+'" src="'+url+'"></iframe><a class="mini-btn" download="'+esc(f.name)+'" href="'+url+'">تنزيل الملف</a></div>';
+    $('#tab-vault').appendChild(box);
+    $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
+  }else{
+    const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
 }
 $('#tab-vault').addEventListener('click',async e=>{
   const g=s=>e.target.closest(s);
