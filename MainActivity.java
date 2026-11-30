@@ -16,11 +16,14 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
 
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int REQ_ADHAN = 11;
+    private static final int REQ_VAULT_FILE = 12;
+    private ValueCallback<Uri[]> vaultFileCallback;
     private WebView web;
     private volatile String pendingAction = "";
 
@@ -51,7 +54,25 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback,
+                    FileChooserParams fileChooserParams) {
+                if (vaultFileCallback != null) {
+                    vaultFileCallback.onReceiveValue(null);
+                }
+                vaultFileCallback = callback;
+                try {
+                    Intent picker = fileChooserParams.createIntent();
+                    startActivityForResult(picker, REQ_VAULT_FILE);
+                    return true;
+                } catch (Exception e) {
+                    vaultFileCallback = null;
+                    callback.onReceiveValue(null);
+                    return false;
+                }
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "WaqtiNative");
         web.loadUrl("file:///android_asset/index.html");
 
@@ -84,6 +105,23 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_VAULT_FILE) {
+            if (vaultFileCallback != null) {
+                Uri[] results = null;
+                if (resultCode == RESULT_OK && data != null) {
+                    if (data.getClipData() != null) {
+                        int count = data.getClipData().getItemCount();
+                        results = new Uri[count];
+                        for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{data.getData()};
+                    }
+                }
+                vaultFileCallback.onReceiveValue(results);
+                vaultFileCallback = null;
+            }
+            return;
+        }
         if (requestCode != REQ_ADHAN || resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (uri == null) return;
