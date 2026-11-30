@@ -1265,11 +1265,12 @@ function checkNag(now,D){
   showNag(list,now,D);
 }
 function snoozeNag(){ nagNextAt=Date.now()+nagCfg().every*60000; hideNag(); }
-function setPrayed(k,v){
-  const d=pday(); d.pr=d.pr||{};
+function setPrayedForDate(dateKey,k,v){
+  const d=P[dateKey]||(P[dateKey]={}); d.pr=d.pr||{};
   if(v) d.pr[k]=Date.now(); else delete d.pr[k];
   saveAll(); refresh();
 }
+function setPrayed(k,v){ setPrayedForDate(todayKey(),k,v); }
 function confirmPrayer(k){
   setPrayed(k,true); nagNextAt=0;
   const D=day(Date.now()); const rest=D&&D.times?dueNags(Date.now(),D):[];
@@ -2200,19 +2201,29 @@ function celebrate(title){
 function renderCurPray(now,D){
   const el=$('#curPray'); if(!el) return;
   const pm=prayedMap(D.dateKey);
-  // اعرض أقدم صلاة حان وقتها ولم يؤكد المستخدم أداءها؛ ولا تُخفِها بانتهاء نافذتها.
-  let cur=null;
-  for(const k of P5){ if(D.times[k]<=now && !pm[k]){ cur=k; break; } }
+  let cur=null, curDate=D.dateKey;
+  // بعد منتصف الليل وقبل الفجر، تظل العشاء السابقة هي الصلاة الحالية.
+  const yp=ymd(D.tz,D.yesterday.fajr), yesterdayKey=yp.y+'-'+yp.m+'-'+yp.d;
+  if(now>=D.yesterday.isha && now<D.times.fajr){
+    if(!prayedMap(yesterdayKey).isha){ cur='isha'; curDate=yesterdayKey; }
+  }else{
+    // اعرض أقدم صلاة حان وقتها ولم يؤكد المستخدم أداءها؛ ولا تُخفِها بانتهاء نافذتها.
+    for(const k of P5){ if(D.times[k]<=now && !pm[k]){ cur=k; break; } }
+  }
   if(!cur){ el.innerHTML=''; return; }
   let sub='وقت '+NAMES[cur]+' الآن';
   if(now>=prayWindowEnd(cur,D)) sub+=' · فات وقتها، أكّدها بعد أدائها';
   else if(cur==='fajr' && now<D.times.sunrise) sub+=' · ينتهي عند الشروق '+fmtTime(D.times.sunrise,D.tz);
   else if(cur!=='isha') sub+=' · حتى أذان '+NAMES[P5[P5.indexOf(cur)+1]]+' '+fmtTime(prayWindowEnd(cur,D),D.tz);
-  el.innerHTML='<button class="cp-btn" type="button" data-k="'+cur+'" aria-pressed="false"><span class="cp-ic">⏳</span><span>لم تصلِّ '+NAMES[cur]+' حتى الآن<small>اضغط هنا أول ما تصلّي ✓ · '+sub+'</small></span></button>';
+  el.innerHTML='<button class="cp-btn" type="button" data-k="'+cur+'" data-date="'+curDate+'" aria-pressed="false"><span class="cp-ic">⏳</span><span>لم تصلِّ '+NAMES[cur]+' حتى الآن<small>اضغط هنا أول ما تصلّي ✓ · '+sub+'</small></span></button>';
 }
 { const cpEl=$('#curPray'); if(cpEl) cpEl.addEventListener('click',e=>{
-  const b=e.target.closest('.cp-btn'); if(!b) return; const k=b.dataset.k;
-  if(prayedToday(k)){ setPrayed(k,false); toast('أُلغي تأكيد صلاة '+NAMES[k]); } else confirmPrayer(k);
+  const b=e.target.closest('.cp-btn'); if(!b) return; const k=b.dataset.k, dateKey=b.dataset.date||todayKey();
+  if(prayedMap(dateKey)[k]){
+    setPrayedForDate(dateKey,k,false); toast('أُلغي تأكيد صلاة '+NAMES[k]);
+  }else if(dateKey!==todayKey()){
+    setPrayedForDate(dateKey,k,true); toast('تقبّل الله منك صلاة '+NAMES[k]); showVirt(k);
+  }else confirmPrayer(k);
 }); }
 
 /* ===== الحقني: نداء الإفاقة وقت الشهوة ===== */
