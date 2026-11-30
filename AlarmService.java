@@ -94,16 +94,14 @@ public class AlarmService extends Service {
         String adhanUri = p.getString("adhanUri", null);
         String asset = p.getString("adhanAsset", "");
         boolean haveAsset = asset != null && !asset.isEmpty();
-        boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null) && "prayer".equals(kind);
+        // Apply the user's selected sound to both the prayer alert and the missed-prayer reminder.
+        boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null)
+                && ("prayer".equals(kind) || "nag".equals(kind));
 
         boolean started = false;
         if (useAdhan) {
             if (haveAsset) started = startAsset(asset);
             if (!started && adhanUri != null) started = start(Uri.parse(adhanUri), false);
-        }
-        if (!started && "nag".equals(kind)) {
-            started = startAsset("sounds/nag.mp3");
-            if (started) useAdhan = true;
         }
         if (!started) {
             useAdhan = false;
