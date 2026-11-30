@@ -767,7 +767,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <section><h3>٥. خطة اليوم</h3><p>أضف مهامك وحدد مدتها وأولويتها، ثم تابع جدول اليوم حول أوقات الصلاة، وعلّم المهام التي أنجزتها.</p></section>
     <section><h3>٦. الأوراد والمصحف</h3><p>نظّم أورادك وأذكارك، وافتح المصحف للقراءة والمتابعة.</p></section>
     <section><h3>٧. الخزنة</h3><p>احفظ اللينكات في مجلدات، واكتب المذكرات والبوستات داخل مجلدات، واحفظ ملفاتك وصورك وPDF في مجلدات منفصلة. يمكنك إعادة تسمية الملفات وفتح الصور وPDF داخل البرنامج.</p></section>
-    <section><h3>٨. الإعدادات</h3><p>اختر محافظتك وطريقة حساب المواقيت والتنبيه قبل الصلاة ووقت الإقامة. راجع المواقيت مع مسجدك المحلي إذا احتجت إلى تعديل دقائق بسيطة.</p></section>
+    <section><h3>٨. الإعدادات</h3><p>اختر محافظتك وطريقة حساب المواقيت والتنبيه قبل الصلاة والمدة المخصصة لإتمام الصلاة بعد الأذان. راجع المواقيت مع مسجدك المحلي إذا احتجت إلى تعديل دقائق بسيطة.</p></section>
     <p class="guide-foot">اجعل البرنامج معينًا لك على الطاعة وتنظيم يومك، واستعن بالله في كل خطوة.</p>
   </div></div>
   <div class="rd" id="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
@@ -1260,12 +1260,21 @@ function showNag(list,now,D){
   },9000);
 }
 const NAG_SOUND='sounds/nag.mp3'; let nagAud=null;
+let nagSource=null;
 function nagSoundStart(){
   nagSoundStop();
-  try{ if(NAT&&NAT.stopAlarm) NAT.stopAlarm(); }catch(e){}
-  try{ const a=new Audio(NAG_SOUND); a.loop=true; nagAud=a; a.play().catch(()=>{}); }catch(e){}
+  /* Android's foreground alarm service already plays the user's selected sound. */
+  if(NAT) return;
+  try{
+    if(S.tone==='adhan'&&S.adhanId){ const a=new Audio(S.adhanId); a.loop=true; nagAud=a; a.play().catch(()=>{}); return; }
+    if(S.tone==='adhan'&&AC&&adhanBuf){ const src=AC.createBufferSource(); src.buffer=adhanBuf; src.loop=true; src.connect(AC.destination); src.start(); nagSource=src; return; }
+    const a=new Audio(NAG_SOUND); a.loop=true; nagAud=a; a.play().catch(()=>{});
+  }catch(e){}
 }
-function nagSoundStop(){ if(nagAud){ try{ nagAud.pause(); nagAud.currentTime=0; }catch(e){} nagAud=null; } }
+function nagSoundStop(){
+  if(nagAud){ try{nagAud.pause();nagAud.currentTime=0}catch(e){} nagAud=null; }
+  if(nagSource){try{nagSource.stop()}catch(e){} nagSource=null;}
+}
 function hideNag(){ $('#nag').hidden=true; nagCur=null; clearInterval(nagTimer); nagSoundStop(); stopRing(); }
 function checkNag(now,D){
   /* Missed-prayer reminders are delivered by the scheduled notification queue only. */
@@ -1479,6 +1488,7 @@ let S=Object.assign({},DEF,saved&&saved.S);
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
+S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
 if(!EGYPT_GOVERNORATES.some(c=>c.id===S.city)) S.city='zagazig';
@@ -2041,7 +2051,7 @@ $('#muList').addEventListener('click',e=>{
   saveAll(); syncTone(); renderMu(); toast(m?'تم اختيار: '+m.n:'تم اختيار الجرس الهادئ');
 });
 /* alert tone */
-$('#toneRadios').innerHTML=[['chime','جرس هادئ'],['adhan','تنبيه من اختيارك']].map(([v,l])=>'<label class="chip"><input type="radio" name="tone" value="'+v+'"><span>'+l+'</span></label>').join('');
+$('#toneRadios').innerHTML=[['chime','بيب / جرس تنبيه الهاتف'],['adhan','أذان أو نغمة أختارها']].map(([v,l])=>'<label class="chip"><input type="radio" name="tone" value="'+v+'"><span>'+l+'</span></label>').join('');
 function setInfo(m){ $('#adhanInfo').textContent=m }
 function syncTone(){
   for(const r of document.querySelectorAll('input[name=tone]')) r.checked=(r.value===S.tone);
