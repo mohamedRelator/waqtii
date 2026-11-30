@@ -1970,6 +1970,16 @@ const HQ_STEPS=[
   'اشغل نفسك بحاجة نافعة، وكلّم حد قريب منك، وابعد عن الموبايل شوية.'
 ];
 let hqI=0, hqT=null, hqRotN=0;
+/* صوت الحقني: يشتغل فوراً مع ظهور الشاشة، ويقف عند الإغلاق */
+const HQ_SOUND='sounds/help.mp3';
+let hqAud=null;
+function hqSoundStart(){
+  hqSoundStop();
+  try{ const a=new Audio(HQ_SOUND); hqAud=a; a.play().catch(()=>{}); }catch(e){}
+}
+function hqSoundStop(){
+  if(hqAud){ try{ hqAud.pause(); hqAud.currentTime=0; }catch(e){} hqAud=null; }
+}
 function hqRot(){
   const bd=$('#hqWarn'); if(!bd) return;
   const pool=HQ_POOL.filter(m=>m.k!=='v'||qv(m.r[0],m.r[1],m.r[2]));
@@ -2002,10 +2012,10 @@ function hqRender(){
 function hqOpen(){
   hqI=0; hqRotN=Math.floor(Math.random()*HQ_POOL.length);
   $('#hqTitle').textContent='فوق! ربنا شايفك'; $('#hqEye').textContent='الحقني';
-  $('#hq').hidden=false; hqRender(); hqRot(); buzz([200,100,200,100,300]);
+  $('#hq').hidden=false; hqSoundStart(); hqRender(); hqRot(); buzz([200,100,200,100,300]);
   clearInterval(hqT); hqT=setInterval(hqRot,8000);
 }
-function hqClose(){ $('#hq').hidden=true; clearInterval(hqT); }
+function hqClose(){ $('#hq').hidden=true; clearInterval(hqT); hqSoundStop(); }
 { const hb=$('#helpBtn'); if(hb) hb.addEventListener('click',hqOpen);
   const hqe=$('#hq'); if(hqe) hqe.addEventListener('click',e=>{
     const b=e.target.closest('[data-a]'); if(!b) return;
