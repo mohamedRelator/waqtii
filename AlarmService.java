@@ -101,6 +101,10 @@ public class AlarmService extends Service {
             if (haveAsset) started = startAsset(asset);
             if (!started && adhanUri != null) started = start(Uri.parse(adhanUri), false);
         }
+        if (!started && "nag".equals(kind)) {
+            started = startAsset("sounds/nag.mp3");
+            if (started) useAdhan = true;
+        }
         if (!started) {
             useAdhan = false;
             started = start(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), true);

@@ -26,6 +26,8 @@ jobs:
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
           mv ic_launcher_fg.xml ic_stat.xml app/src/main/res/drawable/
           mv colors.xml app/src/main/res/values/
+          mkdir -p app/src/main/assets/sounds
+          for f in help.mp3 nag.mp3; do if [ -f $f ]; then mv $f app/src/main/assets/sounds/; fi; done
           python3 tools/make_adhan.py adhan app/src/main/assets
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon

@@ -451,6 +451,18 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .twd{border-inline-start-color:var(--c4)}
 .twh small,.twq small,.twd small{display:block;font-family:var(--font-ui);font-size:12.5px;color:var(--ink2);margin-top:4px}
 .twn{font-size:12.5px;color:var(--ink2)}
+.prdots{gap:10px}
+.prdots span{display:grid;justify-items:center;gap:4px}
+.prdots i{width:16px;height:16px}
+.prdots em{font-style:normal;font-size:11px;color:var(--ink2)}
+.prdots i.on{background:#1fae6b;border-color:#1fae6b}
+.prdots i.bad{background:#d6453d;border-color:#d6453d}
+.prdots i.cur{background:transparent;border:2px solid #f2a33a;animation:pchkPulse 1.6s ease-in-out infinite}
+.prsum .miss{color:#d6453d}
+.dsum{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;gap:4px;font-size:14px;line-height:1.8}
+.dsum .ok{color:#1fae6b}.dsum .bad{color:#d6453d}.dsum .cur{color:#c77700}
+.virt .prdots i.on{background:#1fae6b;border-color:#1fae6b}
+.rd .twq,.rd .twh{margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -497,6 +509,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="soundbar" id="soundbar"></div>
     <ul class="rows" id="rows"></ul>
     <div class="prsum" id="prSum"></div>
+    <div id="daySum"></div>
     <p class="note" id="calcNote"></p>
   </section>
 
@@ -523,6 +536,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="field"><label for="qWird">ماذا ستقرأ من القرآن؟</label><input id="qWird" type="text" maxlength="80" placeholder="مثال: سورة الملك وصفحتان من البقرة"></div>
     <h2>دعواتي</h2>
     <div class="field"><label for="qDuas">اكتب ما تريد أن تناجي الله به</label><textarea id="qDuas" rows="5" maxlength="1200" placeholder="تظهر هذه الدعوات أمامك في مرحلة المناجاة"></textarea></div>
+    <button class="btn primary big" id="qFadl" type="button" style="margin-top:14px">✨ فضل قيام الليل</button>
   </section>
 
   <section id="tab-plan" hidden>
@@ -682,6 +696,11 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <div class="gl-stat" id="glStat"></div>
       <button class="gl-ok" id="glOk" type="button">الحمد لله</button>
     </div>
+  </div>
+
+  <div class="rd" id="fadl" hidden role="dialog" aria-modal="true" aria-labelledby="fadlT">
+    <div class="rd-head"><button class="mini-btn" id="fadlBack" type="button">رجوع</button><div class="ttl" id="fadlT">فضل قيام الليل</div></div>
+    <div class="rd-body" id="fadlBody"></div>
   </div>
 
   <div class="virt" id="virt" hidden role="dialog" aria-modal="true" aria-labelledby="virtH">
@@ -1073,17 +1092,24 @@ function showNag(list,now,D){
   $('#nagSnooze').textContent='ذكّرني بعد '+AR(n.every)+' دقائق';
   nagCur=list.slice();
   $('#nag').hidden=false;
-  if(!NAT && ensureAudio()){ soundOn=true; startChime(true); }
+  if(!nagAud) nagSoundStart();
   buzz([500,200,500,200,800]);
   clearInterval(nagTimer);
   nagTimer=setInterval(()=>{
     if($('#nag').hidden){ clearInterval(nagTimer); return; }
     const bd=$('#nagMsg'); bd.classList.add('fade');
     setTimeout(()=>{ nagFill(nagCur[0],nagCur); bd.classList.remove('fade'); },350);
-    if(!NAT){ if(ensureAudio()){ soundOn=true; startChime(true); } } buzz([300,150,300]);
+    buzz([300,150,300]);
   },9000);
 }
-function hideNag(){ $('#nag').hidden=true; nagCur=null; clearInterval(nagTimer); stopRing(); }
+const NAG_SOUND='sounds/nag.mp3'; let nagAud=null;
+function nagSoundStart(){
+  nagSoundStop();
+  try{ if(NAT&&NAT.stopAlarm) NAT.stopAlarm(); }catch(e){}
+  try{ const a=new Audio(NAG_SOUND); a.loop=true; nagAud=a; a.play().catch(()=>{}); }catch(e){}
+}
+function nagSoundStop(){ if(nagAud){ try{ nagAud.pause(); nagAud.currentTime=0; }catch(e){} nagAud=null; } }
+function hideNag(){ $('#nag').hidden=true; nagCur=null; clearInterval(nagTimer); nagSoundStop(); stopRing(); }
 function checkNag(now,D){
   const list=dueNags(now,D);
   if(!list.length){ if(!$('#nag').hidden) hideNag(); return; }
@@ -1159,6 +1185,29 @@ function fancyCele(title){
   return true;
 }
 $('#glOk').addEventListener('click',()=>{ $('#glory').hidden=true; $('#glConf').innerHTML=''; try{ window.speechSynthesis&&window.speechSynthesis.cancel(); }catch(e){} });
+
+/* ===== فضل قيام الليل ===== */
+const QH={
+ afdal:['أفضل الصلاة بعد الفريضة صلاة الليل','رواه مسلم'],
+ dab:['عليكم بقيام الليل؛ فإنه دأب الصالحين قبلكم، وقربةٌ إلى ربكم، ومكفِّرةٌ للسيئات، ومنهاةٌ عن الإثم','رواه الترمذي'],
+ nuzul:['ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، فيقول: من يدعوني فأستجيب له؟ من يسألني فأعطيه؟ من يستغفرني فأغفر له؟','متفق عليه'],
+ saa:['إن في الليل لساعةً لا يوافقها رجلٌ مسلمٌ يسأل الله خيراً من أمر الدنيا والآخرة إلا أعطاه إياه، وذلك كل ليلة','رواه مسلم'],
+ salam:['يا أيها الناس، أفشوا السلام، وأطعموا الطعام، وصلّوا والناس نيام، تدخلوا الجنة بسلام','رواه الترمذي وابن ماجه'],
+ ayat:['من قام بعشر آيات لم يُكتب من الغافلين، ومن قام بمائة آية كُتب من القانتين، ومن قام بألف آية كُتب من المقنطَرين','رواه أبو داود']
+};
+const QFADL=[
+  {k:'h',b:QH.afdal},{k:'v',r:[17,79,79]},{k:'h',b:QH.dab},{k:'v',r:[32,16,17]},{k:'h',b:QH.nuzul},
+  {k:'v',r:[51,17,18]},{k:'h',b:QH.saa},{k:'v',r:[25,64,64]},{k:'h',b:QH.salam},{k:'v',r:[39,9,9]},
+  {k:'v',r:[73,6,6]},{k:'h',b:QH.ayat},{k:'v',r:[3,17,17]}
+];
+function renderFadl(){
+  $('#fadlBody').innerHTML=QFADL.filter(m=>m.k!=='v'||qv(m.r[0],m.r[1],m.r[2])).map(m=>m.k==='v'
+    ?'<blockquote class="twq">﴿ '+esc(qv(m.r[0],m.r[1],m.r[2]))+' ﴾<small>'+qref(m.r[0],m.r[1],m.r[2])+'</small></blockquote>'
+    :'<blockquote class="twh">«'+esc(m.b[0])+'»<small>'+esc(m.b[1])+'</small></blockquote>').join('')
+    +'<p class="src">الآيات من المصحف المضمّن في التطبيق كما هي</p>';
+}
+$('#qFadl').addEventListener('click',()=>{ renderFadl(); $('#fadl').hidden=false; $('#fadl').scrollTop=0; });
+$('#fadlBack').addEventListener('click',()=>{ $('#fadl').hidden=true; });
 /* إعدادات التذكير */
 function initNagSettings(){
   const n=nagCfg();
@@ -1186,11 +1235,43 @@ function NAG_SYNC(list,now,c,mth,base){
   }
 }
 function isOver(k,now,D){ return !prayedMap(D.dateKey)[k] && nagCfg().on && now>=D.times[k]+nagCfg().start*60000 && now<prayWindowEnd(k,D); }
+function prState(k,now,D){
+  if(prayedMap(D.dateKey)[k]) return 'on';
+  if(now>=prayWindowEnd(k,D)) return 'bad';
+  if(now>=D.times[k]) return 'cur';
+  return '';
+}
 function renderPrSum(now,D){
   const el=$('#prSum'); if(!el) return;
-  const pm=prayedMap(D.dateKey), c=P5.filter(k=>pm[k]).length, over=P5.filter(k=>isOver(k,now,D)).length;
-  el.innerHTML='<div class="prdots" aria-hidden="true">'+P5.map(k=>'<i class="'+(pm[k]?'on':(isOver(k,now,D)?'bad':''))+'"></i>').join('')+'</div>'
-    +'صلّيت <b class="num">'+AR(c)+'</b> من <b class="num">٥</b> صلوات اليوم'+(over?' · <b>لم تؤكد '+AR(over)+'</b>':'');
+  const pm=prayedMap(D.dateKey), c=P5.filter(k=>pm[k]).length, missed=P5.filter(k=>prState(k,now,D)==='bad');
+  el.innerHTML='<div class="prdots">'+P5.map(k=>'<span><i class="'+prState(k,now,D)+'"></i><em>'+NAMES[k]+'</em></span>').join('')+'</div>'
+    +'صلّيت <b class="num">'+AR(c)+'</b> من <b class="num">٥</b> صلوات اليوم'+(missed.length?' · <b class="miss">فاتتك '+AR(missed.length)+'</b>':'');
+  renderDaySum(now,D);
+}
+function renderDaySum(now,D){
+  const el=$('#daySum'); if(!el) return;
+  const pm=prayedMap(D.dateKey), st=P5.map(k=>[k,prState(k,now,D)]);
+  if(!st.some(x=>x[1]==='bad'||x[1]==='on')){ el.innerHTML=''; return; }
+  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
+  el.innerHTML='<div class="dsum"><b>ملخص صلواتك اليوم</b>'
+   +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'')
+   +(missed.length?'<div class="ds bad">✗ فاتتك: '+missed.join('، ')+'</div>':'')
+   +(left.length?'<div class="ds cur">⏳ وقتها الآن: '+left.join('، ')+'</div>':'')
+   +(!missed.length&&done.length===5?'<div class="ds ok">ما شاء الله، أتممت الخمس!</div>':'')+'</div>';
+  const dEnd=now>=prayWindowEnd('isha',D);
+  const key=D.dateKey; const d=P[key]||(P[key]={});
+  if(dEnd && !d.sum && !nagBlocked()){ d.sum=1; saveAll(); showDayEnd(done,missed); }
+}
+function nagBlocked(){ return !$('#nag').hidden||!$('#virt').hidden||!$('#glory').hidden; }
+function showDayEnd(done,missed){
+  $('#virtH').textContent='ملخص يومك مع الصلاة';
+  $('#virtN').textContent=done.length+' من ٥ صلوات';
+  const pm=prayedMap(todayKey());
+  $('#virtDots').innerHTML=P5.map(x=>'<i class="'+(pm[x]?'on':'')+'"></i>').join('');
+  $('#virtBody').classList.remove('q');
+  $('#virtBody').innerHTML=(done.length?'<div>✓ صليت: '+done.join('، ')+'</div>':'')+(missed.length?'<div style="color:#ffb3a8;margin-top:6px">✗ الفائتة: '+missed.join('، ')+'</div><div style="margin-top:8px;font-size:16px">اقضِ ما فاتك الآن، وجدّد العهد مع ربك من بكرة. «إن الحسنات يذهبن السيئات»</div>':'<div style="margin-top:6px">ما شاء الله! حافظت على كل صلواتك اليوم.</div>');
+  $('#virtSrc').textContent='';
+  $('#virt').hidden=false;
 }
 
 const saved=loadAll();
@@ -1928,13 +2009,13 @@ function renderCurPray(now,D){
   if(!cur){ el.innerHTML=''; return; }
   const done=!!prayedMap(D.dateKey)[cur];
   if(done){
-    el.innerHTML='<button class="cp-btn done" type="button" data-k="'+cur+'" aria-pressed="true"><span class="cp-ic">✓</span><span>صليت '+NAMES[cur]+' — الحمد لله<small>اضغط للإلغاء لو ضغطت بالغلط</small></span></button>';
+    el.innerHTML='<button class="cp-btn done" type="button" data-k="'+cur+'" aria-pressed="true"><span class="cp-ic">✓</span><span>صليت '+NAMES[cur]+' — الحمد لله ✓<small>تقبّل الله منك · اضغط للإلغاء لو ضغطت بالغلط</small></span></button>';
     return;
   }
   let sub='وقت '+NAMES[cur]+' الآن';
   if(cur==='fajr' && now<D.times.sunrise) sub+=' · ينتهي عند الشروق '+fmtTime(D.times.sunrise,D.tz);
   else if(cur!=='isha') sub+=' · حتى أذان '+NAMES[P5[P5.indexOf(cur)+1]]+' '+fmtTime(prayWindowEnd(cur,D),D.tz);
-  el.innerHTML='<button class="cp-btn" type="button" data-k="'+cur+'" aria-pressed="false"><span class="cp-ic">🕌</span><span>صليت '+NAMES[cur]+' ✓<small>'+sub+'</small></span></button>';
+  el.innerHTML='<button class="cp-btn" type="button" data-k="'+cur+'" aria-pressed="false"><span class="cp-ic">⏳</span><span>لم تصلِّ '+NAMES[cur]+' حتى الآن<small>اضغط هنا أول ما تصلّي ✓ · '+sub+'</small></span></button>';
 }
 { const cpEl=$('#curPray'); if(cpEl) cpEl.addEventListener('click',e=>{
   const b=e.target.closest('.cp-btn'); if(!b) return; const k=b.dataset.k;
