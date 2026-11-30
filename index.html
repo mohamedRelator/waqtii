@@ -523,6 +523,22 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .opn-note{font-size:15px;color:#ffe6a8;font-weight:600}
 .opn-v{font-family:'Amiri Quran','KFGQPC Uthmanic Script HAFS','Scheherazade New','Noto Naskh Arabic',serif;font-size:21px;line-height:2.1;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px dashed rgba(217,180,91,.5)}
 .opn-src{font-size:12.5px;color:#ffdf8e;margin-top:-6px}
+.guide-btn{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 9px;font:inherit;cursor:pointer;white-space:nowrap}
+.guide-btn span{font-size:20px;color:var(--accent);line-height:1}.guide-btn small{font-size:11px}
+.guide-modal{position:fixed;inset:0;z-index:140;background:rgba(5,20,30,.62);display:grid;place-items:center;padding:12px}
+.guide-card{width:min(100%,620px);max-height:90dvh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.guide-card .barrow{align-items:center}.guide-card h2{margin:0;font-size:20px}.guide-card h3{font-size:15px;margin:15px 0 3px;color:var(--accent)}.guide-card p{margin:3px 0;color:var(--ink2);font-size:13.5px;line-height:1.8}.guide-intro{margin:8px 0 12px!important}.guide-foot{border-top:1px solid var(--line);padding-top:10px;margin-top:16px!important}
+.qfadl-btn{margin:10px 0 20px!important;border-radius:15px;background:linear-gradient(110deg,#175d53,#0d9488);box-shadow:0 6px 16px rgba(13,148,136,.18)}
+.q-duas{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.q-duas>b{font-size:15px}.q-dua-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px;border-radius:10px;background:var(--bg);font-size:13px}
+.q-dua-item button{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--accent);padding:6px 9px;font:inherit;font-size:12px;white-space:nowrap}
+.folder-row{display:flex;align-items:center;gap:7px;margin:7px 0}.folder-row .vf{flex:1;margin:0}.folder-delete{border:1px solid #d98b82;background:rgba(214,69,69,.08);color:var(--hi);border-radius:10px;padding:8px 10px;font:inherit;font-size:12px;min-height:40px}
+.vault-panel{padding:16px;box-shadow:0 5px 18px rgba(0,0,0,.035)}.vault-panel .vrow{gap:8px;margin:12px 0}.vault-panel .vrow input{min-width:0;flex:1}
+.vault-panel .vf{width:100%;text-align:start;display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:13px;margin:7px 0;background:var(--bg);border:1px solid var(--line)}.vault-panel .vf .n{flex:1;font-weight:600}.vault-panel .vf small{color:var(--ink2)}
+.prayer-complete{margin:12px auto 4px;padding:12px 14px;border-radius:15px;border:1px solid rgba(22,145,95,.3);background:linear-gradient(135deg,rgba(22,145,95,.12),rgba(13,148,136,.07));text-align:center;animation:completeIn .5s ease}
+.prayer-complete b{display:block;color:var(--lo);font-size:16px}.prayer-complete p{margin:4px 0 0;color:var(--ink2);font-size:13px}
+@keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+@media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
 </style>
 </head>
 <body>
@@ -531,6 +547,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand">ساعة صفا</div>
+    <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small></button>
     <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
@@ -592,11 +609,21 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     </div>
     <h2>ساعة القيام</h2>
     <ol class="tl-list" id="qPlan"></ol>
-    <button class="btn primary big" id="qFadl" type="button" style="margin:0 0 14px">✨ فضل قيام الليل</button>
+    <button class="btn primary big qfadl-btn" id="qFadl" type="button">☾ فضل قيام الليل</button>
     <h2>ورد الليلة</h2>
     <div class="field"><label for="qWird">ماذا ستقرأ من القرآن؟</label><input id="qWird" type="text" maxlength="80" placeholder="مثال: سورة الملك وصفحتان من البقرة"></div>
     <h2>دعواتي</h2>
-    <div class="field"><label for="qDuas">اكتب ما تريد أن تناجي الله به</label><textarea id="qDuas" rows="5" maxlength="1200" placeholder="تظهر هذه الدعوات أمامك في مرحلة المناجاة"></textarea></div>
+    <div class="field"><label for="qDuas">اكتب ما تريد أن تناجي الله به</label><textarea id="qDuas" rows="5" maxlength="4000" placeholder="اكتب دعواتك أو اختر من الأدعية التالية"></textarea></div>
+    <div class="q-duas"><b>أدعية جميلة للمناجاة في قيام الليل</b><p class="small">اضغط «أضف لدعواتي» لإضافة الدعاء إلى قائمتك.</p>
+      <div class="q-dua-item"><span>اللهم إنك عفو تحب العفو فاعفُ عني.</span><button type="button" data-qdua="0">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي إليها معادي.</span><button type="button" data-qdua="1">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>اللهم إني أسألك الهدى والتقى والعفاف والغنى.</span><button type="button" data-qdua="2">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>اللهم أعني على ذكرك وشكرك وحسن عبادتك.</span><button type="button" data-qdua="3">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة إنك أنت الوهاب.</span><button type="button" data-qdua="4">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار.</span><button type="button" data-qdua="5">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>اللهم إني أسألك من الخير كله عاجله وآجله، ما علمت منه وما لم أعلم، وأعوذ بك من الشر كله عاجله وآجله، ما علمت منه وما لم أعلم.</span><button type="button" data-qdua="6">أضف لدعواتي</button></div>
+      <div class="q-dua-item"><span>رب اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب.</span><button type="button" data-qdua="7">أضف لدعواتي</button></div>
+    </div>
 
   </section>
 
@@ -716,6 +743,19 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     </div>
   </section>
 
+  <div class="guide-modal" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guide-card">
+    <div class="barrow"><h2 id="guideTitle">شرح برنامج ساعة صفا</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
+    <p class="guide-intro">دليل بسيط يساعدك تستفيد من كل جزء في البرنامج.</p>
+    <section><h3>١. الصلوات ومواقيتها</h3><p>يعرض البرنامج الصلاة القادمة والوقت المتبقي ومواقيت الصلوات الخمس والشروق. اضغط «لم تصلِّ» بعد أداء الصلاة لتأكيدها، ويمكنك إلغاء التأكيد بالضغط مرة أخرى. اللون الأخضر يعني أنك أكدت الصلاة.</p></section>
+    <section><h3>٢. التنبيهات والأذان</h3><p>من الإعدادات اختر المحافظة وطريقة الحساب، وفعّل تنبيه كل صلاة. يمكنك ضبط التنبيه قبل الصلاة، كما يوجد تذكير تلقائي للصلاة التي لم تؤكدها، ويتكرر حسب المدة المحددة.</p></section>
+    <section><h3>٣. قيام الليل</h3><p>يعرض وقت القيام والثلث الأخير من الليل وخطة القيام. يمكنك بدء جلسة القيام، وقراءة فضل قيام الليل، واختيار ورد قرآني، واستخدام الأدعية الجاهزة أو كتابة مناجاتك الخاصة.</p></section>
+    <section><h3>٤. التوبة</h3><p>مساحة للتذكير بالتوبة والاستغفار وتجديد النية والرجوع إلى الله.</p></section>
+    <section><h3>٥. خطة اليوم</h3><p>أضف مهامك وحدد مدتها وأولويتها، ثم تابع جدول اليوم حول أوقات الصلاة، وعلّم المهام التي أنجزتها.</p></section>
+    <section><h3>٦. الأوراد والمصحف</h3><p>نظّم أورادك وأذكارك، وافتح المصحف للقراءة والمتابعة.</p></section>
+    <section><h3>٧. الخزنة</h3><p>احفظ اللينكات في مجلدات، واكتب المذكرات والبوستات داخل مجلدات، واحفظ ملفاتك وصورك وPDF في مجلدات منفصلة. يمكنك إعادة تسمية الملفات وفتح الصور وPDF داخل البرنامج.</p></section>
+    <section><h3>٨. الإعدادات</h3><p>اختر محافظتك وطريقة حساب المواقيت والتنبيه قبل الصلاة ووقت الإقامة. راجع المواقيت مع مسجدك المحلي إذا احتجت إلى تعديل دقائق بسيطة.</p></section>
+    <p class="guide-foot">اجعل البرنامج معينًا لك على الطاعة وتنظيم يومك، واستعن بالله في كل خطوة.</p>
+  </div></div>
   <div class="rd" id="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
     <div class="rd-head">
       <button class="mini-btn" id="rdBack" type="button">رجوع</button>
@@ -872,6 +912,25 @@ const CITIES=[
   {id:'tanta',name:'طنطا',lat:30.7865,lng:31.0004,tz:'Africa/Cairo'},
   {id:'assiut',name:'أسيوط',lat:27.1809,lng:31.1837,tz:'Africa/Cairo'},
   {id:'aswan',name:'أسوان',lat:24.0889,lng:32.8998,tz:'Africa/Cairo'},
+  {id:'qalyubia',name:'القليوبية',lat:30.4667,lng:31.1833,tz:'Africa/Cairo'},
+  {id:'menoufia',name:'المنوفية',lat:30.5526,lng:31.0100,tz:'Africa/Cairo'},
+  {id:'kafr-elsheikh',name:'كفر الشيخ',lat:31.1107,lng:30.9388,tz:'Africa/Cairo'},
+  {id:'damietta',name:'دمياط',lat:31.4165,lng:31.8133,tz:'Africa/Cairo'},
+  {id:'beheira',name:'البحيرة',lat:31.0341,lng:30.4682,tz:'Africa/Cairo'},
+  {id:'ismailia',name:'الإسماعيلية',lat:30.5965,lng:32.2715,tz:'Africa/Cairo'},
+  {id:'portsaid',name:'بورسعيد',lat:31.2653,lng:32.3019,tz:'Africa/Cairo'},
+  {id:'suez',name:'السويس',lat:29.9668,lng:32.5498,tz:'Africa/Cairo'},
+  {id:'north-sinai',name:'شمال سيناء',lat:31.1310,lng:33.7984,tz:'Africa/Cairo'},
+  {id:'south-sinai',name:'جنوب سيناء',lat:28.2410,lng:33.6220,tz:'Africa/Cairo'},
+  {id:'beni-suef',name:'بني سويف',lat:29.0661,lng:31.0994,tz:'Africa/Cairo'},
+  {id:'fayoum',name:'الفيوم',lat:29.3084,lng:30.8428,tz:'Africa/Cairo'},
+  {id:'minya-governorate',name:'المنيا',lat:28.1099,lng:30.7503,tz:'Africa/Cairo'},
+  {id:'sohag',name:'سوهاج',lat:26.5591,lng:31.6957,tz:'Africa/Cairo'},
+  {id:'qena',name:'قنا',lat:26.1551,lng:32.7160,tz:'Africa/Cairo'},
+  {id:'luxor',name:'الأقصر',lat:25.6872,lng:32.6396,tz:'Africa/Cairo'},
+  {id:'red-sea',name:'البحر الأحمر',lat:27.2579,lng:33.8116,tz:'Africa/Cairo'},
+  {id:'new-valley',name:'الوادي الجديد',lat:25.4510,lng:30.5462,tz:'Africa/Cairo'},
+  {id:'matrouh',name:'مطروح',lat:31.3543,lng:27.2373,tz:'Africa/Cairo'},
   {id:'mecca',name:'مكة المكرمة',lat:21.4225,lng:39.8262,tz:'Asia/Riyadh'},
   {id:'medina',name:'المدينة المنورة',lat:24.4709,lng:39.6122,tz:'Asia/Riyadh'},
   {id:'riyadh',name:'الرياض',lat:24.7136,lng:46.6753,tz:'Asia/Riyadh'},
@@ -1015,7 +1074,7 @@ const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'ا
 const PRI={high:'عالية',mid:'متوسطة',low:'منخفضة'};
 const IQAMA_OPTS=[15,20,25,30,35,40,45];
 
-const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'22:30',tone:'chime',qiyam:{on:true,lead:60,wird:'',duas:''},
+const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'22:30',tone:'adhan',qiyam:{on:true,lead:60,wird:'',duas:''},
   alerts:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},
   off:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}};
 const KEY='waqti.v1';
@@ -1127,7 +1186,7 @@ const VIRT_BY={
   asr:[hd('فضل صلاة العصر','burd'),hd('فضل صلاة العصر','asr'),hd('فضل صلاة العصر','lan'),hd('فضل صلاة العصر','asr2')],
   isha:[hd('فضل صلاة العشاء','atma'),hd('فضل صلاة العشاء','nifaq'),hd('فضل صلاة العشاء','isha2')]
 };
-const NAG_DEF={on:true,start:20,every:10};
+const NAG_DEF={on:true,start:20,every:20};
 function nagCfg(){ const n=Object.assign({},NAG_DEF,S.nag); n.start=+n.start||20; n.every=+n.every||10; return n; }
 function prayedMap(key){ const d=P[key]; return (d&&d.pr)||{}; }
 function prayedToday(k){ return !!prayedMap(todayKey())[k]; }
@@ -1184,6 +1243,8 @@ function nagSoundStart(){
 function nagSoundStop(){ if(nagAud){ try{ nagAud.pause(); nagAud.currentTime=0; }catch(e){} nagAud=null; } }
 function hideNag(){ $('#nag').hidden=true; nagCur=null; clearInterval(nagTimer); nagSoundStop(); stopRing(); }
 function checkNag(now,D){
+  /* Missed-prayer reminders are delivered by the scheduled notification queue only. */
+  return;
   const list=dueNags(now,D);
   if(!list.length){ if(!$('#nag').hidden) hideNag(); return; }
   if(!$('#nag').hidden){
@@ -1310,7 +1371,7 @@ window.addEventListener('load',()=>setTimeout(showOpen,700));
 function initNagSettings(){
   const n=nagCfg();
   $('#nagStart').innerHTML=[10,15,20,30,45,60].map(v=>'<option value="'+v+'">'+v+' دقيقة</option>').join('');
-  $('#nagEvery').innerHTML=[5,10,15,20,30].map(v=>'<option value="'+v+'">'+v+' دقائق</option>').join('');
+  $('#nagEvery').innerHTML=[10,15,20,30,45].map(v=>'<option value="'+v+'">'+v+' دقيقة</option>').join('');
   $('#nagOn').checked=!!n.on; $('#nagStart').value=String(n.start); $('#nagEvery').value=String(n.every);
   const sv=()=>{ S.nag={on:$('#nagOn').checked,start:+$('#nagStart').value,every:+$('#nagEvery').value}; nagNextAt=0; saveAll(); refresh(); };
   $('#nagOn').addEventListener('change',sv); $('#nagStart').addEventListener('change',sv); $('#nagEvery').addEventListener('change',sv);
@@ -1324,7 +1385,7 @@ function NAG_SYNC(list,now,c,mth,base){
     P5.forEach((k,j)=>{
       if(pm[k]) return;
       const end=j<4?a.t[P5[j+1]]:Math.min(b.t.fajr,a.t.isha+4*3600000);
-      for(let r=0;r<6;r++){
+      for(let r=0;r<12;r++){
         const at=a.t[k]+n.start*60000+r*n.every*60000;
         if(at>=end) break;
         if(at>now) list.push({at:at,kind:'nag',title:'نداء ربّك: صلاة '+NAMES[k],text:NAG_SHORT[(j+r)%NAG_SHORT.length]+' — ثم اضغط «صليت ✓» في التطبيق'});
@@ -1352,7 +1413,8 @@ function renderDaySum(now,D){
   const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]), future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]);
   const quotes=['الصلاة صلة بينك وبين ربنا؛ كل ما تحافظ عليها، ترجع لقلبك السكينة وتفتكر إنك مش لوحدك.','كل صلاة فرصة تبدأ من جديد، وتسيب اللي شاغل قلبك وتقف بين إيدين ربنا.','الصلاة مش حمل على يومك؛ دي نور وبركة وراحة لقلبك وسط زحمة الحياة.','لما تقوم تصلي، افتكر إنك بتلبي نداء ربنا، وبتاخد خطوة تقرّبك منه.','حافظ على صلاتك في وقتها؛ دي من أعظم أبواب الثبات والطمأنينة.'];
   const qIndex=(new Date(D.dateKey+'T00:00:00').getDate()+done.length)%quotes.length;
-  el.innerHTML='<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
+  const allDone=done.length===5;
+  el.innerHTML=(allDone?'<div class="prayer-complete"><b>🌟 ما شاء الله! أتممت صلوات اليوم</b><p>الحمد لله الذي أعانك على ذكره وشكره وحسن عبادته. نسأل الله أن يتقبّل منك ويثبت قلبك.</p><p>﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾</p></div>':'')+'<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
    +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
    +(missed.length?'<div class="ds bad">✗ فات وقتها: '+missed.join('، ')+'</div>':'')
    +(left.length?'<div class="ds cur">⏳ وقتها الآن: '+left.join('، ')+'</div>':'')
@@ -1376,7 +1438,7 @@ let S=Object.assign({},DEF,saved&&saved.S);
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
-S.nag=Object.assign({},NAG_DEF,S.nag);
+S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20;
 if(!S.sharqia){ S.sharqia=true; S.city='zagazig'; }
 const mkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const SEED=[
@@ -1861,6 +1923,25 @@ $('#qOn').addEventListener('click',()=>{ S.qiyam.on=!S.qiyam.on; $('#qOn').setAt
 $('#qLead').addEventListener('change',e=>{ S.qiyam.lead=+e.target.value; saveAll(); refresh(); });
 $('#qWird').addEventListener('input',e=>{ S.qiyam.wird=e.target.value; saveAll(); });
 $('#qDuas').addEventListener('input',e=>{ S.qiyam.duas=e.target.value; saveAll(); });
+const QIYAM_DUAS=[
+'اللهم إنك عفو تحب العفو فاعفُ عني.',
+'اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي إليها معادي.',
+'اللهم إني أسألك الهدى والتقى والعفاف والغنى.',
+'اللهم أعني على ذكرك وشكرك وحسن عبادتك.',
+'ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة إنك أنت الوهاب.',
+'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار.',
+'اللهم إني أسألك من الخير كله عاجله وآجله، ما علمت منه وما لم أعلم، وأعوذ بك من الشر كله عاجله وآجله، ما علمت منه وما لم أعلم.',
+'رب اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب.'
+];
+$('#tab-qiyam').addEventListener('click',e=>{
+ const b=e.target.closest('[data-qdua]'); if(!b)return;
+ const d=QIYAM_DUAS[+b.dataset.qdua]; if(!d)return;
+ const t=$('#qDuas'); t.value=(t.value.trim()?t.value.trim()+'\n':'')+d;
+ S.qiyam.duas=t.value; saveAll(); t.focus();
+});
+$('#guideBtn').addEventListener('click',()=>{$('#guideModal').hidden=false});
+$('#guideClose').addEventListener('click',()=>{$('#guideModal').hidden=true});
+$('#guideModal').addEventListener('click',e=>{if(e.target.id==='guideModal')$('#guideModal').hidden=true});
 
 /* muezzin list: listen, then pick the one used for the prayer alert */
 const ADHANS=Array.isArray(window.ADHANS)?window.ADHANS:[];
@@ -2698,7 +2779,7 @@ let VN=[]; try{VN=JSON.parse(localStorage.getItem('waqti.vault.notes')||'[]')}ca
 let VNF=[]; try{VNF=JSON.parse(localStorage.getItem('waqti.vault.noteFolders')||'[]')}catch(e){}
 const saveVN=()=>{try{localStorage.setItem('waqti.vault.notes',JSON.stringify(VN))}catch(e){}};
 const saveVNF=()=>{try{localStorage.setItem('waqti.vault.noteFolders',JSON.stringify(VNF))}catch(e){}};
-let noteFolder=null, fileFolder=null;
+let noteFolder=null, fileFolder=null, noteDelFolder=null, fileDelFolder=null;
 let noteEdit=null;
 let fileDbPromise=null;
 function fileDB(){
@@ -2760,11 +2841,11 @@ function renderVaultNotes(){
   const el=$('#vaultPanel'), current=VNF.find(f=>f.id===noteFolder);
   const folders=VNF.filter(f=>(f.parentId||null)===(noteFolder||null));
   const notes=VN.filter(n=>(n.parentId||null)===(noteFolder||null));
-  el.innerHTML='<div class="barrow">'+(noteFolder?'<button class="btn" id="noteBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'مذكراتك وكتاباتك')+'</h3><button class="btn primary" id="noteNew" type="button">＋ مذكرة جديدة</button></div>'
-   +'<p class="small">نظّم كتاباتك في مجلدات، وكل مجلد يحتوي على مذكراته.</p><div class="vrow"><input id="noteFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn" id="noteFolderAdd" type="button">＋ مجلد</button></div>'
-   +folders.map(f=>'<button class="vf" data-note-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>مجلد</small></button>').join('')
+  el.innerHTML='<div class="barrow">'+(noteFolder?'<button class="btn" id="noteBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'مذكراتك وكتاباتك')+'</h3>'+(noteFolder?'<button class="btn primary" id="noteNew" type="button">＋ مذكرة جديدة</button>':'')+'</div>'
+   +'<p class="small">'+(noteFolder?'اكتب مذكراتك وبوستاتك داخل هذا المجلد.':'ابدأ بإنشاء مجلد، ثم افتحه لإضافة المذكرات والبوستات بداخله.')+'</p><div class="vrow"><input id="noteFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn primary" id="noteFolderAdd" type="button">＋ إنشاء مجلد</button></div>'
+   +folders.map(f=>'<div class="folder-row"><button class="vf" data-note-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>فتح المجلد ←</small></button><button class="folder-delete" data-note-folder-del="'+f.id+'" type="button">'+(noteDelFolder===f.id?'تأكيد الحذف':'حذف')+'</button></div>').join('')
    +'<div id="noteEditor" class="note-editor" '+(noteEdit===null?'hidden':'')+'><input id="noteTitle" maxlength="100" placeholder="عنوان المذكرة أو البوست"><textarea id="noteBody" rows="7" maxlength="20000" placeholder="اكتب هنا واحفظ كتابتك..."></textarea><div class="formrow"><button class="btn primary" id="noteSave" type="button">حفظ المذكرة</button><button class="btn" id="noteCancel" type="button">إلغاء</button></div></div>'
-   +(notes.length?'<div class="note-list">'+notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>'<article class="note-card"><button class="note-open" data-note-open="'+n.id+'" type="button"><b>'+esc(n.title||'مذكرة بدون عنوان')+'</b><small>'+new Date(n.updated).toLocaleString('ar-EG')+'</small><span>'+esc(n.body.slice(0,150))+'</span></button><div class="note-actions"><button class="mini-btn" data-note-edit="'+n.id+'" type="button">تعديل</button><button class="mini-btn" data-note-del="'+n.id+'" type="button">حذف</button></div></article>').join('')+'</div>':'<div class="vempty">لا توجد مذكرات في هذا المجلد حتى الآن.</div>');
+   +(notes.length?'<div class="note-list">'+notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>'<article class="note-card"><button class="note-open" data-note-open="'+n.id+'" type="button"><b>'+esc(n.title||'مذكرة بدون عنوان')+'</b><small>'+new Date(n.updated).toLocaleString('ar-EG')+'</small><span>'+esc(n.body.slice(0,150))+'</span></button><div class="note-actions"><button class="mini-btn" data-note-edit="'+n.id+'" type="button">تعديل</button><button class="mini-btn" data-note-del="'+n.id+'" type="button">حذف</button></div></article>').join('')+'</div>':'<div class="vempty">'+(noteFolder?'لا توجد مذكرات في هذا المجلد حتى الآن.':'لا توجد مذكرات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
   if(noteEdit!==null){const n=VN.find(x=>x.id===noteEdit);$('#noteTitle').value=n?n.title:'';$('#noteBody').value=n?n.body:''}
 }
 async function renderVaultFiles(){
@@ -2772,11 +2853,11 @@ async function renderVaultFiles(){
   try{files=await allVaultFiles();const db=await fileDB();folders=await new Promise((resolve,reject)=>{const q=db.transaction('folders','readonly').objectStore('folders').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}catch(e){el.innerHTML='<div class="vempty">مساحة حفظ الملفات غير متاحة في إصدار المتصفح الحالي.</div>';return}
   const count=$('#vaultFileCount');if(count)count.textContent=toAr(files.length)+' ملف محفوظ';
   const current=folders.find(x=>x.id===fileFolder), shown=files.filter(f=>(f.parentId||null)===(fileFolder||null)), subs=folders.filter(f=>(f.parentId||null)===(fileFolder||null));
-  el.innerHTML='<div class="barrow">'+(fileFolder?'<button class="btn" id="fileBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'ملفاتك المحفوظة')+'</h3><label class="btn primary" for="vaultFileInput">＋ إضافة ملفات</label><input id="vaultFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,image/*" hidden></div>'
-   +'<p class="small">أنشئ مجلدات ورتّب ملفاتك، وغيّر اسم الملف قبل حفظه أو بعده.</p><div class="vrow"><input id="fileFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn" id="fileFolderAdd" type="button">＋ مجلد</button></div>'
-   +subs.map(f=>'<button class="vf" data-file-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>مجلد</small></button>').join('')
+  el.innerHTML='<div class="barrow">'+(fileFolder?'<button class="btn" id="fileBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'ملفاتك المحفوظة')+'</h3>'+(fileFolder?'<label class="btn primary" for="vaultFileInput">＋ إضافة ملفات</label>':'')+'<input id="vaultFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,image/*" hidden></div>'
+   +'<p class="small">'+(fileFolder?'أضف ملفاتك إلى هذا المجلد، ويمكنك إعادة تسميتها في أي وقت.':'أنشئ مجلدًا أولًا، ثم افتحه لإضافة ملفاتك بداخله.')+'</p><div class="vrow"><input id="fileFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn primary" id="fileFolderAdd" type="button">＋ إنشاء مجلد</button></div>'
+   +subs.map(f=>'<div class="folder-row"><button class="vf" data-file-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>فتح المجلد ←</small></button><button class="folder-delete" data-file-folder-del="'+f.id+'" type="button">'+(fileDelFolder===f.id?'تأكيد الحذف':'حذف')+'</button></div>').join('')
    +'<div id="filePending" class="note-editor" hidden></div>'
-   +(shown.length?'<div class="file-list">'+shown.sort((a,b)=>b.added-a.added).map(f=>'<article class="file-card"><span class="file-ico">'+(f.type.startsWith('image/')?'🖼️':f.name.toLowerCase().endsWith('.pdf')?'📕':'📄')+'</span><div class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></div><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-rename="'+f.id+'" type="button">إعادة تسمية</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></article>').join('')+'</div>':'<div class="vempty">لا توجد ملفات في هذا المجلد حتى الآن.</div>');
+   +(shown.length?'<div class="file-list">'+shown.sort((a,b)=>b.added-a.added).map(f=>'<article class="file-card"><span class="file-ico">'+(f.type.startsWith('image/')?'🖼️':f.name.toLowerCase().endsWith('.pdf')?'📕':'📄')+'</span><div class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></div><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-rename="'+f.id+'" type="button">إعادة تسمية</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></article>').join('')+'</div>':'<div class="vempty">'+(fileFolder?'لا توجد ملفات في هذا المجلد حتى الآن.':'لا توجد ملفات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
 }
 async function openVaultFile(id){
   const files=await allVaultFiles(),f=files.find(x=>x.id===id);if(!f)return;
@@ -2793,6 +2874,16 @@ async function openVaultFile(id){
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
 }
+async function deleteNoteFolderTree(id){
+ const children=VNF.filter(f=>f.parentId===id); for(const child of children) await deleteNoteFolderTree(child.id);
+ VN=VN.filter(n=>n.parentId!==id); VNF=VNF.filter(f=>f.id!==id); saveVN(); saveVNF();
+}
+async function deleteFileFolderTree(id){
+ const db=await fileDB(), allFolders=await new Promise((resolve,reject)=>{const q=db.transaction('folders','readonly').objectStore('folders').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
+ for(const child of allFolders.filter(f=>f.parentId===id)) await deleteFileFolderTree(child.id);
+ for(const file of (await allVaultFiles()).filter(f=>f.parentId===id)) await deleteVaultFile(file.id);
+ await new Promise((resolve,reject)=>{const q=db.transaction('folders','readwrite').objectStore('folders').delete(id);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});
+}
 $('#tab-vault').addEventListener('click',async e=>{
   const g=s=>e.target.closest(s);
   if(g('[data-vault]')){vaultSection=g('[data-vault]').dataset.vault;vOpen=null;noteEdit=null;noteFolder=null;fileFolder=null;renderVault();return}
@@ -2804,8 +2895,9 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('[data-del]')){const f=V.f.find(x=>x.id===vOpen);f.l=f.l.filter(x=>x.id!==g('[data-del]').dataset.del);saveV();renderVaultLinks()}
   else if(g('[data-open]')){const f=V.f.find(x=>x.id===vOpen),l=f.l.find(x=>x.id===g('[data-open]').dataset.open);if(l){if(NAT&&NAT.openUrl)NAT.openUrl(l.url);else window.open(l.url,'_blank')}}
   else if(g('#noteBack')){noteFolder=null;noteEdit=null;renderVaultNotes()}
-  else if(g('[data-note-folder]')){noteFolder=g('[data-note-folder]').dataset.noteFolder;noteEdit=null;renderVaultNotes()}
-  else if(g('#noteFolderAdd')){const name=$('#noteFolderName').value.trim();if(name){VNF.unshift({id:uid(),name,parentId:noteFolder||null,created:Date.now()});saveVNF();renderVaultNotes()}}
+  else if(g('[data-note-folder-del]')){const id=g('[data-note-folder-del]').dataset.noteFolderDel;if(noteDelFolder===id){await deleteNoteFolderTree(id);noteDelFolder=null;noteEdit=null;renderVaultNotes();toast('تم حذف المجلد ومحتوياته')}else{noteDelFolder=id;renderVaultNotes();toast('اضغط تأكيد الحذف مرة أخرى')}}
+  else if(g('[data-note-folder]')){noteFolder=g('[data-note-folder]').dataset.noteFolder;noteDelFolder=null;noteEdit=null;renderVaultNotes()}
+  else if(g('#noteFolderAdd')){const name=$('#noteFolderName').value.trim();if(name){VNF.unshift({id:uid(),name,parentId:noteFolder||null,created:Date.now()});saveVNF();noteDelFolder=null;renderVaultNotes()}}
   else if(g('#noteNew')){noteEdit='new';renderVaultNotes();$('#noteTitle').focus()}
   else if(g('#noteCancel')){noteEdit=null;renderVaultNotes()}
   else if(g('#noteSave')){const title=$('#noteTitle').value.trim(),body=$('#noteBody').value.trim();if(!body){toast('اكتب محتوى المذكرة الأول');return}const now=Date.now();if(noteEdit&&noteEdit!=='new'){const n=VN.find(x=>x.id===noteEdit);if(n){n.title=title;n.body=body;n.updated=now}}else VN.unshift({id:uid(),title,body,created:now,updated:now,parentId:noteFolder||null});saveVN();noteEdit=null;renderVaultNotes();toast('اتحفظت المذكرة')}
@@ -2813,11 +2905,12 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('[data-note-del]')){VN=VN.filter(x=>x.id!==g('[data-note-del]').dataset.noteDel);saveVN();renderVaultNotes()}
   else if(g('[data-note-open]')){const n=VN.find(x=>x.id===g('[data-note-open]').dataset.noteOpen);if(n){noteEdit=n.id;renderVaultNotes();$('#noteEditor').hidden=false}}
   else if(g('#fileBack')){fileFolder=null;renderVaultFiles()}
-  else if(g('[data-file-folder]')){fileFolder=g('[data-file-folder]').dataset.fileFolder;renderVaultFiles()}
-  else if(g('#fileFolderAdd')){const name=$('#fileFolderName').value.trim();if(name){const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('folders','readwrite').objectStore('folders').put({id:uid(),name,parentId:fileFolder||null,created:Date.now()});q.onsuccess=resolve;q.onerror=()=>reject(q.error)});renderVaultFiles()}}
+  else if(g('[data-file-folder-del]')){const id=g('[data-file-folder-del]').dataset.fileFolderDel;if(fileDelFolder===id){await deleteFileFolderTree(id);fileDelFolder=null;fileFolder=null;await renderVaultFiles();toast('تم حذف المجلد وملفاته')}else{fileDelFolder=id;renderVaultFiles();toast('اضغط تأكيد الحذف مرة أخرى')}}
+  else if(g('[data-file-folder]')){fileFolder=g('[data-file-folder]').dataset.fileFolder;fileDelFolder=null;renderVaultFiles()}
+  else if(g('#fileFolderAdd')){const name=$('#fileFolderName').value.trim();if(name){const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('folders','readwrite').objectStore('folders').put({id:uid(),name,parentId:fileFolder||null,created:Date.now()});q.onsuccess=resolve;q.onerror=()=>reject(q.error)});fileDelFolder=null;renderVaultFiles()}}
   else if(g('[data-file-rename]')){const id=g('[data-file-rename]').dataset.fileRename, all=await allVaultFiles(),f=all.find(x=>x.id===id);if(f){const name=prompt('اكتب الاسم الجديد للملف',f.name);if(name&&name.trim()){f.name=name.trim();const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('files','readwrite').objectStore('files').put(f);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});renderVaultFiles()}}}
   else if(g('[data-file-open]')){try{await openVaultFile(g('[data-file-open]').dataset.fileOpen)}catch(err){toast('تعذر فتح الملف')}}
-  else if(g('#savePendingFiles')){const files=window.pendingVaultFiles||[];for(let i=0;i<files.length;i++){try{await saveVaultFile(files[i],$('#pendingFile'+i).value,fileFolder)}catch(err){toast('تعذر حفظ '+files[i].name)}}window.pendingVaultFiles=[];renderVaultFiles();toast('تم حفظ الملفات')}
+  else if(g('#savePendingFiles')){if(!fileFolder){toast('أنشئ مجلدًا وافتحه أولًا');return}const files=window.pendingVaultFiles||[];for(let i=0;i<files.length;i++){try{await saveVaultFile(files[i],$('#pendingFile'+i).value,fileFolder)}catch(err){toast('تعذر حفظ '+files[i].name)}}window.pendingVaultFiles=[];renderVaultFiles();toast('تم حفظ الملفات')}
   else if(g('[data-file-del]')){await deleteVaultFile(g('[data-file-del]').dataset.fileDel);renderVaultFiles()}
 });
 $('#tab-vault').addEventListener('change',async e=>{
