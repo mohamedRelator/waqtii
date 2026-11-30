@@ -300,6 +300,13 @@ textarea{resize:vertical;line-height:1.7}
 .note-open span{font-size:13px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
 .note-actions{display:flex;gap:4px;flex-wrap:wrap}
 .file-ico{font-size:25px}
+.vault-preview{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.vault-preview-card{width:min(100%,760px);height:min(100%,900px);background:var(--surface);color:var(--ink);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.vault-preview-card .barrow{flex:none;margin:0}.vault-preview-card .barrow b{min-width:0;overflow-wrap:anywhere}
+.vault-preview-card iframe{display:block;width:100%;height:100%;min-height:0;flex:1;border:0;border-radius:8px;background:#fff}
+.vault-image-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:#101010;border-radius:8px}
+.vault-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.vault-preview-card>a{flex:none;text-align:center}
 .vault-preview{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.72)}
 .vault-preview-card{width:min(100%,720px);height:min(90dvh,900px);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--surface);color:var(--ink)}
 .vault-preview-card .barrow{margin:0}.vault-preview-card .barrow b{flex:1;overflow-wrap:anywhere}
@@ -354,7 +361,7 @@ textarea{resize:vertical;line-height:1.7}
 .mu-play{min-width:72px}
 
 /* ---- تشيك الصلاة + التنبيه + التهنئة ---- */
-.pchk{margin-top:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;min-height:34px;padding:3px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.pchk{margin-top:6px;border:1px solid #d64545;background:color-mix(in srgb,#d64545 13%,var(--surface));color:#d64545;border-radius:99px;min-height:34px;padding:3px 14px;font-size:13px;font-weight:700;cursor:pointer}
 .pchk.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .row.over .pchk{border-color:#d6453d;background:color-mix(in srgb,#d6453d 14%,var(--surface2));color:#d6453d;animation:pchkPulse 1.6s ease-in-out infinite}
 @keyframes pchkPulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,#d6453d 22%,transparent)}}
@@ -442,7 +449,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 /* زر الصلاة الحالية (فوق، واضح) */
 .curpray{margin:14px auto 2px;max-width:460px}
-.cp-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:72px;padding:10px 18px;border:0;border-radius:22px;cursor:pointer;color:var(--on-accent);font-family:var(--font-display);font-size:24px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--c3));box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 40%,transparent);animation:cpPulse 2.4s ease-in-out infinite}
+.cp-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:72px;padding:10px 18px;border:0;border-radius:22px;cursor:pointer;color:var(--on-accent);font-family:var(--font-display);font-size:24px;font-weight:700;background:linear-gradient(135deg,#d64545,#a91f2b);box-shadow:0 8px 22px rgba(214,69,69,.28);animation:cpPulse 2.4s ease-in-out infinite}
 .cp-btn small{display:block;font-family:var(--font-ui);font-size:12.5px;font-weight:500;opacity:.92;margin-top:2px}
 .cp-ic{font-size:30px;line-height:1}
 .cp-btn.done{min-height:56px;font-size:18px;animation:none;box-shadow:none;background:linear-gradient(135deg,var(--lo),color-mix(in srgb,var(--lo) 60%,var(--accent)));color:#fff}
@@ -497,7 +504,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .prdots i.bad{background:#d6453d;border-color:#d6453d}
 .prdots i.cur{background:transparent;border:2px solid #f2a33a;animation:pchkPulse 1.6s ease-in-out infinite}
 .prsum .miss{color:#d6453d}
-.dsum{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;gap:4px;font-size:14px;line-height:1.8}
+ .prayer-welcome{margin-top:12px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:right}.prayer-encourage{margin:10px 0 6px;line-height:1.9;font-weight:600;color:var(--ink)}.prayer-welcome small{color:var(--ink2)}\n.dsum{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;gap:4px;font-size:14px;line-height:1.8}
 .dsum .ok{color:#1fae6b}.dsum .bad{color:#d6453d}.dsum .cur{color:#c77700}
 .virt .prdots i.on{background:#1fae6b;border-color:#1fae6b}
 .rd .twq,.rd .twh{margin:0 0 12px}
@@ -585,11 +592,12 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     </div>
     <h2>ساعة القيام</h2>
     <ol class="tl-list" id="qPlan"></ol>
+    <button class="btn primary big" id="qFadl" type="button" style="margin:0 0 14px">✨ فضل قيام الليل</button>
     <h2>ورد الليلة</h2>
     <div class="field"><label for="qWird">ماذا ستقرأ من القرآن؟</label><input id="qWird" type="text" maxlength="80" placeholder="مثال: سورة الملك وصفحتان من البقرة"></div>
     <h2>دعواتي</h2>
     <div class="field"><label for="qDuas">اكتب ما تريد أن تناجي الله به</label><textarea id="qDuas" rows="5" maxlength="1200" placeholder="تظهر هذه الدعوات أمامك في مرحلة المناجاة"></textarea></div>
-    <button class="btn primary big" id="qFadl" type="button" style="margin-top:14px">✨ فضل قيام الليل</button>
+
   </section>
 
   <section id="tab-plan" hidden>
@@ -1340,17 +1348,16 @@ function renderPrSum(now,D){
 }
 function renderDaySum(now,D){
   const el=$('#daySum'); if(!el) return;
-  const pm=prayedMap(D.dateKey), st=P5.map(k=>[k,prState(k,now,D)]);
-  if(!st.some(x=>x[1]==='bad'||x[1]==='on')){ el.innerHTML=''; return; }
-  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
-  el.innerHTML='<div class="dsum"><b>ملخص صلواتك اليوم</b>'
-   +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'')
-   +(missed.length?'<div class="ds bad">✗ فاتتك: '+missed.join('، ')+'</div>':'')
+  const st=P5.map(k=>[k,prState(k,now,D)]);
+  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]), future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]);
+  const quotes=['الصلاة صلة بينك وبين ربنا؛ كل ما تحافظ عليها، ترجع لقلبك السكينة وتفتكر إنك مش لوحدك.','كل صلاة فرصة تبدأ من جديد، وتسيب اللي شاغل قلبك وتقف بين إيدين ربنا.','الصلاة مش حمل على يومك؛ دي نور وبركة وراحة لقلبك وسط زحمة الحياة.','لما تقوم تصلي، افتكر إنك بتلبي نداء ربنا، وبتاخد خطوة تقرّبك منه.','حافظ على صلاتك في وقتها؛ دي من أعظم أبواب الثبات والطمأنينة.'];
+  const qIndex=(new Date(D.dateKey+'T00:00:00').getDate()+done.length)%quotes.length;
+  el.innerHTML='<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
+   +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
+   +(missed.length?'<div class="ds bad">✗ فات وقتها: '+missed.join('، ')+'</div>':'')
    +(left.length?'<div class="ds cur">⏳ وقتها الآن: '+left.join('، ')+'</div>':'')
-   +(!missed.length&&done.length===5?'<div class="ds ok">ما شاء الله، أتممت الخمس!</div>':'')+'</div>';
-  const dEnd=now>=prayWindowEnd('isha',D);
-  const key=D.dateKey; const d=P[key]||(P[key]={});
-  if(dEnd && !d.sum && !nagBlocked()){ d.sum=1; saveAll(); showDayEnd(done,missed); }
+   +(future.length?'<div class="ds cur">🕒 لسه موعدها ما جاش: '+future.join('، ')+'</div>':'')
+   +'<div class="prayer-encourage">'+quotes[qIndex]+'</div><small>علّم على كل صلاة بعد ما تصليها، وربنا يتقبل منك.</small></div>';
 }
 function nagBlocked(){ return !$('#opn').hidden||!$('#nag').hidden||!$('#virt').hidden||!$('#glory').hidden; }
 function showDayEnd(done,missed){
@@ -1568,7 +1575,7 @@ function renderRows(now,D,nx){
       continue;
     }
     const on=!!S.alerts[k];
-    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(isOver(k,now,D)?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · الإقامة '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+(past?'<button class="pchk'+(prayedMap(D.dateKey)[k]?' ok':'')+'" type="button" data-k="'+k+'" aria-pressed="'+!!prayedMap(D.dateKey)[k]+'">'+(prayedMap(D.dateKey)[k]?'✓ صليت':'صليت ✓')+'</button>':'')+'</div>'
+    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(isOver(k,now,D)?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · الإقامة '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(prayedMap(D.dateKey)[k]?' ok':'')+'" type="button" data-k="'+k+'" aria-pressed="'+!!prayedMap(D.dateKey)[k]+'">'+(prayedMap(D.dateKey)[k]?'✓ صليت':'لم تصلِّ')+'</button></div>'
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
   }
@@ -2688,15 +2695,18 @@ async function meta(u){
   return r;
 }
 let VN=[]; try{VN=JSON.parse(localStorage.getItem('waqti.vault.notes')||'[]')}catch(e){}
+let VNF=[]; try{VNF=JSON.parse(localStorage.getItem('waqti.vault.noteFolders')||'[]')}catch(e){}
 const saveVN=()=>{try{localStorage.setItem('waqti.vault.notes',JSON.stringify(VN))}catch(e){}};
+const saveVNF=()=>{try{localStorage.setItem('waqti.vault.noteFolders',JSON.stringify(VNF))}catch(e){}};
+let noteFolder=null, fileFolder=null;
 let noteEdit=null;
 let fileDbPromise=null;
 function fileDB(){
   if(fileDbPromise) return fileDbPromise;
   fileDbPromise=new Promise((resolve,reject)=>{
     if(!window.indexedDB){reject(new Error('التخزين غير متاح على هذا الجهاز'));return}
-    const req=indexedDB.open('waqti-vault-files',1);
-    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'})};
+    const req=indexedDB.open('waqti-vault-files',2);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'});if(!db.objectStoreNames.contains('folders'))db.createObjectStore('folders',{keyPath:'id'})};
     req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('تعذر فتح مخزن الملفات'));
   });
   return fileDbPromise;
@@ -2705,8 +2715,8 @@ async function allVaultFiles(){
   const db=await fileDB();
   return new Promise((resolve,reject)=>{const q=db.transaction('files','readonly').objectStore('files').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
 }
-async function saveVaultFile(file){
-  const db=await fileDB(), rec={id:uid(),name:file.name,type:file.type||'application/octet-stream',size:file.size,added:Date.now(),blob:file};
+async function saveVaultFile(file,name,parentId){
+  const db=await fileDB(), rec={id:uid(),name:(name||file.name).trim()||file.name,type:file.type||'application/octet-stream',size:file.size,added:Date.now(),parentId:parentId||null,blob:file};
   return new Promise((resolve,reject)=>{const q=db.transaction('files','readwrite').objectStore('files').put(rec);q.onsuccess=()=>resolve(rec);q.onerror=()=>reject(q.error)});
 }
 async function deleteVaultFile(id){
@@ -2747,20 +2757,26 @@ async function addLink(url){
   return true;
 }
 function renderVaultNotes(){
-  const el=$('#vaultPanel');
-  el.innerHTML='<div class="barrow"><h3>مذكراتك وكتاباتك</h3><button class="btn primary" id="noteNew" type="button">＋ مذكرة جديدة</button></div>'
-   +'<p class="small">اكتب أفكارك أو مسودات البوستات واحفظها هنا بشكل مستقل عن اللينكات والملفات.</p>'
+  const el=$('#vaultPanel'), current=VNF.find(f=>f.id===noteFolder);
+  const folders=VNF.filter(f=>(f.parentId||null)===(noteFolder||null));
+  const notes=VN.filter(n=>(n.parentId||null)===(noteFolder||null));
+  el.innerHTML='<div class="barrow">'+(noteFolder?'<button class="btn" id="noteBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'مذكراتك وكتاباتك')+'</h3><button class="btn primary" id="noteNew" type="button">＋ مذكرة جديدة</button></div>'
+   +'<p class="small">نظّم كتاباتك في مجلدات، وكل مجلد يحتوي على مذكراته.</p><div class="vrow"><input id="noteFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn" id="noteFolderAdd" type="button">＋ مجلد</button></div>'
+   +folders.map(f=>'<button class="vf" data-note-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>مجلد</small></button>').join('')
    +'<div id="noteEditor" class="note-editor" '+(noteEdit===null?'hidden':'')+'><input id="noteTitle" maxlength="100" placeholder="عنوان المذكرة أو البوست"><textarea id="noteBody" rows="7" maxlength="20000" placeholder="اكتب هنا واحفظ كتابتك..."></textarea><div class="formrow"><button class="btn primary" id="noteSave" type="button">حفظ المذكرة</button><button class="btn" id="noteCancel" type="button">إلغاء</button></div></div>'
-   +(VN.length?'<div class="note-list">'+VN.slice().sort((a,b)=>b.updated-a.updated).map(n=>'<article class="note-card"><button class="note-open" data-note-open="'+n.id+'" type="button"><b>'+esc(n.title||'مذكرة بدون عنوان')+'</b><small>'+new Date(n.updated).toLocaleString('ar-EG')+'</small><span>'+esc(n.body.slice(0,150))+'</span></button><div class="note-actions"><button class="mini-btn" data-note-edit="'+n.id+'" type="button">تعديل</button><button class="mini-btn" data-note-del="'+n.id+'" type="button">حذف</button></div></article>').join('')+'</div>':'<div class="vempty">لسه مفيش مذكرات. ابدأ بأول فكرة أو بوست.</div>');
+   +(notes.length?'<div class="note-list">'+notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>'<article class="note-card"><button class="note-open" data-note-open="'+n.id+'" type="button"><b>'+esc(n.title||'مذكرة بدون عنوان')+'</b><small>'+new Date(n.updated).toLocaleString('ar-EG')+'</small><span>'+esc(n.body.slice(0,150))+'</span></button><div class="note-actions"><button class="mini-btn" data-note-edit="'+n.id+'" type="button">تعديل</button><button class="mini-btn" data-note-del="'+n.id+'" type="button">حذف</button></div></article>').join('')+'</div>':'<div class="vempty">لا توجد مذكرات في هذا المجلد حتى الآن.</div>');
   if(noteEdit!==null){const n=VN.find(x=>x.id===noteEdit);$('#noteTitle').value=n?n.title:'';$('#noteBody').value=n?n.body:''}
 }
 async function renderVaultFiles(){
-  const el=$('#vaultPanel');let files=[];
-  try{files=await allVaultFiles()}catch(e){el.innerHTML='<div class="vempty">مساحة حفظ الملفات غير متاحة في إصدار المتصفح الحالي.</div>';return}
+  const el=$('#vaultPanel');let files=[],folders=[];
+  try{files=await allVaultFiles();const db=await fileDB();folders=await new Promise((resolve,reject)=>{const q=db.transaction('folders','readonly').objectStore('folders').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}catch(e){el.innerHTML='<div class="vempty">مساحة حفظ الملفات غير متاحة في إصدار المتصفح الحالي.</div>';return}
   const count=$('#vaultFileCount');if(count)count.textContent=toAr(files.length)+' ملف محفوظ';
-  el.innerHTML='<div class="barrow"><h3>ملفاتك المحفوظة</h3><label class="btn primary" for="vaultFileInput">＋ إضافة ملفات</label><input id="vaultFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,image/*" hidden></div>'
-   +'<p class="small">احفظ ملفات PDF وWord وExcel وPowerPoint والصور والنصوص داخل الخزنة.</p>'
-   +(files.length?'<div class="file-list">'+files.sort((a,b)=>b.added-a.added).map(f=>'<article class="file-card"><span class="file-ico">'+(f.name.toLowerCase().endsWith('.pdf')?'📕':'📄')+'</span><div class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></div><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></article>').join('')+'</div>':'<div class="vempty">مفيش ملفات محفوظة لسه. اضغط «إضافة ملفات» واختار اللي عايز تحتفظ بيه.</div>');
+  const current=folders.find(x=>x.id===fileFolder), shown=files.filter(f=>(f.parentId||null)===(fileFolder||null)), subs=folders.filter(f=>(f.parentId||null)===(fileFolder||null));
+  el.innerHTML='<div class="barrow">'+(fileFolder?'<button class="btn" id="fileBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'ملفاتك المحفوظة')+'</h3><label class="btn primary" for="vaultFileInput">＋ إضافة ملفات</label><input id="vaultFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,image/*" hidden></div>'
+   +'<p class="small">أنشئ مجلدات ورتّب ملفاتك، وغيّر اسم الملف قبل حفظه أو بعده.</p><div class="vrow"><input id="fileFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn" id="fileFolderAdd" type="button">＋ مجلد</button></div>'
+   +subs.map(f=>'<button class="vf" data-file-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>مجلد</small></button>').join('')
+   +'<div id="filePending" class="note-editor" hidden></div>'
+   +(shown.length?'<div class="file-list">'+shown.sort((a,b)=>b.added-a.added).map(f=>'<article class="file-card"><span class="file-ico">'+(f.type.startsWith('image/')?'🖼️':f.name.toLowerCase().endsWith('.pdf')?'📕':'📄')+'</span><div class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></div><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-rename="'+f.id+'" type="button">إعادة تسمية</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></article>').join('')+'</div>':'<div class="vempty">لا توجد ملفات في هذا المجلد حتى الآن.</div>');
 }
 async function openVaultFile(id){
   const files=await allVaultFiles(),f=files.find(x=>x.id===id);if(!f)return;
@@ -2768,7 +2784,8 @@ async function openVaultFile(id){
   if(f.type==='application/pdf'||f.type.startsWith('image/')){
     const old=$('#vaultPreview');if(old)old.remove();
     const box=document.createElement('div');box.id='vaultPreview';box.className='vault-preview';
-    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div><iframe title="'+esc(f.name)+'" src="'+url+'"></iframe><a class="mini-btn" download="'+esc(f.name)+'" href="'+url+'">تنزيل الملف</a></div>';
+    const viewer=f.type.startsWith('image/')?'<div class="vault-image-wrap"><img class="vault-image" src="'+url+'" alt="'+esc(f.name)+'"></div>':'<iframe title="'+esc(f.name)+'" src="'+url+'#toolbar=1&navpanes=0&view=FitH"></iframe>';
+    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" download="'+esc(f.name)+'" href="'+url+'">تنزيل الملف</a></div>';
     $('#tab-vault').appendChild(box);
     $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
   }else{
@@ -2778,7 +2795,7 @@ async function openVaultFile(id){
 }
 $('#tab-vault').addEventListener('click',async e=>{
   const g=s=>e.target.closest(s);
-  if(g('[data-vault]')){vaultSection=g('[data-vault]').dataset.vault;vOpen=null;noteEdit=null;renderVault();return}
+  if(g('[data-vault]')){vaultSection=g('[data-vault]').dataset.vault;vOpen=null;noteEdit=null;noteFolder=null;fileFolder=null;renderVault();return}
   if(g('#vfAdd')){const i=$('#vfName'),n=i.value.trim();if(n){V.f.unshift({id:uid(),name:n,l:[]});saveV();renderVaultLinks()}}
   else if(g('[data-f]')){vOpen=g('[data-f]').dataset.f;vDel=null;renderVaultLinks()}
   else if(g('#vBack')){vOpen=null;vDel=null;renderVaultLinks()}
@@ -2786,19 +2803,26 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('#vAdd')){await addLink($('#vUrl').value)}
   else if(g('[data-del]')){const f=V.f.find(x=>x.id===vOpen);f.l=f.l.filter(x=>x.id!==g('[data-del]').dataset.del);saveV();renderVaultLinks()}
   else if(g('[data-open]')){const f=V.f.find(x=>x.id===vOpen),l=f.l.find(x=>x.id===g('[data-open]').dataset.open);if(l){if(NAT&&NAT.openUrl)NAT.openUrl(l.url);else window.open(l.url,'_blank')}}
+  else if(g('#noteBack')){noteFolder=null;noteEdit=null;renderVaultNotes()}
+  else if(g('[data-note-folder]')){noteFolder=g('[data-note-folder]').dataset.noteFolder;noteEdit=null;renderVaultNotes()}
+  else if(g('#noteFolderAdd')){const name=$('#noteFolderName').value.trim();if(name){VNF.unshift({id:uid(),name,parentId:noteFolder||null,created:Date.now()});saveVNF();renderVaultNotes()}}
   else if(g('#noteNew')){noteEdit='new';renderVaultNotes();$('#noteTitle').focus()}
   else if(g('#noteCancel')){noteEdit=null;renderVaultNotes()}
-  else if(g('#noteSave')){const title=$('#noteTitle').value.trim(),body=$('#noteBody').value.trim();if(!body){toast('اكتب محتوى المذكرة الأول');return}const now=Date.now();if(noteEdit&&noteEdit!=='new'){const n=VN.find(x=>x.id===noteEdit);if(n){n.title=title;n.body=body;n.updated=now}}else VN.unshift({id:uid(),title,body,created:now,updated:now});saveVN();noteEdit=null;renderVaultNotes();toast('اتحفظت المذكرة')}
+  else if(g('#noteSave')){const title=$('#noteTitle').value.trim(),body=$('#noteBody').value.trim();if(!body){toast('اكتب محتوى المذكرة الأول');return}const now=Date.now();if(noteEdit&&noteEdit!=='new'){const n=VN.find(x=>x.id===noteEdit);if(n){n.title=title;n.body=body;n.updated=now}}else VN.unshift({id:uid(),title,body,created:now,updated:now,parentId:noteFolder||null});saveVN();noteEdit=null;renderVaultNotes();toast('اتحفظت المذكرة')}
   else if(g('[data-note-edit]')){noteEdit=g('[data-note-edit]').dataset.noteEdit;renderVaultNotes()}
   else if(g('[data-note-del]')){VN=VN.filter(x=>x.id!==g('[data-note-del]').dataset.noteDel);saveVN();renderVaultNotes()}
   else if(g('[data-note-open]')){const n=VN.find(x=>x.id===g('[data-note-open]').dataset.noteOpen);if(n){noteEdit=n.id;renderVaultNotes();$('#noteEditor').hidden=false}}
+  else if(g('#fileBack')){fileFolder=null;renderVaultFiles()}
+  else if(g('[data-file-folder]')){fileFolder=g('[data-file-folder]').dataset.fileFolder;renderVaultFiles()}
+  else if(g('#fileFolderAdd')){const name=$('#fileFolderName').value.trim();if(name){const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('folders','readwrite').objectStore('folders').put({id:uid(),name,parentId:fileFolder||null,created:Date.now()});q.onsuccess=resolve;q.onerror=()=>reject(q.error)});renderVaultFiles()}}
+  else if(g('[data-file-rename]')){const id=g('[data-file-rename]').dataset.fileRename, all=await allVaultFiles(),f=all.find(x=>x.id===id);if(f){const name=prompt('اكتب الاسم الجديد للملف',f.name);if(name&&name.trim()){f.name=name.trim();const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('files','readwrite').objectStore('files').put(f);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});renderVaultFiles()}}}
   else if(g('[data-file-open]')){try{await openVaultFile(g('[data-file-open]').dataset.fileOpen)}catch(err){toast('تعذر فتح الملف')}}
+  else if(g('#savePendingFiles')){const files=window.pendingVaultFiles||[];for(let i=0;i<files.length;i++){try{await saveVaultFile(files[i],$('#pendingFile'+i).value,fileFolder)}catch(err){toast('تعذر حفظ '+files[i].name)}}window.pendingVaultFiles=[];renderVaultFiles();toast('تم حفظ الملفات')}
   else if(g('[data-file-del]')){await deleteVaultFile(g('[data-file-del]').dataset.fileDel);renderVaultFiles()}
 });
 $('#tab-vault').addEventListener('change',async e=>{
   if(e.target.id==='vaultFileInput'){
-    const files=Array.from(e.target.files||[]);for(const f of files){try{await saveVaultFile(f)}catch(err){toast('تعذر حفظ '+f.name)}}
-    renderVaultFiles();toast('تم حفظ الملفات');
+    const files=Array.from(e.target.files||[]);if(!files.length)return;const box=$('#filePending');box.hidden=false;box.innerHTML='<b>راجع أسماء الملفات قبل الحفظ</b>'+files.map((f,i)=>'<div class="field"><label for="pendingFile'+i+'">اسم الملف</label><input id="pendingFile'+i+'" type="text" value="'+esc(f.name)+'"></div>').join('')+'<button class="btn primary" id="savePendingFiles" type="button">حفظ الملفات</button>';window.pendingVaultFiles=files;
   }
 });
 $('#tab-vault').addEventListener('paste',e=>{if(e.target.id!=='vUrl')return;const t=(e.clipboardData||window.clipboardData).getData('text');e.preventDefault();addLink(t)});
