@@ -2894,7 +2894,7 @@ async function openVaultFile(id){
     const old=$('#vaultPreview');if(old)old.remove();
     const box=document.createElement('div');box.id='vaultPreview';box.className='vault-preview';
     const viewer=f.type.startsWith('image/')?'<div class="vault-image-wrap"><img class="vault-image" src="'+url+'" alt="'+esc(f.name)+'"></div>':'<iframe title="'+esc(f.name)+'" src="'+url+'#toolbar=1&navpanes=0&view=FitH"></iframe>';
-    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" download="'+esc(f.name)+'" href="'+url+'">تنزيل الأصل بجودته الأصلية</a></div>';
+    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" aria-label="تنزيل الملف الأصلي بجودته الكاملة" download="'+esc(f.name)+'" href="'+url+'">تنزيل الأصل بجودته الأصلية</a></div>';
     $('#tab-vault').appendChild(box);
     $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
   }else{
