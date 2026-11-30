@@ -27,6 +27,7 @@ jobs:
           mv ic_launcher_fg.xml ic_stat.xml app/src/main/res/drawable/
           mv colors.xml app/src/main/res/values/
           python3 tools/make_adhan.py adhan app/src/main/assets
+          if [ -f help.mp3 ]; then mkdir -p app/src/main/assets/sounds && mv help.mp3 app/src/main/assets/sounds/; fi
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
