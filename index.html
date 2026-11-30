@@ -572,7 +572,6 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <button type="button" data-tab="aw" aria-pressed="false">الأوراد</button>
     <button type="button" data-tab="quran" aria-pressed="false">المصحف</button>
     <button type="button" data-tab="vault" aria-pressed="false">الخزنة</button>
-     <button type="button" data-tab="downloads" aria-pressed="false">تنزيل الفيديوهات</button>
     <button type="button" data-tab="set" aria-pressed="false">الإعدادات</button>
   </nav>
 
@@ -859,7 +858,6 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
   <section id="tab-quran" hidden></section>
   <section id="tab-vault" hidden></section>
-  <section id="tab-downloads" hidden><div class="vault-head"><h2>تنزيل الفيديوهات</h2><p class="small">الصق رابط فيديو مباشر، وسنحاول حفظه في مجلد التنزيلات على هاتفك.</p></div><div class="panel"><div class="field"><label for="videoUrl">رابط الفيديو</label><input id="videoUrl" type="text" inputmode="url" dir="ltr" placeholder="https://..."></div><button class="btn primary big" id="videoDownloadBtn" type="button">⬇️ فحص الرابط وتنزيل الفيديو</button><div id="videoDownloadStatus" class="callout" aria-live="polite">يدعم الروابط التي تتيح ملف فيديو مباشرًا. روابط صفحات YouTube أو TikTok أو Facebook أو Instagram قد لا تكون قابلة للتنزيل مباشرة.</div></div><p class="note">لو المنصة توفر زر تنزيل رسميًا أو كان الرابط مباشرًا لملف فيديو مسموح بتنزيله، يمكن حفظه. لا يمكن تحويل كل رابط صفحة إلى ملف فيديو.</p></section>
 
   <div class="ov" id="sess" hidden role="dialog" aria-modal="true" aria-labelledby="sessPhase">
     <div class="ov-card sess-card">
@@ -1760,7 +1758,7 @@ function refresh(){ dirty=true; tick(); }
 /* ---- UI wiring ---- */
 function setTab(name){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
-  for(const id of ['times','tawba','qiyam','plan','aw','quran','vault','downloads','set']) $('#tab-'+id).hidden=id!==name;
+  for(const id of ['times','tawba','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
   if(name==='tawba') twShow(false);
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
@@ -2691,12 +2689,6 @@ document.querySelector('.seg').addEventListener('click',e=>{
   if(b.dataset.tab==='vault') renderVault();
   b.scrollIntoView({inline:'center',block:'nearest'});
 });
-
-/* ---------- video downloads ---------- */
-function videoDownloadStatus(message,isError=false){const el=$('#videoDownloadStatus');if(el){el.textContent=message;el.style.borderColor=isError?'var(--hi)':'var(--accent)';el.style.color=isError?'var(--hi)':'var(--ink)'}}
-window.onVideoDownloadResult=(ok,message)=>{videoDownloadStatus(message,!ok);const b=$('#videoDownloadBtn');if(b){b.disabled=false;b.textContent='⬇️ فحص الرابط وتنزيل الفيديو'}};
-$('#videoDownloadBtn').addEventListener('click',()=>{const input=$('#videoUrl'),url=input.value.trim(),b=$('#videoDownloadBtn');if(!/^https?:\/\//i.test(url)){videoDownloadStatus('اكتب رابطًا صحيحًا يبدأ بـ https:// أو http://',true);return}if(!window.WaqtiNative||!WaqtiNative.downloadVideo){videoDownloadStatus('ميزة التنزيل متاحة في تطبيق أندرويد فقط.',true);return}b.disabled=true;b.textContent='جارٍ فحص الرابط…';videoDownloadStatus('بنختبر هل الرابط بيوصل لملف فيديو قابل للتنزيل…');WaqtiNative.downloadVideo(url)});
-$('#videoUrl').addEventListener('keydown',e=>{if(e.key==='Enter')$('#videoDownloadBtn').click()});
 
 /* ---------- mushaf: real Madani pages (604), swipe or buttons ---------- */
 const SURA=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
