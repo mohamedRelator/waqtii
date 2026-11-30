@@ -1957,7 +1957,7 @@ $('#guideModal').addEventListener('click',e=>{if(e.target.id==='guideModal')$('#
 
 /* muezzin list: listen, then pick the one used for the prayer alert */
 const ADHANS=Array.isArray(window.ADHANS)?window.ADHANS:[];
-if(ADHANS.length){S.adhanId=S.adhanId||ADHANS[0].f;S.tone='adhan';saveAll();}
+if(ADHANS.length&&!S.adhanId){S.adhanId=ADHANS[0].f;S.tone='adhan';saveAll();}
 let muAudio=null, muPlaying=null;
 function muStop(){ if(muAudio){ try{muAudio.pause()}catch(e){} muAudio=null } muPlaying=null; }
 function renderMu(){
