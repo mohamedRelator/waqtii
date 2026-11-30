@@ -186,6 +186,17 @@ public class MainActivity extends Activity {
         content.addView(dua, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        TextView credit = new TextView(this);
+        credit.setText("Created & Developed by Mohamed Wafeek");
+        credit.setTextColor(Color.rgb(205, 220, 215));
+        credit.setTextSize(13);
+        credit.setGravity(Gravity.CENTER);
+        credit.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        LinearLayout.LayoutParams creditParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        creditParams.topMargin = dp(22);
+        content.addView(credit, creditParams);
+
         FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         screen.addView(content, contentParams);
