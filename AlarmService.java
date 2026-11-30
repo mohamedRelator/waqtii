@@ -20,7 +20,7 @@ import android.os.Looper;
 
 /** Plays the alarm sound (the chosen adhan file, or the phone's alarm tone) and shows the notification. */
 public class AlarmService extends Service {
-    static final String CHANNEL = "waqti_alarm";
+    static final String CHANNEL = "waqti_alarm_silent";
     static final String ACTION_STOP = "app.waqti.amana.STOP";
     private static final int NOTIF_ID = 77;
     static volatile boolean running = false;
@@ -179,7 +179,8 @@ public class AlarmService extends Service {
         NotificationChannel ch = new NotificationChannel(
                 CHANNEL, "تنبيهات الصلاة والقيام", NotificationManager.IMPORTANCE_HIGH);
         ch.setSound(null, null);
-        ch.enableVibration(true);
+        ch.enableVibration(false);
+        ch.setVibrationPattern(new long[]{0});
         ch.setBypassDnd(false);
         nm.createNotificationChannel(ch);
     }
