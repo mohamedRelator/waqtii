@@ -2885,34 +2885,37 @@ async function renderVaultFiles(){
    +'<div id="filePending" class="note-editor" hidden></div>'
    +(shown.length?'<div class="file-list">'+shown.sort((a,b)=>b.added-a.added).map(f=>'<article class="file-card"><span class="file-ico">'+(f.type.startsWith('image/')?'🖼️':f.name.toLowerCase().endsWith('.pdf')?'📕':'📄')+'</span><div class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></div><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-rename="'+f.id+'" type="button">إعادة تسمية</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></article>').join('')+'</div>':'<div class="vempty">'+(fileFolder?'لا توجد ملفات في هذا المجلد حتى الآن.':'لا توجد ملفات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
 }
+async function saveVaultBlobToPhone(f){
+  try{
+    if(window.WaqtiNative&&WaqtiNative.saveVaultFile){
+      const reader=new FileReader();
+      reader.onload=()=>{const data=String(reader.result||'').split(',')[1]||'';if(!data){toast('تعذر تجهيز الملف للحفظ');return;}WaqtiNative.saveVaultFile(f.name,f.type||'application/octet-stream',data);};
+      reader.onerror=()=>toast('تعذر تجهيز الملف للحفظ');
+      reader.readAsDataURL(f.blob);
+    }else{
+      const url=URL.createObjectURL(f.blob);
+      const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+  }catch(err){toast('تعذر تنزيل الملف');}
+}
 async function openVaultFile(id){
   const files=await allVaultFiles(),f=files.find(x=>x.id===id);if(!f)return;
   const url=URL.createObjectURL(f.blob);
-  if(f.type==='application/pdf'||f.type.startsWith('image/')){
-    const old=$('#vaultPreview');if(old)old.remove();
-    const box=document.createElement('div');box.id='vaultPreview';box.className='vault-preview';
-    const viewer=f.type.startsWith('image/')?'<div class="vault-image-wrap"><img class="vault-image" src="'+url+'" alt="'+esc(f.name)+'"></div>':'<iframe title="'+esc(f.name)+'" src="'+url+'#toolbar=1&navpanes=0&view=FitH"></iframe>';
-    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" id="vaultDownloadOriginal" aria-label="تنزيل الملف الأصلي بجودته الكاملة" download="'+esc(f.name)+'" href="'+url+'">تنزيل الأصل بجودته الأصلية</a></div>';
-    $('#tab-vault').appendChild(box);
-    $('#vaultDownloadOriginal').addEventListener('click',async ev=>{
-      ev.preventDefault();
-      try{
-        if(window.WaqtiNative&&WaqtiNative.saveVaultFile){
-          const reader=new FileReader();
-          reader.onload=()=>{const data=String(reader.result||'').split(',')[1]||'';WaqtiNative.saveVaultFile(f.name,f.type||'application/octet-stream',data);};
-          reader.onerror=()=>toast('تعذر تجهيز الصورة للحفظ');
-          reader.readAsDataURL(f.blob);
-        }else{
-          const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-        }
-      }catch(err){toast('تعذر تنزيل الملف');}
-    });
-    $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
+  const old=$('#vaultPreview');if(old)old.remove();
+  const box=document.createElement('div');box.id='vaultPreview';box.className='vault-preview';
+  let viewer='';
+  if(f.type==='application/pdf'){
+    viewer='<iframe title="'+esc(f.name)+'" src="'+url+'#toolbar=1&navpanes=0&view=FitH"></iframe>';
+  }else if((f.type||'').startsWith('image/')){
+    viewer='<div class="vault-image-wrap"><img class="vault-image" src="'+url+'" alt="'+esc(f.name)+'"></div>';
   }else{
-    const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-    toast('بدأ تنزيل الملف ✓');
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    viewer='<div class="vault-file-generic"><div style="font-size:42px">📄</div><b>'+esc(f.name)+'</b><small>يمكنك حفظ الملف الأصلي على الهاتف</small></div>';
   }
+  box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<button class="mini-btn" id="vaultDownloadOriginal" type="button">حفظ الملف على الهاتف</button></div>';
+  $('#tab-vault').appendChild(box);
+  $('#vaultDownloadOriginal').addEventListener('click',()=>saveVaultBlobToPhone(f));
+  $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
 }
 async function deleteNoteFolderTree(id){
  const children=VNF.filter(f=>f.parentId===id); for(const child of children) await deleteNoteFolderTree(child.id);
