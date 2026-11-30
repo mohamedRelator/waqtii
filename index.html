@@ -2608,7 +2608,14 @@ renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
 setInterval(tick,1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+/* عند الرجوع للتطبيق من الخلفية، أظهر ملخص الصلوات من جديد. */
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    tick();
+    opnPending=true;
+    setTimeout(showOpen,350);
+  }
+});
 })();
 </script>
 
