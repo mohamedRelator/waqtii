@@ -2894,7 +2894,19 @@ async function openVaultFile(id){
     const viewer=f.type.startsWith('image/')?'<div class="vault-image-wrap"><img class="vault-image" src="'+url+'" alt="'+esc(f.name)+'"></div>':'<iframe title="'+esc(f.name)+'" src="'+url+'#toolbar=1&navpanes=0&view=FitH"></iframe>';
     box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" id="vaultDownloadOriginal" aria-label="تنزيل الملف الأصلي بجودته الكاملة" download="'+esc(f.name)+'" href="'+url+'">تنزيل الأصل بجودته الأصلية</a></div>';
     $('#tab-vault').appendChild(box);
-    $('#vaultDownloadOriginal').addEventListener('click',()=>toast('بدأ تنزيل '+(f.type.startsWith('image/')?'الصورة':'الملف')+' ✓'));
+    $('#vaultDownloadOriginal').addEventListener('click',async ev=>{
+      ev.preventDefault();
+      try{
+        if(window.WaqtiNative&&WaqtiNative.saveVaultFile){
+          const reader=new FileReader();
+          reader.onload=()=>{const data=String(reader.result||'').split(',')[1]||'';WaqtiNative.saveVaultFile(f.name,f.type||'application/octet-stream',data);};
+          reader.onerror=()=>toast('تعذر تجهيز الصورة للحفظ');
+          reader.readAsDataURL(f.blob);
+        }else{
+          const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+        }
+      }catch(err){toast('تعذر تنزيل الملف');}
+    });
     $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
   }else{
     const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
