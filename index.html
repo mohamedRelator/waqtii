@@ -550,6 +550,13 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 @keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
 @media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
+.sound-settings{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 14px;margin:12px 0}
+.sound-settings>summary{cursor:pointer;list-style:none;min-height:52px;display:flex;align-items:center;font-weight:700}
+.sound-settings>summary::-webkit-details-marker{display:none}
+.sound-settings>summary:after{content:'＋';margin-inline-start:auto;color:var(--accent);font-size:20px}
+.sound-settings[open]>summary:after{content:'−'}
+.sound-settings-body{display:grid;gap:12px;padding:4px 0 14px}
+.sound-settings-body fieldset{margin:0}
 </style>
 </head>
 <body>
@@ -708,14 +715,10 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="panel setgrid">
       <div class="field"><label for="city">المحافظة</label><select id="city"></select></div>
       <div class="field"><label for="method">طريقة الحساب</label><select id="method"></select></div>
-      <fieldset class="field">
-        <legend>وقت العصر</legend>
-        <div class="radios" id="asrRadios"></div>
-      </fieldset>
       <div class="two">
         <div class="field"><label for="lead">التنبيه قبل الصلاة بـ</label><select id="lead"></select></div>
         <div class="field"><label for="sleep">موعد النوم</label><input id="sleep" type="time" value="22:30"></div>
-        <div class="field"><label for="iqama">من الأذان للإقامة</label><select id="iqama"></select></div>
+        <div class="field"><label for="iqama">المدة المخصصة لإتمام الصلاة بعد الأذان</label><select id="iqama"></select></div>
       </div>
       <fieldset class="field" id="nagBox">
         <legend>تذكير الصلاة (لو ما أكّدت إنك صليت)</legend>
@@ -724,23 +727,28 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
           <div class="field"><label for="nagStart">يبدأ بعد الأذان بـ</label><select id="nagStart"></select></div>
           <div class="field"><label for="nagEvery">يتكرر كل</label><select id="nagEvery"></select></div>
         </div>
-        <p class="hint">بعد الأذان بالمدة دي لو ما ضغطت «صليت ✓» هيظهر تنبيه ويرنّ ويتكرر. بيقف أول ما تؤكد صلاتك أو لما يدخل وقت الصلاة اللي بعدها.</p>
+        <p class="hint">بعد المدة المحددة من الأذان، لو ما ضغطتش «صليت ✓» هيظهر تنبيه صوتي ويتكرر. بيقف أول ما تؤكد الصلاة أو يدخل وقت الصلاة التالية.</p>
       </fieldset>
-      <fieldset class="field" id="muBox">
-        <legend>اختيار صوت التنبيه</legend>
-        <div class="mu" id="muList" role="radiogroup" aria-label="المؤذن"></div>
-        <p class="hint" id="muInfo"></p>
-      </fieldset>
-      <fieldset class="field">
-        <legend>نغمة التنبيه</legend>
-        <div class="radios" id="toneRadios"></div>
-        <div class="formrow">
-          <label class="btn" for="adhanFile">اختر ملف التنبيه</label>
-          <input id="adhanFile" type="file" accept="audio/*" hidden>
-          <button class="btn" id="adhanTest" type="button">جرّب النغمة</button>
+      <details class="sound-settings" id="soundSettings">
+        <summary>اختيار صوت التنبيه وتعديله</summary>
+        <div class="sound-settings-body">
+          <fieldset class="field" id="muBox">
+            <legend>الأصوات المتاحة</legend>
+            <div class="mu" id="muList" role="radiogroup" aria-label="المؤذن"></div>
+            <p class="hint" id="muInfo"></p>
+          </fieldset>
+          <fieldset class="field">
+            <legend>نوع التنبيه</legend>
+            <div class="radios" id="toneRadios"></div>
+            <div class="formrow">
+              <label class="btn" for="adhanFile">إضافة نغمة من الهاتف</label>
+              <input id="adhanFile" type="file" accept="audio/*" hidden>
+              <button class="btn" id="adhanTest" type="button">جرّب الصوت</button>
+            </div>
+            <p class="hint" id="adhanInfo"></p>
+          </fieldset>
         </div>
-        <p class="hint" id="adhanInfo"></p>
-      </fieldset>
+      </details>
       <fieldset class="field">
         <legend>تعديل المواقيت بالدقائق</legend>
         <div class="offs" id="offs"></div>
@@ -1675,7 +1683,7 @@ function renderRows(now,D,nx){
       continue;
     }
     const on=!!S.alerts[k], marked=!!prayedMap(D.dateKey)[k], future=at>now;
-    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(isOver(k,now,D)?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · الإقامة '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':'')+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ صليت':'لم تصلِّ')+'</button></div>'
+    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(isOver(k,now,D)?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · انتهاء الوقت المخصص '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':'')+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ صليت':'لم تصلِّ')+'</button></div>'
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
   }
@@ -1747,7 +1755,7 @@ function renderPlan(now,D){
   for(const it of plan.items){
     if(it.type==='prayer'){
       const past=it.end<=now, on=!!S.alerts[it.k];
-      h+='<li class="tl prayer'+(past?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>الأذان</small></div><div class="tl-body"><div class="tl-name">صلاة '+NAMES[it.k]+'</div><div class="tl-sub num">الإقامة '+fmtTime(it.end,tz)+' · بلا مهام في هذا الوقت'+(on?' · تنبيه قبلها بـ '+S.lead+' د':'')+'</div></div></li>';
+      h+='<li class="tl prayer'+(past?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>الأذان</small></div><div class="tl-body"><div class="tl-name">صلاة '+NAMES[it.k]+'</div><div class="tl-sub num">انتهاء الوقت المخصص '+fmtTime(it.end,tz)+' · بلا مهام في هذا الوقت'+(on?' · تنبيه قبلها بـ '+S.lead+' د':'')+'</div></div></li>';
     }else if(it.type==='task'){
       const t=it.task;
       h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+esc(t.title)+(it.cont?' (تكملة)':(t.spill?' (متبقي من اليوم)':''))+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+'</div></div></li>';
@@ -1830,17 +1838,14 @@ $('#method').innerHTML=Object.keys(METHODS).map(k=>'<option value="'+k+'">'+METH
 initNagSettings();
 $('#lead').innerHTML=[3,5,10,15].map(n=>'<option value="'+n+'">'+n+' دقائق</option>').join('');
 $('#iqama').innerHTML=IQAMA_OPTS.map(n=>'<option value="'+n+'">'+n+' دقيقة</option>').join('');
-$('#asrRadios').innerHTML=[[1,'شافعي (ظل مثله)'],[2,'حنفي (ظل مثليه)']].map(([v,l])=>'<label class="chip"><input type="radio" name="asr" value="'+v+'"><span>'+l+'</span></label>').join('');
 $('#offs').innerHTML=P5.map(k=>'<div class="field"><label for="off-'+k+'">'+NAMES[k]+'</label><input id="off-'+k+'" type="number" min="-30" max="30" step="1" inputmode="numeric" data-k="'+k+'"></div>').join('');
 $('#city').value=S.city; $('#method').value=S.method; $('#lead').value=String(S.lead); $('#iqama').value=String(S.iqama); $('#sleep').value=S.sleep;
-for(const r of document.querySelectorAll('input[name=asr]')) r.checked=(+r.value===+S.asr);
 for(const k of P5) $('#off-'+k).value=S.off[k];
 $('#city').addEventListener('change',e=>{S.city=e.target.value;saveAll();refresh()});
 $('#method').addEventListener('change',e=>{S.method=e.target.value;saveAll();refresh()});
 $('#lead').addEventListener('change',e=>{S.lead=+e.target.value;saveAll();refresh()});
 $('#iqama').addEventListener('change',e=>{S.iqama=+e.target.value;saveAll();refresh()});
 $('#sleep').addEventListener('change',e=>{if(e.target.value){S.sleep=e.target.value;saveAll();refresh()}});
-$('#asrRadios').addEventListener('change',e=>{S.asr=+e.target.value;saveAll();refresh()});
 $('#offs').addEventListener('input',e=>{
   const k=e.target.dataset.k; if(!k) return;
   const v=parseInt(e.target.value,10);
