@@ -6,27 +6,30 @@
 <title>ساعة صفا</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b6b62">
+<meta name="theme-color" content="#0d9488">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;600;700&display=swap">
 <style>
 /* Layout: one phone-first column. A sun-arc hero for the next prayer, the day's prayers as hairline rows with bell switches, then a planner whose timeline flows around the prayer blocks. */
 :root{
-  --bg:#f1f4f2; --surface:#fbfcfb; --surface2:#e5ebe7; --ink:#12262a; --ink2:#506469; --line:#d0dad5;
-  --accent:#0b6b62; --on-accent:#ffffff; --sun:#c27c14;
-  --hi:#c62828; --mid:#c76a00; --lo:#9a7600;
+  --bg:#eef8f5; --surface:#ffffff; --surface2:#dcf1ec; --ink:#12302e; --ink2:#4a6b69; --line:#c9e4dd;
+  --accent:#0d9488; --on-accent:#ffffff; --sun:#f08a1c;
+  --hi:#d64545; --mid:#c77700; --lo:#16915f;
+  --c1:#7c5cff; --c2:#ff7a59; --c3:#1fa3d9; --c4:#f2b134;
   --font-ui:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
   --font-display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0b191c; --surface:#122427; --surface2:#1a3135; --ink:#e4eeeb; --ink2:#9cb3b2; --line:#24403f;
-    --accent:#4cc4b1; --on-accent:#05201c; --sun:#ecae4e; --hi:#ff7b72; --mid:#ffa14a; --lo:#f5d13d;
+    --bg:#0e1a2c; --surface:#16273f; --surface2:#203757; --ink:#ebf5f8; --ink2:#a9c3d6; --line:#2b4b6b;
+    --accent:#38d9c0; --on-accent:#04231f; --sun:#ffc45e; --hi:#ff8a7a; --mid:#ffb454; --lo:#7ee8a8;
+    --c1:#a994ff; --c2:#ff9a7a; --c3:#5ccaff; --c4:#ffd166;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0b191c; --surface:#122427; --surface2:#1a3135; --ink:#e4eeeb; --ink2:#9cb3b2; --line:#24403f;
-  --accent:#4cc4b1; --on-accent:#05201c; --sun:#ecae4e; --hi:#ff7b72; --mid:#ffa14a; --lo:#f5d13d;
+  --bg:#0e1a2c; --surface:#16273f; --surface2:#203757; --ink:#ebf5f8; --ink2:#a9c3d6; --line:#2b4b6b;
+  --accent:#38d9c0; --on-accent:#04231f; --sun:#ffc45e; --hi:#ff8a7a; --mid:#ffb454; --lo:#7ee8a8;
+  --c1:#a994ff; --c2:#ff9a7a; --c3:#5ccaff; --c4:#ffd166;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -385,6 +388,69 @@ textarea{resize:vertical;line-height:1.7}
 .virt-dua{font-size:14.5px;color:#d7efe5;line-height:1.9}
 .virt .prdots i{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}.virt .prdots i.on{background:#ffd36b;border-color:#ffd36b}
 @media (prefers-reduced-motion:reduce){.nag::before,.nag-card,.nag-ring i,.nag-ring svg,.gl-rays,.gl-medal,.virt-star,.row.over .pchk{animation:none}.gl-conf{display:none}}
+
+/* ===== v3: ألوان أفتح وأكثر حيوية + زر الصلاة الواضح + التوبة + الحقني ===== */
+body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 24%,transparent),transparent 70%),radial-gradient(80% 38% at 100% 28%,color-mix(in srgb,var(--c1) 12%,transparent),transparent 70%),radial-gradient(80% 34% at 0% 62%,color-mix(in srgb,var(--c4) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+.brand{background:linear-gradient(90deg,var(--accent),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--c3));color:var(--on-accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+.next-name{color:var(--accent)}
+.row.next{background:linear-gradient(270deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),var(--surface));border-inline-start:4px solid var(--accent);border-radius:10px}
+.panel,.soundbar,.dh{box-shadow:0 2px 12px color-mix(in srgb,var(--c3) 14%,transparent)}
+.tl.prayer .tl-body{background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--c3));border-color:transparent;color:var(--on-accent)}
+.pchk{margin-top:8px;border:0;border-radius:12px;min-height:40px;padding:6px 18px;font-size:14.5px;font-weight:700;background:linear-gradient(135deg,var(--c4),var(--sun));color:#3a2600;box-shadow:0 3px 10px color-mix(in srgb,var(--sun) 40%,transparent)}
+.pchk.ok{background:linear-gradient(135deg,var(--lo),var(--accent));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--lo) 35%,transparent)}
+.row.over .pchk{background:linear-gradient(135deg,#ff7a59,#d6453d);color:#fff;border:0}
+
+/* زر الصلاة الحالية (فوق، واضح) */
+.curpray{margin:14px auto 2px;max-width:460px}
+.cp-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:72px;padding:10px 18px;border:0;border-radius:22px;cursor:pointer;color:var(--on-accent);font-family:var(--font-display);font-size:24px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--c3));box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 40%,transparent);animation:cpPulse 2.4s ease-in-out infinite}
+.cp-btn small{display:block;font-family:var(--font-ui);font-size:12.5px;font-weight:500;opacity:.92;margin-top:2px}
+.cp-ic{font-size:30px;line-height:1}
+.cp-btn.done{min-height:56px;font-size:18px;animation:none;box-shadow:none;background:linear-gradient(135deg,var(--lo),color-mix(in srgb,var(--lo) 60%,var(--accent)));color:#fff}
+@keyframes cpPulse{50%{box-shadow:0 8px 32px color-mix(in srgb,var(--accent) 70%,transparent)}}
+@media (prefers-reduced-motion:reduce){.cp-btn{animation:none}}
+
+/* زر الحقني */
+.help-btn{border:0;border-radius:99px;padding:6px 16px;min-height:40px;font-weight:700;font-size:14.5px;cursor:pointer;background:linear-gradient(135deg,var(--c1),var(--c3));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c1) 35%,transparent)}
+.hq{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(120% 90% at 50% 0%,#2a2f78 0%,#141846 55%,#0a0c28 100%);color:#fff}
+.hq[hidden]{display:none}
+.hq-card{max-width:420px;width:100%;display:grid;gap:12px;text-align:center}
+.hq-eye{font-size:14px;color:#ffd9a0}
+.hq-title{font-family:var(--font-display);font-size:36px;line-height:1.3;margin:0;color:#fff}
+.hq-warn{min-height:150px;display:grid;place-items:center;align-content:center;gap:6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);transition:opacity .35s;font-size:19px;line-height:2}
+.hq-warn.q{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:23px;line-height:2.1}
+.hq-warn.fade{opacity:0}
+.hq-src{font-size:13px;color:#ffd9a0;min-height:18px}
+.hq-step{padding:16px;border-radius:18px;background:linear-gradient(135deg,#ffc15a,#ff8a5c);color:#3a1600}
+.hq-n{font-size:13px;font-weight:600;opacity:.8}
+.hq-do{font-size:22px;font-weight:700;line-height:1.7}
+.hq-go{min-height:56px;border:0;border-radius:16px;font-size:19px;font-weight:700;background:#fff;color:#1b1f4b;cursor:pointer;width:100%}
+.hq-go.alt{background:rgba(255,255,255,.14);color:#fff}
+.hq-x{background:transparent;border:0;color:rgba(255,255,255,.65);font-size:13px;cursor:pointer;padding:8px}
+.hq-dots{display:flex;gap:6px;justify-content:center}
+.hq-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}
+.hq-dots i.on{background:#ffc15a}
+
+/* تبويب التوبة */
+.tw-gate{text-align:center;display:grid;gap:14px;padding:26px 18px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 20%,var(--surface)),color-mix(in srgb,var(--c1) 16%,var(--surface)));border:1px solid var(--line)}
+.tw-gate .qtxt{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:25px;line-height:2.2}
+.tw-gate .qsrc{font-size:13px;color:var(--ink2)}
+.tw-gate .tw-msg{font-size:17px;font-weight:600;color:var(--accent);line-height:1.9}
+.tw details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.tw summary{cursor:pointer;list-style:none;padding:14px 16px;font-family:var(--font-display);font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px;min-height:54px}
+.tw summary::-webkit-details-marker{display:none}
+.tw summary::after{content:"﹀";margin-inline-start:auto;color:var(--ink2)}
+.tw details[open] summary::after{content:"︿"}
+.tw details[open]{border-color:var(--accent)}
+.twb{padding:2px 16px 16px;display:grid;gap:10px}
+.tw p{margin:0;line-height:1.9}
+.twl{margin:0;padding-inline-start:22px;display:grid;gap:8px;line-height:1.85}
+.twh,.twq,.twd{margin:0;padding:10px 12px;border-radius:12px;background:var(--surface2);border-inline-start:4px solid var(--c1);line-height:2;font-size:16.5px}
+.twq{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:21px;line-height:2.15;border-inline-start-color:var(--accent)}
+.twd{border-inline-start-color:var(--c4)}
+.twh small,.twq small,.twd small{display:block;font-family:var(--font-ui);font-size:12.5px;color:var(--ink2);margin-top:4px}
+.twn{font-size:12.5px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -393,6 +459,7 @@ textarea{resize:vertical;line-height:1.7}
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand">ساعة صفا</div>
+    <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
 
@@ -408,6 +475,7 @@ textarea{resize:vertical;line-height:1.7}
 
   <nav class="seg" aria-label="الأقسام">
     <button type="button" data-tab="times" aria-pressed="true">الصلوات</button>
+    <button type="button" data-tab="tawba" aria-pressed="false">التوبة</button>
     <button type="button" data-tab="qiyam" aria-pressed="false">قيام الليل</button>
     <button type="button" data-tab="plan" aria-pressed="false">خطة اليوم</button>
     <button type="button" data-tab="aw" aria-pressed="false">الأوراد</button>
@@ -423,6 +491,7 @@ textarea{resize:vertical;line-height:1.7}
       <div class="next-time num" id="nextTime">—</div>
       <div class="countline">بعد <span class="count num" id="count">--:--:--</span></div>
       <div class="alertline" id="alertLine"></div>
+      <div class="curpray" id="curPray"></div>
       <svg id="arc" viewBox="0 0 400 192" role="img" aria-label="مسار اليوم بين الفجر والعشاء"></svg>
     </div>
     <div class="soundbar" id="soundbar"></div>
@@ -430,6 +499,8 @@ textarea{resize:vertical;line-height:1.7}
     <div class="prsum" id="prSum"></div>
     <p class="note" id="calcNote"></p>
   </section>
+
+  <section id="tab-tawba" hidden></section>
 
   <section id="tab-qiyam" hidden>
     <div class="hero">
@@ -643,7 +714,17 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <button class="mini" id="tmrMini" type="button" hidden><span id="tmrMiniT"></span><span class="num" id="tmrMiniC"></span></button>
-  <div class="cele" id="cele" hidden role="status" aria-live="polite"></div>
+  <div class="hq" id="hq" hidden role="alertdialog" aria-modal="true" aria-labelledby="hqTitle">
+  <div class="hq-card">
+    <div class="hq-eye" id="hqEye">الحقني</div>
+    <h2 class="hq-title" id="hqTitle">فوق! ربنا شايفك</h2>
+    <div class="hq-warn" id="hqWarn"></div>
+    <div class="hq-src" id="hqSrc"></div>
+    <div id="hqBox" style="display:grid;gap:12px"></div>
+    <button class="hq-x" type="button" data-a="close">إغلاق</button>
+  </div>
+</div>
+<div class="cele" id="cele" hidden role="status" aria-live="polite"></div>
   <div class="toast" id="toast" hidden role="status"></div>
 
   <section id="tab-quran" hidden></section>
@@ -881,7 +962,20 @@ const H={
  ariha:['يا بلال، أقِمِ الصلاة، أرِحنا بها','رواه أبو داود'],
  hafiz:['من حافظ عليها كانت له نوراً وبرهاناً ونجاةً يوم القيامة','رواه أحمد'],
  atma:['ولو يعلمون ما في العتمة والصبح لأتَوهما ولو حبواً','متفق عليه'],
- r12:['ما من عبدٍ مسلمٍ يصلّي لله كل يوم ثنتي عشرة ركعةً تطوّعاً غير فريضة إلا بنى الله له بيتاً في الجنة','رواه مسلم']
+ r12:['ما من عبدٍ مسلمٍ يصلّي لله كل يوم ثنتي عشرة ركعةً تطوّعاً غير فريضة إلا بنى الله له بيتاً في الجنة','رواه مسلم'],
+ dhimma:['من ترك صلاةً مكتوبةً متعمّداً فقد برئت منه الذمّة','رواه ابن ماجه وأحمد'],
+ asr2:['من ترك صلاة العصر فقد حبط عمله','رواه البخاري'],
+ nifaq:['ليس صلاةٌ أثقلَ على المنافقين من الفجر والعشاء، ولو يعلمون ما فيهما لأتَوهما ولو حبواً','متفق عليه'],
+ isha2:['من صلّى العشاء في جماعة فكأنما قام نصف الليل، ومن صلّى الصبح في جماعة فكأنما صلّى الليل كلّه','رواه مسلم'],
+ jam:['صلاة الجماعة تفضُل صلاة الفذّ بسبعٍ وعشرين درجة','متفق عليه'],
+ tafarragh:['يقول الله تعالى: يا ابن آدم تفرّغ لعبادتي أملأ صدرك غنىً وأسدّ فقرك، وإن لم تفعل ملأتُ يديك شغلاً ولم أسدّ فقرك','رواه الترمذي وابن ماجه'],
+ ghina:['من كانت الآخرة همَّه جعل الله غناه في قلبه، وجمع له شملَه، وأتته الدنيا وهي راغمة','رواه ابن ماجه'],
+ hazab:['كان النبيُّ ﷺ إذا حزَبَه أمرٌ صلّى','رواه أبو داود'],
+ qudsi:['وما تقرّب إليَّ عبدي بشيءٍ أحبَّ إليَّ مما افترضتُه عليه، ولا يزال عبدي يتقرّب إليَّ بالنوافل حتى أحبَّه','رواه البخاري'],
+ hrs:['احرِصْ على ما ينفعك، واستعن بالله ولا تعجِز','رواه مسلم'],
+ amal:['أحبُّ الأعمال إلى الله أدومُها وإن قلّ','متفق عليه'],
+ niyya:['إنما الأعمال بالنيات، وإنما لكل امرئٍ ما نوى','متفق عليه'],
+ ikhlas:['إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم','رواه مسلم']
 };
 const hd=(h,key,note)=>({k:'h',h:h,b:H[key][0],s:H[key][1],n:note||''});
 const vs=(h,s,a,b)=>({k:'v',h:h,r:[s,a,b]});
@@ -904,20 +998,42 @@ const NAGS=[
   vs('من أحوال المقصّرين',107,4,5),
   vs('تذكرة',74,42,43),
   hd('الصلاة على وقتها','time'),
-  tx('احفظ الله يحفظك','حافظ على صلاتك، وربنا يحفظك ويبارك لك في وقتك وحالك.\nقوم صلّي {p} وارتاح قلبك.')
+  tx('احفظ الله يحفظك','حافظ على صلاتك، وربنا يحفظك ويبارك لك في وقتك وحالك.\nقوم صلّي {p} وارتاح قلبك.'),
+  hd('ترك الصلاة عمداً','dhimma'),
+  hd('حبط عمله','asr2'),
+  hd('صلاة تثقل على المنافقين','nifaq'),
+  vs('من صفات المنافقين',4,142,143),
+  tx('الرزق بإيد ربنا','الرزق مش بإيدك ولا بإيد حد غير ربنا.\nوربنا قال لك: ﴿وأمر أهلك بالصلاة واصطبر عليها لا نسألك رزقاً نحن نرزقك﴾.\nقوم صلّي {p} وسيب الباقي على الله.'),
+  hd('فرّغ قلبك لعبادة ربك','tafarragh'),
+  hd('الغنى في القلب','ghina'),
+  vs('التقوى مفتاح الرزق والفرج',65,2,3),
+  vs('بركات السماء والأرض',7,96),
+  tx('نجاحك الحقيقي','النجاح الحقيقي إنك تقابل ربك وهو راضي عنك.\nوأول حاجة هتتحاسب عليها صلاتك، فقوم صلّي {p} دلوقتي.'),
+  hd('أول ما يُحاسَب عليه العبد','first'),
+  vs('رسالتك في الدنيا',51,56),
+  vs('صلاتي ونسكي لله',6,162,163),
+  hd('إنما الأعمال بالنيات','niyya'),
+  tx('إنت هنا عشان إيه؟','إنت هنا عشان تعبد ربنا وتطيعه وتبتعد عمّا نهاك عنه.\nغايتك في الدنيا رضا الله، فاجعل نيتك خالصة له وقوم صلّي {p}.'),
+  hd('التوفيق من الله','qudsi'),
+  hd('اطلب العون بالصلاة','hazab'),
+  vs('الاستعانة بالصبر والصلاة',2,45),
+  tx('صلاتك بتفتح لك','التوفيق والبركة في وقتك وشغلك بإيد ربنا.\nالصلاة على وقتها أقرب باب لرضاه، فلا تأجّلها.'),
+  tx('بلاش تأجيل','كل مرة بتقول «شوية كمان» بتبعد عن ربك شوية.\nقوم صلّي {p} دلوقتي، وهتحس براحة بعدها.')
 ];
-const NAG_SHORT=['ده نداء ربنا ليك، قوم لبّي النداء ✨','قوم الحق الصلاة قبل ما الوقت يضيع','ربنا بيناديك… قوم صلّي','العمر مش مضمون، صلّ الآن','حافظ على صلاتك يحافظ عليك ربك'];
+const NAG_SHORT=['ده نداء ربنا ليك، قوم لبّي النداء ✨','قوم الحق الصلاة قبل ما الوقت يضيع','الرزق بإيد ربنا، وصلاتك أولاً','أول ما تتحاسب عليه صلاتك، قوم صلّي','ربنا بيناديك… قوم صلّي','العمر مش مضمون، صلّ الآن','حافظ على صلاتك يحافظ عليك ربك'];
 /* رسائل فضل الصلاة عند التأكيد */
 const VIRT=[
   hd('فضل الصلاة','river'),hd('فضل الصلاة','kaff'),hd('فضل الصلاة','five'),hd('فضل الصلاة','suj'),hd('فضل الصلاة','near'),
   hd('فضل الصلاة','noor'),hd('فضل الصلاة','qurra'),hd('فضل الصلاة','ariha'),hd('فضل الصلاة','hafiz'),hd('فضل الصلاة','first'),hd('فضل الصلاة','time'),hd('فضل الصلاة','r12','من فضل الله عليك: واظب على السنن الرواتب'),
   vs('الصلاة تنهى عن الفحشاء',29,45),vs('الفلاح للمصلّين',23,1,2),vs('وراثة الفردوس',23,9,11),vs('ذكر الله والفلاح',87,14,15),
-  vs('الصلاة ذكر لله',20,14),vs('الاستعانة بالصلاة',2,153),vs('الحسنات يذهبن السيئات',11,114),vs('دوام المصلّين',70,22,23),vs('المحافظة على الصلاة',70,34,35),vs('دعاء إبراهيم',14,40),vs('مواقيت الصلاة',4,103)
+  vs('الصلاة ذكر لله',20,14),vs('الاستعانة بالصلاة',2,153),vs('الحسنات يذهبن السيئات',11,114),vs('دوام المصلّين',70,22,23),vs('المحافظة على الصلاة',70,34,35),vs('دعاء إبراهيم',14,40),vs('مواقيت الصلاة',4,103),
+  hd('فضل الصلاة','jam'),hd('فضل الصلاة','tafarragh'),hd('فضل الصلاة','ghina'),hd('فضل الصلاة','hazab'),hd('فضل الصلاة','qudsi'),hd('فضل الصلاة','amal'),hd('فضل الصلاة','hrs'),hd('فضل الصلاة','niyya'),hd('فضل الصلاة','ikhlas'),
+  vs('التقوى والرزق والفرج',65,2,3),vs('بركات من السماء والأرض',7,96),vs('لماذا خلقنا الله؟',51,56),vs('صلاتي ونسكي لله',6,162,163),vs('الإخلاص وإقام الصلاة',98,5),vs('العمل الصالح والإخلاص',18,110),vs('الصبر والصلاة',2,45)
 ];
 const VIRT_BY={
-  fajr:[hd('فضل صلاة الفجر','dhim'),hd('فضل صلاة الفجر','lan'),hd('فضل صلاة الفجر','fajr2'),hd('فضل صلاة الفجر','atma')],
-  asr:[hd('فضل صلاة العصر','burd'),hd('فضل صلاة العصر','asr'),hd('فضل صلاة العصر','lan')],
-  isha:[hd('فضل صلاة العشاء','atma')]
+  fajr:[hd('فضل صلاة الفجر','dhim'),hd('فضل صلاة الفجر','lan'),hd('فضل صلاة الفجر','fajr2'),hd('فضل صلاة الفجر','atma'),hd('فضل صلاة الفجر','nifaq'),hd('فضل صلاة الفجر','isha2')],
+  asr:[hd('فضل صلاة العصر','burd'),hd('فضل صلاة العصر','asr'),hd('فضل صلاة العصر','lan'),hd('فضل صلاة العصر','asr2')],
+  isha:[hd('فضل صلاة العشاء','atma'),hd('فضل صلاة العشاء','nifaq'),hd('فضل صلاة العشاء','isha2')]
 };
 const NAG_DEF={on:true,start:20,every:10};
 function nagCfg(){ const n=Object.assign({},NAG_DEF,S.nag); n.start=+n.start||20; n.every=+n.every||10; return n; }
@@ -1285,7 +1401,7 @@ function renderRows(now,D,nx){
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
   }
-  $('#rows').innerHTML=h; renderPrSum(now,D);
+  $('#rows').innerHTML=h; renderPrSum(now,D); renderCurPray(now,D);
   const mth=METHODS[S.method]||METHODS.egypt;
   $('#calcNote').textContent='المواقيت محسوبة تلقائياً لمدينة '+D.city.name+' بطريقة '+mth.name+'. قارنها بتقويم رسمي أو بمسجدك، وعدّل الدقائق من الإعدادات لو فيه فرق.';
 }
@@ -1389,7 +1505,8 @@ function refresh(){ dirty=true; tick(); }
 /* ---- UI wiring ---- */
 function setTab(name){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
-  for(const id of ['times','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
+  for(const id of ['times','tawba','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
+  if(name==='tawba') twShow(false);
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
 
@@ -1745,7 +1862,38 @@ const CEL=[
   {e:'🚀',t:'جامد جداً!',m:'خطوة كمان وقرّبت من هدفك'},
   {e:'🌟',t:'إيه الجمال ده!',m:'بارك الله في وقتك وهمّتك'},
   {e:'🥳',t:'أسطورة والله!',m:'«وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا»'},
-  {e:'👏',t:'تصفيق حار!',m:'القليل الدائم أحب إلى الله من الكثير المنقطع، كمّل'}
+  {e:'👏',t:'تصفيق حار!',m:'القليل الدائم أحب إلى الله من الكثير المنقطع، كمّل'},
+  {e:'😎',t:'ده إنت دماغ!',m:'شغل نضيف ومرتّب، ربنا يزيدك ويبارك لك'},
+  {e:'🙌',t:'تسلم إيدك!',m:'خلّصتها وقفلتها، تعبك ما بيضيعش'},
+  {e:'🔥',t:'مية مية!',m:'كده تمام التمام، كمّل على نفس المستوى'},
+  {e:'💯',t:'عفارم عليك!',m:'خطوة كمان في الطريق الصح'},
+  {e:'🌈',t:'الله ينوّر!',m:'النية الطيبة والشغل الحلو، ربنا يوفقك'},
+  {e:'🏅',t:'إنت صاروخ!',m:'سرعة وإتقان، كمّل يا بطل'},
+  {e:'🤩',t:'هايل هايل!',m:'كل إنجاز بيقرّبك من اللي إنت عايزه'},
+  {e:'✨',t:'ما شاء الله عليك!',m:'«احرص على ما ينفعك واستعن بالله ولا تعجز»'},
+  {e:'🎯',t:'صايب في الهدف!',m:'ركّزت وخلّصت، ده اللي بيفرق'},
+  {e:'🥇',t:'شغل عالي أوي!',m:'«إن الله يحب إذا عمل أحدكم عملاً أن يُتقنه»'},
+  {e:'💎',t:'إنت جوهرة!',m:'الصبر والمثابرة هما سر النجاح'},
+  {e:'🚀',t:'طيّرتها يا وحش!',m:'اللي بيبدأ بيوصل، وإنت بدأت وكمّلت'},
+  {e:'🌟',t:'قفلتها بجد!',m:'ربنا يبارك في وقتك وصحتك'},
+  {e:'👑',t:'يا معلّم!',m:'إنجاز مظبوط، وربنا يجعله في ميزان حسناتك'},
+  {e:'🎉',t:'الله عليك!',m:'كل مهمة بتخلّصها بتخفّف عنك وبتفرّحك'},
+  {e:'🦾',t:'جامد أوي!',m:'القليل الدائم أحب إلى الله من الكثير المنقطع'},
+  {e:'😍',t:'يا سلام يا سلام!',m:'وقتك ثروتك، وإنت بتستثمره صح'},
+  {e:'🏆',t:'مفيش منك!',m:'استمر والنتيجة هتبهرك'},
+  {e:'🌴',t:'تمام يا باشا!',m:'خد نفس واشرب مية، وبعدين كمّل بهمة'},
+  {e:'🧠',t:'راجل شاطر!',m:'اللي بيتعب النهارده بيرتاح بكرة بإذن الله'},
+  {e:'🥳',t:'عاش عاش!',m:'«وأن ليس للإنسان إلا ما سعى»'},
+  {e:'🔆',t:'ولا أروع!',m:'نية صالحة وشغل صالح، ربنا يتقبّل'},
+  {e:'💪',t:'الرجولة دي!',m:'غلبت الكسل والتسويف، ودي أول خطوة للنجاح'},
+  {e:'🌻',t:'حلو أوي!',m:'خليك على كده وربنا يفتح لك أبواب الخير'},
+  {e:'⚡',t:'سريع ومظبوط!',m:'بالتوفيق دايماً يا بطل، كمّل'},
+  {e:'🕊️',t:'الله يفتح عليك!',m:'ابدأ بالله وانهِ بالله، وربنا يسهّل أمورك'},
+  {e:'😄',t:'أحلى إنجاز!',m:'ريّح بالك شوية، إنت تستاهل'},
+  {e:'🎊',t:'إنت مولّع النهارده!',m:'يوم زي ده يتعمل له حمد وشكر لربنا'},
+  {e:'🔑',t:'كده الصح!',m:'«ومن يتوكل على الله فهو حسبه»'},
+  {e:'🏁',t:'خلّصت وكسبت!',m:'الحمد لله، كمّل لآخر اليوم بنفس الهمة'},
+  {e:'📈',t:'بتتحسن كل يوم!',m:'الاستمرار بيصنع الفرق، وإنت ماشي صح'}
 ];
 let celT=null, celLast=-1;
 function celHide(){ const el=$('#cele'); if(!el) return; el.hidden=true; el.innerHTML=''; clearTimeout(celT); }
@@ -1770,6 +1918,181 @@ function celebrate(title){
   clearTimeout(celT); celT=setTimeout(celHide,4800);
 }
 { const ce=$('#cele'); if(ce) ce.addEventListener('click',e=>{ if(e.target.closest('.cele-card')) celHide(); }); }
+
+
+/* ===== زر الصلاة الحالية الواضح أعلى الصفحة ===== */
+function renderCurPray(now,D){
+  const el=$('#curPray'); if(!el) return;
+  let cur=null;
+  for(const k of P5){ if(D.times[k]<=now && now<prayWindowEnd(k,D)) cur=k; }
+  if(!cur){ el.innerHTML=''; return; }
+  const done=!!prayedMap(D.dateKey)[cur];
+  if(done){
+    el.innerHTML='<button class="cp-btn done" type="button" data-k="'+cur+'" aria-pressed="true"><span class="cp-ic">✓</span><span>صليت '+NAMES[cur]+' — الحمد لله<small>اضغط للإلغاء لو ضغطت بالغلط</small></span></button>';
+    return;
+  }
+  let sub='وقت '+NAMES[cur]+' الآن';
+  if(cur==='fajr' && now<D.times.sunrise) sub+=' · ينتهي عند الشروق '+fmtTime(D.times.sunrise,D.tz);
+  else if(cur!=='isha') sub+=' · حتى أذان '+NAMES[P5[P5.indexOf(cur)+1]]+' '+fmtTime(prayWindowEnd(cur,D),D.tz);
+  el.innerHTML='<button class="cp-btn" type="button" data-k="'+cur+'" aria-pressed="false"><span class="cp-ic">🕌</span><span>صليت '+NAMES[cur]+' ✓<small>'+sub+'</small></span></button>';
+}
+{ const cpEl=$('#curPray'); if(cpEl) cpEl.addEventListener('click',e=>{
+  const b=e.target.closest('.cp-btn'); if(!b) return; const k=b.dataset.k;
+  if(prayedToday(k)){ setPrayed(k,false); toast('أُلغي تأكيد صلاة '+NAMES[k]); } else confirmPrayer(k);
+}); }
+
+/* ===== الحقني: نداء الإفاقة وقت الشهوة ===== */
+const HQ_POOL=[
+  {k:'v',r:[96,14,14]},
+  {k:'h',b:'لأعلمنَّ أقواماً من أمتي يأتون يوم القيامة بحسناتٍ أمثالِ جبال تِهامة بيضاً، فيجعلها الله هباءً منثوراً… إنهم إخوانكم ومن جِلدتكم، ويأخذون من الليل كما تأخذون، ولكنهم أقوامٌ إذا خلَوا بمحارم الله انتهكوها',s:'رواه ابن ماجه · ذنوب الخلوات'},
+  {k:'t',b:'ربنا شايفك دلوقتي.\nمطّلع عليك وإنت بتعصيه، وهو اللي أنعم عليك بكل حاجة.',s:''},
+  {k:'h',b:'يُبعَث كلُّ عبدٍ على ما مات عليه',s:'رواه مسلم · قد تموت وإنت على المعصية'},
+  {k:'t',b:'لا تجعل الله أهون الناظرين إليك.\nبتستحي من بني آدم وما بتستحيش من اللي خلقك؟',s:'من كلام السلف'},
+  {k:'v',r:[40,19,19]},
+  {k:'h',b:'لا يزني الزاني حين يزني وهو مؤمن، ولا يشرب الخمر حين يشربها وهو مؤمن',s:'متفق عليه'},
+  {k:'t',b:'الشهوة لحظة وبتعدّي، والذنب والندم بيفضلوا.\nما تخليش الشيطان يغلبك، ما تخليش نفسك تسيطر عليك.',s:''},
+  {k:'v',r:[4,108,108]},
+  {k:'h',b:'إن الله يَغار، وغَيرةُ الله أن يأتي المرءُ ما حرّم الله عليه',s:'متفق عليه'},
+  {k:'v',r:[82,10,12]},
+  {k:'t',b:'اتقِ الله، واتقِ الله، واتقِ الله.\nالموت ما بيستأذنش، وقد تموت وإنت بتذنب.',s:''},
+  {k:'h',b:'إن العبد إذا أخطأ خطيئةً نُكتت في قلبه نُكتةٌ سوداء… حتى تعلوَ قلبَه',s:'رواه الترمذي · الران على القلب'},
+  {k:'v',r:[17,32,32]},
+  {k:'v',r:[24,30,30]},
+  {k:'t',b:'الموبايل في إيدك دلوقتي… والملائكة بتكتب.\nقوم بسرعة، سيب الموبايل، وابعد عن المكان ده.',s:''},
+  {k:'h',b:'سبعةٌ يُظلّهم الله في ظلّه يوم لا ظلّ إلا ظلّه… ورجلٌ دعته امرأةٌ ذات منصبٍ وجمالٍ فقال: إني أخاف الله',s:'متفق عليه'},
+  {k:'v',r:[79,40,41]}
+];
+const HQ_STEPS=[
+  'قوم دلوقتي من مكانك، حالاً. مش بعد شوية.',
+  'غيّر مكانك: اخرج من الأوضة، وروح مكان فيه ناس.',
+  'اتوضأ بماء بارد، وصلِّ ركعتين لله.',
+  'قل: أعوذ بالله من الشيطان الرجيم، لا حول ولا قوة إلا بالله. واستغفر الله.',
+  'اشغل نفسك بحاجة نافعة، وكلّم حد قريب منك، وابعد عن الموبايل شوية.'
+];
+let hqI=0, hqT=null, hqRotN=0;
+function hqRot(){
+  const bd=$('#hqWarn'); if(!bd) return;
+  const pool=HQ_POOL.filter(m=>m.k!=='v'||qv(m.r[0],m.r[1],m.r[2]));
+  const m=pool[hqRotN++%pool.length];
+  bd.classList.add('fade');
+  setTimeout(()=>{
+    bd.classList.toggle('q',m.k==='v');
+    if(m.k==='v'){ bd.textContent='﴿ '+qv(m.r[0],m.r[1],m.r[2])+' ﴾'; $('#hqSrc').textContent=qref(m.r[0],m.r[1],m.r[2]); }
+    else if(m.k==='h'){ bd.textContent='«'+m.b+'»'; $('#hqSrc').textContent=m.s; }
+    else { bd.textContent=m.b; $('#hqSrc').textContent=m.s; }
+    bd.classList.remove('fade');
+  },320);
+}
+function hqRender(){
+  const box=$('#hqBox'); if(!box) return;
+  if(hqI<HQ_STEPS.length){
+    box.innerHTML='<div class="hq-step"><div class="hq-n">الخطوة '+AR(hqI+1)+' من '+AR(HQ_STEPS.length)+'</div><div class="hq-do">'+HQ_STEPS[hqI]+'</div></div>'
+      +'<button class="hq-go" type="button" data-a="next">'+(hqI===0?'قمت ✓':'عملتها ✓')+'</button>'
+      +'<div class="hq-dots" aria-hidden="true">'+HQ_STEPS.map((x,i)=>'<i class="'+(i<=hqI?'on':'')+'"></i>').join('')+'</div>';
+  } else {
+    clearInterval(hqT);
+    $('#hqTitle').textContent='ثبّتك الله';
+    $('#hqEye').textContent='غلبت نفسك';
+    $('#hqWarn').classList.remove('q');
+    $('#hqWarn').textContent='«إنك لن تدَعَ شيئاً اتّقاءَ الله عز وجل إلا أعطاك الله خيراً منه»';
+    $('#hqSrc').textContent='رواه أحمد';
+    box.innerHTML='<button class="hq-go" type="button" data-a="tawba">ادخل على التوبة</button><button class="hq-go alt" type="button" data-a="close">رجوع للتطبيق</button>';
+  }
+}
+function hqOpen(){
+  hqI=0; hqRotN=Math.floor(Math.random()*HQ_POOL.length);
+  $('#hqTitle').textContent='فوق! ربنا شايفك'; $('#hqEye').textContent='الحقني';
+  $('#hq').hidden=false; hqRender(); hqRot(); buzz([200,100,200,100,300]);
+  clearInterval(hqT); hqT=setInterval(hqRot,8000);
+}
+function hqClose(){ $('#hq').hidden=true; clearInterval(hqT); }
+{ const hb=$('#helpBtn'); if(hb) hb.addEventListener('click',hqOpen);
+  const hqe=$('#hq'); if(hqe) hqe.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]'); if(!b) return;
+    if(b.dataset.a==='next'){ hqI++; hqRender(); }
+    else if(b.dataset.a==='tawba'){ hqClose(); setTab('tawba'); window.scrollTo(0,0); }
+    else if(b.dataset.a==='close'){ hqClose(); }
+  }); }
+
+/* ===== تبويب التوبة ===== */
+const TW=[
+ ['🌿 كيف أتوب؟ خطوة بخطوة',1,[
+  ['l',['اقطع الذنب فوراً: اترك المعصية دلوقتي، وابعد عن أي مكان أو شخص أو تطبيق بيوقّعك فيها.','اندم بقلبك إنك عصيت ربك اللي أنعم عليك. الندم روح التوبة.','اعزم عزماً صادقاً ألا ترجع للذنب، وخذ بالأسباب اللي تعينك.','ردّ الحقوق لأصحابها لو الذنب فيه ظلم لحد (مال أو غيبة أو أذى) واطلب منه السماح.','أخلص توبتك لله وحده، مش خوفاً من فضيحة ولا عشان حد.','استغفر وادعُ ربنا بقلب منكسر، وصلِّ صلاة التوبة.','أتبع السيئة بحسنة: صدقة أو صلاة أو ذكر أو مساعدة حد.','اصحب الصالحين وابعد عن رفقة السوء، واملأ وقتك بالنافع عشان ما يفضلش فراغ.']],
+  ['h','الندمُ توبة','رواه ابن ماجه وأحمد'],
+  ['h','وأتبِعِ السيئةَ الحسنةَ تمحُها','رواه الترمذي']]],
+ ['✅ شروط التوبة',0,[
+  ['p','اتفق العلماء على أن التوبة الصحيحة لها شروط:'],
+  ['l',['الإخلاص لله: تكون التوبة لله وحده، طلباً لرضاه وخوفاً منه. وده أهم الشروط.','الإقلاع عن الذنب فوراً.','الندم على ما فات.','العزم على عدم العودة.','ردّ الحقوق لأصحابها إن كان الذنب متعلقاً بحق آدمي.','أن تكون التوبة قبل فوات الأوان: قبل الغرغرة (الموت)، وقبل طلوع الشمس من مغربها.']],
+  ['h','إن الله يقبل توبةَ العبد ما لم يُغرغِر','رواه الترمذي وابن ماجه وأحمد'],
+  ['h','من تاب قبل أن تطلع الشمسُ من مغربها تاب الله عليه','رواه مسلم'],
+  ['q',66,8,8]]],
+ ['🕌 صلاة التوبة',0,[
+  ['p','من أذنب ثم أراد التوبة يتوضأ فيُحسن الوضوء، ثم يصلي ركعتين بنية التوبة، ثم يستغفر الله ويدعوه بقلب خاشع.'],
+  ['h','ما من رجلٍ يُذنب ذنباً، ثم يقوم فيتطهّر، ثم يصلّي، ثم يستغفر الله، إلا غفر الله له','رواه أبو داود والترمذي وابن ماجه'],
+  ['q',3,135,135]]],
+ ['🤲 أدعية التوبة والاستغفار',0,[
+  ['d','اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شرّ ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي، فاغفر لي فإنه لا يغفر الذنوب إلا أنت','سيد الاستغفار · رواه البخاري'],
+  ['d','رب اغفر لي وتب عليّ إنك أنت التوّاب الرحيم','رواه أبو داود والترمذي'],
+  ['d','أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه','رواه أبو داود والترمذي'],
+  ['d','اللهم إني ظلمتُ نفسي ظلماً كثيراً، ولا يغفر الذنوبَ إلا أنت، فاغفر لي مغفرةً من عندك وارحمني، إنك أنت الغفور الرحيم','متفق عليه'],
+  ['d','اللهم اغفر لي ذنبي كلَّه، دِقَّه وجِلَّه، وأوّلَه وآخرَه، وعلانيتَه وسرَّه','رواه مسلم'],
+  ['d','يا مقلّب القلوب ثبّت قلبي على دينك','رواه الترمذي'],
+  ['q',7,23,23],
+  ['q',21,87,87],
+  ['h','والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة','رواه البخاري'],
+  ['h','يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مئة مرة','رواه مسلم']]],
+ ['⚠️ أضرار الذنوب والمعاصي',0,[
+  ['p','الذنوب مش مجرد حاجة بتعدّي، ليها آثار حقيقية على القلب والرزق والحياة:'],
+  ['l',['قسوة القلب وظلمته: كل ذنب نكتة سوداء في القلب حتى يعلوه الران.','محق الرزق والبركة.','البلاء والمصائب في الدنيا.','ضيق الصدر والوحشة وضنك العيش.','الفساد العام بسبب ذنوب الناس.','هوان العبد على ربه.','سوء الخاتمة: يُبعث العبد على ما مات عليه.']],
+  ['h','إن العبد إذا أخطأ خطيئةً نُكتت في قلبه نُكتةٌ سوداء، فإذا هو نزع واستغفر وتاب سُقِل قلبُه، وإن عاد زيد فيها حتى تعلوَ قلبَه، وهو الرانُ الذي ذكره الله في القرآن','رواه الترمذي وابن ماجه وأحمد'],
+  ['h','إن العبد ليُحرَم الرزقَ بالذنب يصيبه','رواه ابن ماجه وأحمد'],
+  ['h','يُبعَث كلُّ عبدٍ على ما مات عليه','رواه مسلم'],
+  ['q',42,30,30],['q',20,124,124],['q',30,41,41],['q',22,18,18]]],
+ ['🌙 ذنوب الخلوات',0,[
+  ['p','ذنب الخلوة هو الاختبار الحقيقي للإيمان: إنت لوحدك، ما حدش شايفك، لكن الله يراك. ومراقبة الله في السر هي أصل الإحسان.'],
+  ['h','لأعلمنَّ أقواماً من أمتي يأتون يوم القيامة بحسناتٍ أمثالِ جبال تِهامة بيضاً، فيجعلها الله عز وجل هباءً منثوراً. قال ثوبان: صِفْهم لنا يا رسول الله. قال: أمَا إنهم إخوانكم ومن جِلدتكم، ويأخذون من الليل كما تأخذون، ولكنهم أقوامٌ إذا خلَوا بمحارم الله انتهكوها','رواه ابن ماجه'],
+  ['h','الإحسان أن تعبد الله كأنك تراه، فإن لم تكن تراه فإنه يراك','رواه مسلم'],
+  ['h','اتقِ الله حيثما كنت، وأتبِعِ السيئةَ الحسنةَ تمحُها','رواه الترمذي'],
+  ['q',96,14,14],['q',4,108,108],['q',40,19,19],
+  ['p','لو حسيت بالضعف: قوم من مكانك فوراً، اتوضأ، صلِّ ركعتين، وادخل على زر «الحقني» أعلى الصفحة.']]],
+ ['📚 من كلام ابن القيم عن أضرار الذنوب',0,[
+  ['p','ملخّص بالمعنى من كتابه «الجواب الكافي» (الداء والدواء). ارجع للكتاب للنص الكامل:'],
+  ['l',['«للمعاصي من الآثار القبيحة المذمومة المضرّة بالقلب والبدن، في الدنيا والآخرة، ما لا يعلمه إلا الله».','حرمان العلم: العلم نور يقذفه الله في القلب، والمعصية تطفئ هذا النور.','حرمان الرزق: ما استُجلب رزق الله بمثل ترك المعاصي، وترك التقوى مجلبة للفقر.','وحشة بين العبد وربه يجدها في قلبه، لا تعادلها لذة أصلاً.','وحشة بينه وبين الناس، خصوصاً أهل الخير.','تعسير الأمور: يجد أموره مغلقة أو متعسّرة عليه، ومن اتقى الله جعل له من أمره يُسراً.','ظلمة في القلب يحسّ بها كظلمة الليل، وتزيد حتى تظهر في الوجه والكلام.','وهن القلب والبدن: قوة المؤمن في قلبه، والمعصية تُضعفه.','حرمان الطاعة، وكل ذنب يجرّ ذنباً بعده.','نقص العمر وذهاب بركته.','إضعاف تعظيم الله في القلب وذهاب الحياء.','هوان العبد على ربه فيسقط من عينه ومن أعين الخلق.']],
+  ['q',65,4,4],
+  ['n','هذه ملخصات بالمعنى وليست نقلاً حرفياً، وكل ما فيها موافق لما جاء في الكتاب والسنة.']]],
+ ['⏳ لو ما تبتش؟ وأهمية التوبة',0,[
+  ['p','التوبة مش اختيار ثانوي، دي الفرق بين ظالم لنفسه وبين عبد رجع لربه. الإصرار على الذنب بيقسّي القلب ويجرّ لذنوب أكبر، والعمر مش مضمون.'],
+  ['q',49,11,11],
+  ['h','لَلّهُ أشدُّ فرحاً بتوبة عبده حين يتوب إليه من أحدكم كان على راحلته بأرض فلاة، فانفلتت منه وعليها طعامه وشرابه، فأيس منها… ثم وجدها','رواه مسلم · مختصراً'],
+  ['h','كلُّ ابن آدم خطّاء، وخيرُ الخطّائين التوّابون','رواه الترمذي وابن ماجه'],
+  ['h','إن الله يقبل توبةَ العبد ما لم يُغرغِر','رواه الترمذي وابن ماجه وأحمد']]],
+ ['📖 آيات التوبة والاستغفار',0,[
+  ['q',39,53,53],['q',4,110,110],['q',3,135,136],['q',25,70,70],['q',66,8,8],['q',11,3,3],['q',24,31,31],['q',71,10,12],['q',2,222,222],['q',42,25,25],['q',4,17,18],['q',20,82,82],['q',3,133,134],['q',4,48,48]]]
+];
+function twItem(it){
+  const t=it[0];
+  if(t==='p') return '<p>'+it[1]+'</p>';
+  if(t==='n') return '<p class="twn">'+it[1]+'</p>';
+  if(t==='l') return '<ol class="twl">'+it[1].map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  if(t==='h') return '<blockquote class="twh">«'+it[1]+'»<small>'+it[2]+'</small></blockquote>';
+  if(t==='d') return '<blockquote class="twd">'+it[1]+'<small>'+it[2]+'</small></blockquote>';
+  if(t==='q'){ const x=qv(it[1],it[2],it[3]); return x?'<blockquote class="twq">﴿ '+x+' ﴾<small>'+qref(it[1],it[2],it[3])+'</small></blockquote>':''; }
+  return '';
+}
+function twShow(inside){
+  const el=$('#tab-tawba'); if(!el) return;
+  if(!inside){
+    const a=qv(39,53,53), b=qv(4,48,48);
+    el.innerHTML='<div class="tw-gate"><div class="qtxt">'+(a?'﴿ '+a+' ﴾':'﴿ قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ﴾')+'</div><div class="qsrc">'+qref(39,53,53)+'</div>'
+      +(b?'<div class="qtxt" style="font-size:21px">﴿ '+b+' ﴾</div><div class="qsrc">'+qref(4,48,48)+'</div>':'')
+      +'<div class="tw-msg">مهما كان ذنبك، ومهما عظُم، الله سيغفره لك إذا تبت إليه بصدق.</div>'
+      +'<button class="btn primary big" type="button" data-a="enter">ابدأ التوبة</button></div>';
+    return;
+  }
+  el.innerHTML='<div class="tw"><h2>التوبة</h2>'+TW.map(s=>'<details'+(s[1]?' open':'')+'><summary>'+s[0]+'</summary><div class="twb">'+s[2].map(twItem).join('')+'</div></details>').join('')+'</div>';
+}
+{ const te=$('#tab-tawba'); if(te) te.addEventListener('click',e=>{ if(e.target.closest('[data-a="enter"]')){ twShow(true); window.scrollTo(0,0); } }); }
+
 
 /* sub navigation */
 function setAw(name){
@@ -1999,7 +2322,7 @@ function applyTheme(){
   const r=document.documentElement;
   if(X.theme==='auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',X.theme);
   const dark=X.theme==='dark'||(X.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
-  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=dark?'#0b191c':'#0b6b62';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=dark?'#0e1a2c':'#0d9488';
   if($('#thBtn')) $('#thBtn').textContent=dark?'☾':'☀';
 }
 const tools=document.createElement('div'); tools.className='tools';
