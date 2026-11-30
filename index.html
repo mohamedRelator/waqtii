@@ -2199,16 +2199,14 @@ function celebrate(title){
 /* ===== زر الصلاة الحالية الواضح أعلى الصفحة ===== */
 function renderCurPray(now,D){
   const el=$('#curPray'); if(!el) return;
+  const pm=prayedMap(D.dateKey);
+  // اعرض أقدم صلاة حان وقتها ولم يؤكد المستخدم أداءها؛ ولا تُخفِها بانتهاء نافذتها.
   let cur=null;
-  for(const k of P5){ if(D.times[k]<=now && now<prayWindowEnd(k,D)) cur=k; }
+  for(const k of P5){ if(D.times[k]<=now && !pm[k]){ cur=k; break; } }
   if(!cur){ el.innerHTML=''; return; }
-  const done=!!prayedMap(D.dateKey)[cur];
-  if(done){
-    el.innerHTML='<button class="cp-btn done" type="button" data-k="'+cur+'" aria-pressed="true"><span class="cp-ic">✓</span><span>صليت '+NAMES[cur]+' — الحمد لله ✓<small>تقبّل الله منك · اضغط للإلغاء لو ضغطت بالغلط</small></span></button>';
-    return;
-  }
   let sub='وقت '+NAMES[cur]+' الآن';
-  if(cur==='fajr' && now<D.times.sunrise) sub+=' · ينتهي عند الشروق '+fmtTime(D.times.sunrise,D.tz);
+  if(now>=prayWindowEnd(cur,D)) sub+=' · فات وقتها، أكّدها بعد أدائها';
+  else if(cur==='fajr' && now<D.times.sunrise) sub+=' · ينتهي عند الشروق '+fmtTime(D.times.sunrise,D.tz);
   else if(cur!=='isha') sub+=' · حتى أذان '+NAMES[P5[P5.indexOf(cur)+1]]+' '+fmtTime(prayWindowEnd(cur,D),D.tz);
   el.innerHTML='<button class="cp-btn" type="button" data-k="'+cur+'" aria-pressed="false"><span class="cp-ic">⏳</span><span>لم تصلِّ '+NAMES[cur]+' حتى الآن<small>اضغط هنا أول ما تصلّي ✓ · '+sub+'</small></span></button>';
 }
@@ -2894,11 +2892,13 @@ async function openVaultFile(id){
     const old=$('#vaultPreview');if(old)old.remove();
     const box=document.createElement('div');box.id='vaultPreview';box.className='vault-preview';
     const viewer=f.type.startsWith('image/')?'<div class="vault-image-wrap"><img class="vault-image" src="'+url+'" alt="'+esc(f.name)+'"></div>':'<iframe title="'+esc(f.name)+'" src="'+url+'#toolbar=1&navpanes=0&view=FitH"></iframe>';
-    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" aria-label="تنزيل الملف الأصلي بجودته الكاملة" download="'+esc(f.name)+'" href="'+url+'">تنزيل الأصل بجودته الأصلية</a></div>';
+    box.innerHTML='<div class="vault-preview-card"><div class="barrow"><b>'+esc(f.name)+'</b><button class="mini-btn" id="vaultPreviewClose" type="button">إغلاق</button></div>'+viewer+'<a class="mini-btn" id="vaultDownloadOriginal" aria-label="تنزيل الملف الأصلي بجودته الكاملة" download="'+esc(f.name)+'" href="'+url+'">تنزيل الأصل بجودته الأصلية</a></div>';
     $('#tab-vault').appendChild(box);
+    $('#vaultDownloadOriginal').addEventListener('click',()=>toast('بدأ تنزيل '+(f.type.startsWith('image/')?'الصورة':'الملف')+' ✓'));
     $('#vaultPreviewClose').addEventListener('click',()=>{box.remove();URL.revokeObjectURL(url)});
   }else{
     const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+    toast('بدأ تنزيل الملف ✓');
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
 }
