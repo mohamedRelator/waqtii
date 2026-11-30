@@ -2,7 +2,6 @@ package app.waqti.amana;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.content.Intent;
 import android.content.ContentValues;
@@ -17,14 +16,11 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.widget.Toast;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.os.Environment;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
 import android.view.View;
@@ -371,78 +367,6 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "تعذر تجهيز الملف للتنزيل", Toast.LENGTH_LONG).show());
             }
-        }
-
-        /** Downloads a URL only when it resolves to an actual video file. */
-        @JavascriptInterface
-        public void downloadVideo(String rawUrl) {
-            if (rawUrl == null || !(rawUrl.startsWith("https://") || rawUrl.startsWith("http://"))) {
-                notifyVideoDownload(false, "الرابط غير صحيح.");
-                return;
-            }
-            new Thread(() -> {
-                HttpURLConnection connection = null;
-                try {
-                    URL url = new URL(rawUrl);
-                    connection = (HttpURLConnection) url.openConnection();
-                    connection.setInstanceFollowRedirects(true);
-                    connection.setRequestMethod("HEAD");
-                    connection.setConnectTimeout(12000);
-                    connection.setReadTimeout(12000);
-                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
-                    int code = connection.getResponseCode();
-                    String type = connection.getContentType();
-                    String disposition = connection.getHeaderField("Content-Disposition");
-                    String finalUrl = connection.getURL().toString();
-                    if (code < 200 || code >= 400) {
-                        notifyVideoDownload(false, "الموقع رفض فحص الرابط أو الرابط غير متاح.");
-                        return;
-                    }
-                    String path = Uri.parse(finalUrl).getLastPathSegment();
-                    boolean videoType = type != null && type.toLowerCase().startsWith("video/");
-                    boolean videoName = path != null && path.toLowerCase().matches(".*\\.(mp4|m4v|mov|webm|3gp|mkv)(\\?.*)?$");
-                    if (!videoType && !videoName) {
-                        notifyVideoDownload(false, "الرابط يفتح صفحة أو ملفًا غير معروف، وليس ملف فيديو مباشرًا قابلًا للتنزيل. جرّب رابط تنزيل الفيديو الأصلي إن كان متاحًا من المنصة.");
-                        return;
-                    }
-                    String fileName = path;
-                    if (disposition != null && disposition.toLowerCase().contains("filename=")) {
-                        int at = disposition.toLowerCase().indexOf("filename=");
-                        fileName = disposition.substring(at + 9).replace("\"", "").replace("'", "").trim();
-                    }
-                    if (fileName == null || fileName.trim().isEmpty()) fileName = "video-" + System.currentTimeMillis() + ".mp4";
-                    fileName = fileName.replaceAll("[\\\\/:*?\\\"<>|]", "_");
-                    final String name = fileName;
-                    final String mime = (type == null || !type.toLowerCase().startsWith("video/")) ? "video/mp4" : type;
-                    runOnUiThread(() -> {
-                        try {
-                            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(finalUrl));
-                            request.setTitle(name);
-                            request.setDescription("تنزيل الفيديو من ساعة صفا");
-                            request.setMimeType(mime);
-                            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
-                            request.addRequestHeader("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
-                            manager.enqueue(request);
-                            notifyVideoDownload(true, "بدأ تنزيل الفيديو. هتلاقيه في مجلد التنزيلات، وهيظهر إشعار عند اكتماله.");
-                        } catch (Exception ex) {
-                            notifyVideoDownload(false, "تعذر بدء التنزيل على الهاتف.");
-                        }
-                    });
-                } catch (Exception ex) {
-                    notifyVideoDownload(false, "تعذر الوصول للرابط. تأكد أنه متاح وحاول مرة أخرى.");
-                } finally {
-                    if (connection != null) connection.disconnect();
-                }
-            }).start();
-        }
-
-        private void notifyVideoDownload(boolean ok, String message) {
-            runOnUiThread(() -> {
-                if (web != null) web.evaluateJavascript("window.onVideoDownloadResult&&window.onVideoDownloadResult("
-                        + ok + "," + JSONObject.quote(message) + ")", null);
-            });
         }
 
         @JavascriptInterface
