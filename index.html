@@ -732,20 +732,27 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <details class="sound-settings" id="soundSettings">
         <summary>اختيار صوت التنبيه وتعديله</summary>
         <div class="sound-settings-body">
-          <fieldset class="field" id="muBox">
-            <legend>الأصوات المتاحة</legend>
-            <div class="mu" id="muList" role="radiogroup" aria-label="المؤذن"></div>
-            <p class="hint" id="muInfo"></p>
-          </fieldset>
-          <fieldset class="field">
-            <legend>نوع التنبيه</legend>
-            <div class="radios" id="toneRadios"></div>
+          <fieldset class="field sound-choice">
+            <legend>١. صوت التنبيه قبل الصلاة</legend>
+            <div class="radios" id="prayerToneRadios"></div>
+            <div class="mu" id="prayerMuList" role="radiogroup" aria-label="صوت التنبيه قبل الصلاة"></div>
             <div class="formrow">
-              <label class="btn" for="adhanFile">إضافة نغمة من الهاتف</label>
-              <input id="adhanFile" type="file" accept="audio/*" hidden>
-              <button class="btn" id="adhanTest" type="button">جرّب الصوت</button>
+              <label class="btn" for="prayerAdhanFile">إضافة نغمة لهذا التنبيه</label>
+              <input id="prayerAdhanFile" type="file" accept="audio/*" hidden>
+              <button class="btn" id="prayerAdhanTest" type="button">جرّب الصوت</button>
             </div>
-            <p class="hint" id="adhanInfo"></p>
+            <p class="hint" id="prayerAdhanInfo"></p>
+          </fieldset>
+          <fieldset class="field sound-choice">
+            <legend>٢. صوت تنبيه الصلاة الفائتة</legend>
+            <div class="radios" id="nagToneRadios"></div>
+            <div class="mu" id="nagMuList" role="radiogroup" aria-label="صوت تنبيه الصلاة الفائتة"></div>
+            <div class="formrow">
+              <label class="btn" for="nagAdhanFile">إضافة نغمة لهذا التنبيه</label>
+              <input id="nagAdhanFile" type="file" accept="audio/*" hidden>
+              <button class="btn" id="nagAdhanTest" type="button">جرّب الصوت</button>
+            </div>
+            <p class="hint" id="nagAdhanInfo"></p>
           </fieldset>
         </div>
       </details>
@@ -1120,7 +1127,7 @@ const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'ا
 const PRI={high:'عالية',mid:'متوسطة',low:'منخفضة'};
 const IQAMA_OPTS=[15,20,25,30,35,40,45];
 
-const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'22:30',tone:'adhan',qiyam:{on:true,lead:60,wird:'',duas:''},
+const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'22:30',tone:'adhan',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
   alerts:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},
   off:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}};
 const KEY='waqti.v1';
@@ -1510,6 +1517,8 @@ S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
+S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||'';
+S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||'';
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
 if(!EGYPT_GOVERNORATES.some(c=>c.id===S.city)) S.city='zagazig';
@@ -1617,7 +1626,7 @@ function stopAdhan(){ if(adhanSrc){ try{adhanSrc.stop()}catch(e){} adhanSrc=null
 function startChime(force){
   stopChime();
   if(!soundOn) return;
-  if(!force&&S.tone==='adhan'&&playAdhan()) return;
+  if(!force&&S.preTone==='adhan'&&playAdhan()) return;
   chime(); let n=0;
   chimeTimer=setInterval(()=>{ if(++n>=6){stopChime();return} chime(); },4000);
 }
@@ -2041,73 +2050,84 @@ $('#guideBtn').addEventListener('click',()=>{$('#guideModal').hidden=false});
 $('#guideClose').addEventListener('click',()=>{$('#guideModal').hidden=true});
 $('#guideModal').addEventListener('click',e=>{if(e.target.id==='guideModal')$('#guideModal').hidden=true});
 
-/* muezzin list: listen, then pick the one used for the prayer alert */
+/* Independent sound profiles: pre-prayer alert and missed-prayer reminder. */
 const ADHANS=Array.isArray(window.ADHANS)?window.ADHANS:[];
-if(ADHANS.length&&!S.adhanId){S.adhanId=ADHANS[0].f;S.tone='adhan';saveAll();}
-let muAudio=null, muPlaying=null;
-function muStop(){ if(muAudio){ try{muAudio.pause()}catch(e){} muAudio=null } muPlaying=null; }
-function renderMu(){
-  const sel=(S.tone==='adhan'&&S.adhanId)?S.adhanId:'';
+let muAudio={prayer:null,nag:null};
+function soundField(kind){ return kind==='nag' ? {tone:'nagTone',id:'nagAdhanId'} : {tone:'preTone',id:'preAdhanId'}; }
+function soundTitle(kind){ return kind==='nag'?'تنبيه الصلاة الفائتة':'التنبيه قبل الصلاة'; }
+function stopMu(kind){
+  const a=muAudio[kind]; if(a){try{a.pause()}catch(e){}}
+  muAudio[kind]=null;
+}
+function renderMu(kind){
+  const f=soundField(kind), sel=S[f.id]||'';
   const row=(id,name,play)=>'<div class="mu-row" role="radio" aria-checked="'+(sel===id)+'" data-id="'+esc(id)+'"><button class="mu-pick" type="button" data-a="pick"><span class="mu-dot"></span><span>'+esc(name)+'</span></button>'
-    +(play?'<button class="mini-btn mu-play" type="button" data-a="play">'+(muPlaying===id?'إيقاف':'استمع')+'</button>':'')+'</div>';
-  $('#muList').innerHTML=row('','الجرس الهادئ (افتراضي)',false)+ADHANS.map(a=>row(a.f,a.n,true)).join('');
-  $('#muInfo').textContent=ADHANS.length?'اضغط «استمع» لتسمع المؤذن، واضغط على الاسم لتختاره لتنبيه الصلاة.':'لم تُضَف تسجيلات مؤذنين لهذه النسخة بعد.';
+    +(play?'<button class="mini-btn mu-play" type="button" data-a="play">استمع</button>':'')+'</div>';
+  $('#'+kind+'MuList').innerHTML=row('','الجرس الهادئ (افتراضي)',false)+ADHANS.map(a=>row(a.f,a.n,true)).join('');
 }
-$('#muList').addEventListener('click',e=>{
-  const row=e.target.closest('.mu-row'), b=e.target.closest('[data-a]'); if(!row||!b) return;
-  const id=row.dataset.id;
-  if(b.dataset.a==='play'){
-    if(muPlaying===id){ muStop(); renderMu(); return; }
-    muStop(); stopChime();
-    const a=new Audio(id); muAudio=a; muPlaying=id;
-    const fail=()=>{ if(muAudio===a){ muAudio=null; muPlaying=null; renderMu(); toast('تعذّر تشغيل الملف'); } };
-    a.onended=()=>{ if(muAudio===a){ muAudio=null; muPlaying=null; renderMu(); } };
-    a.onerror=fail; a.play().catch(fail);
-    renderMu(); return;
-  }
-  muStop();
-  const m=ADHANS.find(x=>x.f===id);
-  if(m){ S.tone='adhan'; S.adhanId=id; } else { S.tone='chime'; S.adhanId=''; }
-  if(NAT){ try{NAT.setAdhanAsset(m?m.f:'',m?m.n:'')}catch(err){} }
-  saveAll(); syncTone(); renderMu(); toast(m?'تم اختيار: '+m.n:'تم اختيار الجرس الهادئ');
-});
-/* alert tone */
-$('#toneRadios').innerHTML=[['chime','بيب / جرس تنبيه الهاتف'],['adhan','أذان أو نغمة أختارها']].map(([v,l])=>'<label class="chip"><input type="radio" name="tone" value="'+v+'"><span>'+l+'</span></label>').join('');
-function setInfo(m){ $('#adhanInfo').textContent=m }
-function syncTone(){
-  for(const r of document.querySelectorAll('input[name=tone]')) r.checked=(r.value===S.tone);
-  const mu=(S.tone==='adhan'&&S.adhanId)?ADHANS.find(a=>a.f===S.adhanId):null;
-  setInfo(mu
-    ? 'المؤذن المختار: '+mu.n+'. يرنّ مرة واحدة عند التنبيه، ويقف عند الضغط على «تم» أو «إيقاف».'
-    : adhanName
-    ? 'ملف التنبيه: '+adhanName+'. يعمل مرة واحدة وينتهي، أو يقف عند الضغط على «تم».'
-    : 'لم تختر ملف تنبيه بعد، وإلى أن تختار يرنّ الجرس الهادئ. اختر النغمة أو الأذان اللي تحبه من ملفات موبايلك (mp3 أو m4a).');
+function syncTone(kind){
+  const f=soundField(kind), tone=S[f.tone]||'chime', id=S[f.id]||'';
+  document.querySelectorAll('input[name="'+kind+'Tone"]').forEach(r=>r.checked=r.value===tone);
+  const mu=ADHANS.find(a=>a.f===id);
+  $('#'+kind+'AdhanInfo').textContent=tone==='adhan'
+    ? (mu?'الصوت المختار: '+mu.n: 'تم اختيار نغمة مخصصة أو سيُستخدم الجرس الافتراضي إذا لم تُضف ملفًا.')
+    : 'سيُستخدم جرس تنبيه الهاتف لهذا النوع فقط.';
 }
-$('#toneRadios').addEventListener('change',e=>{S.tone=e.target.value;saveAll();renderMu();syncTone()});
-$('#adhanFile').addEventListener('change',async e=>{
-  const f=e.target.files&&e.target.files[0];
-  if(!f) return;
-  if(f.size>12*1024*1024){ setInfo('الملف كبير، اختر ملفاً أقل من 12 ميجا.'); e.target.value=''; return; }
-  try{
-    adhanRaw=await f.arrayBuffer(); adhanName=f.name; adhanBuf=null;
-    if(ensureAudio()){ soundOn=true; renderSound(); }
-    await decodeAdhan();
-    const ok=await idbPut({name:f.name,data:adhanRaw});
-    S.tone='adhan'; S.adhanId=''; if(NAT){ try{NAT.setAdhanAsset('','')}catch(_e){} }
-    saveAll(); syncTone(); renderMu();
-    if(!ok) setInfo('ملف التنبيه: '+f.name+'. لن يُحفظ بعد إغلاق الصفحة، اختره مرة أخرى عند الفتح.');
-  }catch(err){ setInfo('تعذّر قراءة الملف.') }
-  e.target.value='';
+function setSound(kind,tone,id){
+  const f=soundField(kind); S[f.tone]=tone; S[f.id]=id||'';
+  if(NAT){ try{NAT.setAdhanAsset(kind,id||'',id?(ADHANS.find(a=>a.f===id)||{}).n||'':'')}catch(e){} }
+  saveAll(); renderMu(kind); syncTone(kind); syncSoon();
+}
+['prayer','nag'].forEach(kind=>{
+  const radios=[['chime','بيب / جرس تنبيه الهاتف'],['adhan','أذان أو نغمة أختارها']];
+  $('#'+kind+'ToneRadios').innerHTML=radios.map(([v,l])=>'<label class="chip"><input type="radio" name="'+kind+'Tone" value="'+v+'"><span>'+l+'</span></label>').join('');
+  $('#'+kind+'ToneRadios').addEventListener('change',e=>{
+    if(!e.target.matches('input')) return;
+    const f=soundField(kind); S[f.tone]=e.target.value; saveAll(); syncTone(kind); syncSoon();
+  });
+  $('#'+kind+'MuList').addEventListener('click',e=>{
+    const row=e.target.closest('.mu-row'), b=e.target.closest('[data-a]'); if(!row||!b)return;
+    const id=row.dataset.id;
+    if(b.dataset.a==='play'){
+      if(muAudio[kind]&&muAudio[kind].src===id){stopMu(kind);return;}
+      stopMu(kind); const a=new Audio(id); muAudio[kind]=a; a.onended=()=>stopMu(kind); a.play().catch(()=>toast('تعذّر تشغيل الملف')); return;
+    }
+    stopMu(kind); setSound(kind,id?'adhan':'chime',id);
+    toast(id?'تم اختيار الصوت لهذا التنبيه':'تم اختيار الجرس لهذا التنبيه');
+  });
+  $('#'+kind+'AdhanFile').addEventListener('change',async e=>{
+    const file=e.target.files&&e.target.files[0]; if(!file)return;
+    if(file.size>12*1024*1024){toast('اختر ملفًا أقل من 12 ميجا');e.target.value='';return;}
+    if(NAT){ try{NAT.pickAdhan(kind)}catch(err){toast('تعذّر فتح ملفات الهاتف')} e.target.value='';return; }
+    try{
+      const raw=await file.arrayBuffer(), db=await idb();
+      await new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put({name:file.name,data:raw},'adhan-'+kind);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+      const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind; window['customSound_'+kind]={name:file.name,data:raw};
+      saveAll(); syncTone(kind); toast('تم حفظ النغمة لهذا التنبيه');
+    }catch(err){toast('تعذّر حفظ ملف الصوت');}
+    e.target.value='';
+  });
+  $('#'+kind+'AdhanTest').addEventListener('click',()=>{
+    if(NAT){NAT.test(kind);return;}
+    const f=soundField(kind), tone=S[f.tone], id=S[f.id];
+    if(tone==='adhan'&&id&&id.startsWith('custom:')){
+      const c=window['customSound_'+kind]; if(c&&c.data){const url=URL.createObjectURL(new Blob([c.data]));const a=new Audio(url);a.play().catch(()=>toast('تعذّر تشغيل النغمة'));return;}
+    }
+    if(tone==='adhan'&&id){const a=new Audio(id);a.play().catch(()=>toast('تعذّر تشغيل الصوت'));return;}
+    chime();
+  });
+  renderMu(kind); syncTone(kind);
 });
-$('#adhanTest').addEventListener('click',async()=>{ if(NAT){ NAT.test(); return; }
-  if(!$('#ov').hidden){ dismissAlert(); return; }
-  if(ensureAudio()){ soundOn=true; renderSound(); await decodeAdhan(); }
-  showAlert('dhuhr',Date.now()+S.lead*60000,true);
-});
-idbGet().then(v=>{ if(v&&v.data){adhanRaw=v.data;adhanName=v.name||''} syncTone(); });
-syncTone(); renderMu();
-if(NAT&&S.tone==='adhan'&&S.adhanId){ const m0=ADHANS.find(x=>x.f===S.adhanId); try{NAT.setAdhanAsset(m0?m0.f:'',m0?m0.n:'')}catch(_e){} }
-
+window.onAdhanPicked=(kind,name)=>{
+  const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind;
+  saveAll(); syncTone(kind); toast('تم حفظ نغمة '+soundTitle(kind)+': '+name); syncSoon();
+};
+if(NAT){
+  try{['prayer','nag'].forEach(kind=>{const n=NAT.getAdhanName(kind);if(n)$('#'+kind+'AdhanInfo').textContent='النغمة المخصصة: '+n;});}catch(e){}
+  ['prayer','nag'].forEach(kind=>{
+    document.querySelector('label[for="'+kind+'AdhanFile"]').addEventListener('click',e=>{e.preventDefault();NAT.pickAdhan(kind);});
+  });
+}
 /* The planner opens on today by default. */
 let planDay=0;
 $('#dayChips').innerHTML=[[0,'اليوم'],[1,'بكرة']].map(([v,l])=>'<label class="chip"><input type="radio" name="planday" value="'+v+'"'+(v===planDay?' checked':'')+'><span>'+l+'</span></label>').join('');
@@ -2158,7 +2178,8 @@ function syncNative(){
     NAG_SYNC(list,now,c,mth,base);
     if(M&&!M.paused&&!M.fin&&M.endAt>now) list.push({at:M.endAt,kind:'timer',title:'انتهى وقت: '+M.title,text:'أحسنت، أتممت جلستك'});
     list.sort((a,b)=>a.at-b.at);
-    NAT.setAlarms(JSON.stringify({tone:S.tone,alarms:list}));
+    for(const a of list){const k=a.kind==='nag'?'nag':(a.kind==='prayer'?'prayer':'');if(k){const f=soundField(k);a.tone=S[f.tone]||'chime';a.adhanAsset=(S[f.id]||'').startsWith('custom:')?'':(S[f.id]||'');}}
+     NAT.setAlarms(JSON.stringify({alarms:list}));
   }catch(e){}
 }
 window.onNativeLaunch=a=>{
@@ -2170,10 +2191,7 @@ window.onNativeLaunch=a=>{
 if(NAT){
   $('#soundbar').hidden=true;
   const co=document.querySelector('.callout'); if(co) co.hidden=true;
-  try{ adhanName=NAT.getAdhanName()||''; }catch(e){}
-  document.querySelector('label[for=adhanFile]').addEventListener('click',e=>{ e.preventDefault(); NAT.pickAdhan(); });
-  window.onAdhanPicked=n=>{ adhanName=n; S.tone='adhan'; saveAll(); syncTone(); };
-  syncTone();
+  /* Sound profiles are restored independently from native preferences. */
   let la=''; try{ la=NAT.getLaunchAction()||''; }catch(e){}
   if(la) window.onNativeLaunch(la);
   syncNative();
