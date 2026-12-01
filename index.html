@@ -1662,7 +1662,7 @@ S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
-S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId&&S.preTone==='chime'){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
+S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
 S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||'';
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20; if(saved&&saved.S&&saved.S.nag&&saved.S.nag.start===20) S.nag.start=30;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
