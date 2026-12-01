@@ -721,6 +721,11 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
           <div class="chips" id="priChips"></div>
         </fieldset>
       </div>
+      <div class="field">
+        <label for="taskTime">موعد المهمة (اختياري)</label>
+        <input id="taskTime" type="time">
+        <small class="small">لو حددت موعدًا، سيظهر في جدول اليوم في هذا التوقيت.</small>
+      </div>
       <fieldset class="field repeat-task-field">
         <legend>تكرار المهمة (اختياري)</legend>
         <div class="dayrow" id="taskRepeatDays">
@@ -1165,13 +1170,33 @@ function buildPlan(o){
   }
   if(cur<dayEnd) wins.push([cur,dayEnd]);
   const planStart=Math.max(dayStart,Math.ceil(o.now/(5*MIN))*5*MIN);
+  const fixedItems=[];
+  const fixedRanges=[];
+  for(const t of o.tasks.filter(t=>t.scheduleTime&&!t.done)){
+    const parts=String(t.scheduleTime).split(':').map(Number);
+    if(parts.length!==2||!Number.isFinite(parts[0])||!Number.isFinite(parts[1])) continue;
+    const d=new Date(blocks[0].start); d.setHours(parts[0],parts[1],0,0);
+    const start=d.getTime(), end=start+Math.round(t.hours*60*MIN);
+    const win=wins.find(w=>start>=w[0]&&end<=w[1]);
+    if(!win||start<planStart) continue;
+    fixedRanges.push([start,end]);
+    fixedItems.push({type:'task',task:t,start,end,cont:false,ord:start});
+  }
+  let freeWins=wins.map(w=>{
+    let parts=[w];
+    for(const r of fixedRanges) parts=parts.flatMap(p=>{
+      if(r[1]<=p[0]||r[0]>=p[1]) return [p];
+      const out=[]; if(r[0]>p[0])out.push([p[0],r[0]]); if(r[1]<p[1])out.push([r[1],p[1]]); return out;
+    });
+    return parts;
+  }).flat();
   const rank={high:0,mid:1,low:2};
   const q=o.tasks.map((t,i)=>({t,i,rem:Math.round(t.hours*60),started:false}))
-    .filter(a=>!a.t.done&&a.rem>0)
+    .filter(a=>!a.t.done&&a.rem>0&&!a.t.scheduleTime)
     .sort((a,b)=>((rank[a.t.pri]!==undefined?rank[a.t.pri]:1)-(rank[b.t.pri]!==undefined?rank[b.t.pri]:1))||a.i-b.i);
-  const items=blocks.map(b=>({type:'prayer',k:b.k,start:b.at,from:b.start,end:b.end,ord:b.start}));
+  const items=blocks.map(b=>({type:'prayer',k:b.k,start:b.at,from:b.start,end:b.end,ord:b.start})).concat(fixedItems);
   let qi=0,free=0,planned=0;
-  for(const w of wins){
+  for(const w of freeWins){
     let ws=Math.max(w[0],planStart); const we=w[1];
     if(we<=ws) continue;
     free+=(we-ws)/MIN;
@@ -1836,7 +1861,7 @@ function renderTasks(){
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(PRI[t.pri]?'':'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
-    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>':''))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +(t.scheduleTime?'<span class="tag">الساعة '+esc(t.scheduleTime)+'</span>':'')+(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>'))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
@@ -1959,8 +1984,8 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!(hours>=0.25&&hours<=12)){msg.textContent='الساعات بين ربع ساعة و12 ساعة';return}
   msg.textContent='';
   const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
-  T.push({id:mkId(),title,hours,done:false,doneOn:null,repeatDays,createdOn:todayKey(),pri:$('input[name=pri]:checked').value});
-  $('#tTitle').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
+  T.push({id:mkId(),title,hours,done:false,doneOn:null,repeatDays,createdOn:todayKey(),scheduleTime:$('#taskTime').value||'',pri:$('input[name=pri]:checked').value});
+  $('#tTitle').value=''; $('#taskTime').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
