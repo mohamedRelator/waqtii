@@ -672,6 +672,13 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .khatm-intro p{margin:4px 0}
 .khatm-pending{background:#fff0f0!important;border-color:#d64545!important;color:#b42332!important}
 .khatm-done{background:#e7f8ee!important;border-color:#159b62!important;color:#087443!important}
+
+.opn-action-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.opn-action-row>span:first-child{flex:1;min-width:0}
+.opn-check{flex:0 0 24px;width:24px;height:24px;border:2px solid var(--ink2);border-radius:7px;background:transparent;position:relative;padding:0;cursor:pointer}
+.opn-check[aria-checked="true"]{background:#159b62;border-color:#159b62}
+.opn-check[aria-checked="true"]:after{content:"";position:absolute;left:6px;top:1px;width:7px;height:13px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.opn-check:disabled{opacity:.35;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1569,15 +1576,15 @@ function showOpen(force){
     const taskKey=taskDayKey(), taskWd=taskWeekday();
     const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):!t.done));
     const taskDone=taskList.filter(t=>taskDoneToday(t)).length;
-    const taskRows=taskList.map(t=>'<button type="button" class="opn-action-row" data-opn-task="'+esc(t.id)+'"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></button>').join('');
+    const taskRows=taskList.map(t=>'<div class="opn-action-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span><button type="button" class="opn-check" data-opn-toggle="task" data-id="'+esc(t.id)+'" role="checkbox" aria-checked="'+taskDoneToday(t)+'" aria-label="تحديد إنجاز المهمة"></button></div>').join('');
     const pd=P[taskKey]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
     const awDone=due.filter(w=>wDone(w,pd)).length;
     const awRows=due.map(w=>{
       const n=Number(pd[w.id])||0, done=wDone(w,pd);
       const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
-      return '<button type="button" class="opn-action-row" data-opn-awrad="'+esc(w.id)+'"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></button>';
+      return '<div class="opn-action-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span><button type="button" class="opn-check" data-opn-toggle="awrad" data-id="'+esc(w.id)+'" role="checkbox" aria-checked="'+done+'" aria-label="تحديد إنجاز الورد"></button></div>';
     }).join('');
-    const prayerRows=st.map(([k,state])=>'<button type="button" class="opn-action-row" data-opn-prayer="'+k+'" data-opn-date="'+esc(PD.dateKey)+'" '+(PD.times[k]>now&&!prayedMap(PD.dateKey)[k]?'disabled':'')+'><span>'+esc(NAMES[k]||k)+'</span><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></button>').join('');
+    const prayerRows=st.map(([k,state])=>'<div class="opn-action-row"><span>'+esc(NAMES[k]||k)+'</span><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span><button type="button" class="opn-check" data-opn-toggle="prayer" data-id="'+k+'" data-date="'+esc(PD.dateKey)+'" role="checkbox" aria-checked="'+(state==='on')+'" aria-label="تأكيد صلاة '+esc(NAMES[k]||k)+'" '+(PD.times[k]>now&&!prayedMap(PD.dateKey)[k]?'disabled':'')+'></button></div>').join('');
     $('#opnExtra').innerHTML=
       '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
       '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
@@ -1590,30 +1597,17 @@ function showOpen(force){
   }catch(e){setTimeout(showOpen,1200);}
 }
 $('#opnExtra').addEventListener('click',e=>{
-  const task=e.target.closest('[data-opn-task]');
-  const aw=e.target.closest('[data-opn-awrad]');
-  const prayer=e.target.closest('[data-opn-prayer]');
-  const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
-  if(task){
-    const li=Array.from($('#tasks').querySelectorAll('.task')).find(x=>x.dataset.id===task.dataset.opnTask);
-    const chk=li&&li.querySelector('.chk'); if(chk) chk.click();
-    if(!$('#opn').hidden) showOpen(true);
-    return;
-  }
-  if(aw){
-    const li=Array.from($('#awDue').querySelectorAll('.task')).find(x=>x.dataset.id===aw.dataset.opnAwrad);
-    const chk=li&&li.querySelector('.chk'); if(chk) chk.click();
-    if(!$('#opn').hidden) showOpen(true);
-    return;
-  }
-  if(prayer){
-    const b=Array.from($('#rows').querySelectorAll('.pchk')).find(x=>x.dataset.k===prayer.dataset.opnPrayer&&x.dataset.date===prayer.dataset.opnDate);
-    if(b) b.click();
-    if(!$('#opn').hidden) showOpen(true);
-    return;
+  const toggle=e.target.closest('[data-opn-toggle]');
+  const v=e.target.closest('[data-opn-view]'), back=e.target.closest('[data-opn-back]');
+  if(toggle){
+    const id=toggle.dataset.id, kind=toggle.dataset.opnToggle;
+    if(kind==='task'){const li=Array.from($('#tasks').querySelectorAll('.task')).find(x=>x.dataset.id===id);const chk=li&&li.querySelector('.chk');if(chk)chk.click();}
+    else if(kind==='awrad'){const li=Array.from($('#awDue').querySelectorAll('.task')).find(x=>x.dataset.id===id);const chk=li&&li.querySelector('.chk');if(chk)chk.click();}
+    else if(kind==='prayer'){const chk=Array.from($('#rows').querySelectorAll('.pchk')).find(x=>x.dataset.k===id&&x.dataset.date===toggle.dataset.date);if(chk)chk.click();}
+    if(!$('#opn').hidden)showOpen(true);return;
   }
   if(v){const k=v.dataset.opnView;$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=p.dataset.opnPanel!==k);$('#opnExtra').querySelector('.opn-menu').hidden=true;}
-  if(b){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=true);$('#opnExtra').querySelector('.opn-menu').hidden=false;}
+  if(back){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=true);$('#opnExtra').querySelector('.opn-menu').hidden=false;}
 });
 $('#summaryBtn').addEventListener('click',()=>showOpen(true));
 $('#opnX').addEventListener('click',closeOpn); $('#opnOk').addEventListener('click',closeOpn);
