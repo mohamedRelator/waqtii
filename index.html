@@ -899,6 +899,27 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
   </div>
 </div>
 
+<script>
+/* First-launch recovery: retry once if app initialization throws before it is ready. */
+(function(){
+  const KEY='waqti.first-boot-retry';
+  function recover(){
+    if(window.WAQTI_APP_READY) return;
+    try{
+      if(sessionStorage.getItem(KEY)==='1') return;
+      sessionStorage.setItem(KEY,'1');
+      location.reload();
+    }catch(e){}
+  }
+  window.addEventListener('error',e=>{if(e&&e.error) recover();},true);
+  window.addEventListener('unhandledrejection',recover);
+  window.addEventListener('load',()=>setTimeout(()=>{if(!window.WAQTI_APP_READY) recover();},1200),{once:true});
+  window.__waqtiMarkReady=function(){
+    window.WAQTI_APP_READY=true;
+    try{sessionStorage.removeItem(KEY);}catch(e){}
+  };
+})();
+</script>
 <script src="quran.js"></script>
 <script src="adhkar.js"></script>
 <script src="adhan.js"></script>
@@ -2645,6 +2666,7 @@ renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 renderSound(); renderTasks(); tick();
 setInterval(tick,1000);
 /* ملخص الصلوات يظهر عند تحميل التطبيق لأول مرة فقط، وليس عند العودة من الخلفية. */
+if(window.__waqtiMarkReady) window.__waqtiMarkReady();
 })();
 </script>
 
