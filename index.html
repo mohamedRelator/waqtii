@@ -2760,6 +2760,81 @@ function setAw(name){
   for(const id of ['mine','adhkar','khatma']) $('#aw-'+id).hidden=id!==name;
   if(name==='khatma') renderKhatma();
 }
+function khDateDiff(a,b){
+  const x=String(a).split('-').map(Number), y=String(b).split('-').map(Number);
+  return Math.floor((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000);
+}
+function khState(){
+  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:taskDayKey(),done:{},weekly:[]};
+  S.khatma.done=S.khatma.done||{}; S.khatma.weekly=S.khatma.weekly||[];
+  return S.khatma;
+}
+function khRange(dayNo){
+  const i=Math.max(0,Math.min(29,dayNo-1));
+  return {start:Math.floor(i*604/30)+1,end:Math.floor((i+1)*604/30)};
+}
+function renderKhatma(){
+  const k=khState(), today=taskDayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1;
+  const valid=dayNo>=1&&dayNo<=30, range=khRange(dayNo);
+  const completed=Object.values(k.done).filter(Boolean).length;
+  const pct=Math.round(Math.min(30,completed)/30*100);
+  $('#khProgressText').textContent=AR(Math.min(30,completed))+' من ٣٠ يومًا';
+  $('#khPercent').textContent=AR(pct)+'٪'; $('#khProgressBar').style.width=pct+'%';
+  $('#khStartDate').value=k.start;
+  $('#khTodayTitle').textContent=valid?'اليوم '+AR(dayNo)+' من الختمة':'موعد الختمة';
+  $('#khTodayRange').textContent=valid?'من صفحة '+AR(range.start)+' إلى صفحة '+AR(range.end)+' · '+AR(range.end-range.start+1)+' صفحة':'انتهت مدة الخطة ذات الثلاثين يومًا. ابدأ ختمة جديدة لتجديد الجدول.';
+  $('#khOpenToday').disabled=!valid;
+  const isDone=valid&&!!k.done[String(dayNo)];
+  const complete=$('#khComplete'); complete.disabled=!valid;
+  complete.classList.toggle('done',isDone); complete.classList.toggle('pending',!isDone);
+  complete.setAttribute('aria-pressed',String(isDone));
+  complete.textContent=isDone?'✓ أتممت ورد اليوم':'لم يتم ورد اليوم حتى الآن';
+  $('#khHint').textContent=isDone?'بارك الله فيك، تم تسجيل إتمام ورد اليوم.':'اقرأ صفحات وردك، ثم علّم على إتمامه.';
+  $('#khWeek').textContent='كل أسبوع من المواظبة إنجاز يستحق الشكر لله؛ عند إتمام ٧ أوراد، ستظهر لك رسالة تشجيعية بفضل القرآن وأهمية الاستمرار.';
+  $('#khDays').innerHTML=Array.from({length:30},(_,i)=>{
+    const n=i+1,r=khRange(n),done=!!k.done[String(n)],isToday=valid&&n===dayNo;
+    return '<div class="kh-day'+(done?' done':'')+(isToday?' today':'')+'"><span class="kh-day-num">'+(done?'✓':AR(n))+'</span><div><b>اليوم '+AR(n)+'</b><small>صفحات '+AR(r.start)+' – '+AR(r.end)+' · '+AR(r.end-r.start+1)+' صفحة</small></div><span class="kh-day-status">'+(done?'أُنجز':'لم يُنجز')+(isToday?' · اليوم':'')+'</span></div>';
+  }).join('');
+}
+function showKhatmaCheer(week){
+  $('#khCheerTitle').textContent=week===30?'أتممت ختمة القرآن!':'أسبوع مبارك مع القرآن';
+  const p=$('#khCheerCardText');
+  if(p)p.textContent=week===30?'ما شاء الله! أتممت خطة الختمة كاملة. نسأل الله أن يتقبل منك ويجعل القرآن نورًا لك، وابدأ رحلة جديدة بعون الله.':'ما شاء الله! أتممت '+AR(week)+' أيام من ورد القرآن. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.';
+  $('#khCheer').hidden=false;
+}
+$('#khOpenToday').addEventListener('click',()=>{
+  const k=khState(), n=khDateDiff(k.start,taskDayKey())+1;
+  if(n<1||n>30)return;
+  const r=khRange(n);
+  if(typeof window.openKhatmaReader==='function') window.openKhatmaReader(r.start,r.end,n);
+  else toast('المصحف الخاص بالورد غير جاهز الآن');
+});
+$('#khComplete').addEventListener('click',()=>{
+  const k=khState(), n=khDateDiff(k.start,taskDayKey())+1;
+  if(n<1||n>30)return;
+  const key=String(n);
+  if(k.done[key]) delete k.done[key];
+  else{
+    k.done[key]=true;
+    const count=Object.values(k.done).filter(Boolean).length;
+    if((count%7===0||count===30)&&!k.weekly.includes(count)){
+      k.weekly.push(count);
+      showKhatmaCheer(count);
+    }
+  }
+  saveAll(); renderKhatma();
+});
+$('#khSaveStart').addEventListener('click',()=>{
+  const v=$('#khStartDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('اختر تاريخ بداية صحيحًا');return;}
+  const k=khState();
+  if(v!==k.start){
+    if(!window.confirm('تغيير بداية الختمة سيبدأ جدولًا جديدًا ويعيد عدّاد الإنجاز. هل تريد المتابعة؟'))return;
+    k.start=v;k.done={};k.weekly=[];
+  }
+  saveAll();renderKhatma();toast('تم حفظ بداية الختمة');
+});
+$('#khCheerClose').addEventListener('click',()=>{$('#khCheer').hidden=true});
 $('#awSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAw(b.dataset.aw)});
 
 /* ---- my awrad ---- */
