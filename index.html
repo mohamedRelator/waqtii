@@ -1507,7 +1507,7 @@ function showOpen(){
     const PD=prayerDayContext(now,D), today=todayKey();
     const st=P5.map(k=>[k,prState(k,now,PD)]);
     const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'صليت',bad:'فاتتك',cur:'الآن','':'لاحقًا'};
-    $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+NAMES[x[0]]+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
+    $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
     const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]||x[0]);
     $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
     const taskKey=taskDayKey(), taskWd=taskWeekday();
@@ -1590,7 +1590,7 @@ function renderPrSum(now,D){
 function renderDaySum(now,D){
   const el=$('#daySum'); if(!el) return;
   const st=P5.map(k=>[k,prState(k,now,D)]);
-  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]), future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]);
+  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]||x[0]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]||x[0]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]||x[0]), future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]||x[0]);
   const quotes=['الصلاة صلة بينك وبين ربنا؛ كل ما تحافظ عليها، ترجع لقلبك السكينة وتفتكر إنك مش لوحدك.','كل صلاة فرصة تبدأ من جديد، وتسيب اللي شاغل قلبك وتقف بين إيدين ربنا.','الصلاة مش حمل على يومك؛ دي نور وبركة وراحة لقلبك وسط زحمة الحياة.','لما تقوم تصلي، افتكر إنك بتلبي نداء ربنا، وبتاخد خطوة تقرّبك منه.','حافظ على صلاتك في وقتها؛ دي من أعظم أبواب الثبات والطمأنينة.'];
   const qIndex=(new Date(D.dateKey+'T00:00:00').getDate()+done.length)%quotes.length;
   const allDone=done.length===5;
@@ -2439,7 +2439,7 @@ function renderCurPray(now,D){
     for(const k of P5){if(D.times[k]<=now){cur=k;at=D.times[k];const i=P5.indexOf(k);end=i<4?D.times[P5[i+1]]:D.tomorrow.fajr;}else break;}
   }
   const done=!!prayedMap(curDate)[cur], currentName=NAMES[cur]||'الصلاة الحالية', label=done?'صليت '+currentName+' الحمد لله':'لم تصلِّ '+currentName+' حتى الآن';
-  const currentName=NAMES[cur]||'الصلاة الحالية', nextName=NAMES[P5[P5.indexOf(cur)+1]]||'الفجر';
+  const nextName=NAMES[P5[P5.indexOf(cur)+1]]||'الفجر';
   const sub=done?'تم تأكيد الصلاة · اضغط لإلغاء التأكيد':('وقت '+currentName+' الآن · '+(cur==='isha'?'تظل ظاهرة حتى أذان الفجر':('حتى أذان '+nextName+' '+fmtTime(end,D.tz))));
   el.innerHTML='<button class="cp-btn'+(done?' done':'')+'" type="button" data-k="'+cur+'" data-date="'+curDate+'" data-at="'+at+'" aria-pressed="'+done+'"><span class="cp-ic">'+(done?'✓':'⏳')+'</span><span>'+label+'<small>'+sub+'</small></span></button>';
 }
