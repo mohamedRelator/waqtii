@@ -674,6 +674,23 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 /* Khatma assistant: vivid but theme-aware cards and an independent, bounded reader. */
 #awSub{grid-template-columns:repeat(3,minmax(0,1fr))}
+.time-review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:var(--ink)}
+.time-review-head b{font-size:15px}.time-review-head span{font-size:11px;color:var(--ink2)}
+.time-future{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;margin:10px 0;border-radius:11px;background:var(--surface2);color:var(--ink);font-size:12px}
+.time-future b{color:var(--accent)}
+.time-log{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.time-log>summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:13px}
+.time-log p{font-size:11px;color:var(--ink2);line-height:1.7}
+#timeLogForm{display:grid;gap:7px;margin:8px 0}
+#timeLogForm input{width:100%;min-width:0}
+.time-log-fields{display:grid;grid-template-columns:1fr auto;gap:7px}
+.time-log-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:5px}
+.time-log-list li{display:grid;grid-template-columns:1fr auto 30px;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;background:var(--surface2);font-size:12px}
+.time-log-list b{color:var(--accent)}
+.time-log-list button{border:0;border-radius:8px;background:transparent;color:var(--hi);font-size:20px;cursor:pointer}
+.kh-day-status{color:var(--ink2)}
+.kh-complete.pending{color:#b42323}
+.kh-complete.done{color:#087a45}
 .kh-hero{padding:18px;border-radius:20px;color:#fff;background:linear-gradient(130deg,#175b8a,#138b83 58%,#54a56c);box-shadow:0 10px 26px rgba(20,100,110,.16);margin:12px 0}
 .kh-eyebrow{font-size:12px;opacity:.88}.kh-hero h2{margin:4px 0;font-size:23px;color:#fff}.kh-hero p{margin:4px 0 14px;color:#efffff;font-size:13px;line-height:1.8}
 .kh-progress{padding:10px;border-radius:13px;background:rgba(255,255,255,.14)}.kh-progress-top{display:flex;justify-content:space-between;font-size:12px;color:#fff;margin-bottom:8px}.kh-track{height:9px;border-radius:20px;background:rgba(255,255,255,.25);overflow:hidden}.kh-track i{display:block;height:100%;width:0;background:#ffe28a;border-radius:20px;transition:width .25s}
@@ -873,7 +890,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       </div>
     </div>
     <div class="kh-cheer" id="khCheer" hidden role="dialog" aria-modal="true" aria-labelledby="khCheerTitle">
-      <div class="kh-cheer-card"><div class="kh-cheer-icon">🌿📖</div><h2 id="khCheerTitle">أسبوع مبارك مع القرآن</h2><p>ما شاء الله! أتممت أسبوعًا من ملازمة كتاب الله. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.</p><blockquote>«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه» — رواه مسلم.</blockquote><blockquote>«خيركم من تعلّم القرآن وعلّمه» — رواه البخاري.</blockquote><p>لا تستقلّ القليل، وداوم على وردك، واستعن بالله ولا تعجز. نسأل الله أن يجعل القرآن ربيع قلبك ونور صدرك.</p><button type="button" class="btn primary" id="khCheerClose">الحمد لله، سأواصل</button></div>
+      <div class="kh-cheer-card"><div class="kh-cheer-icon">🌿📖</div><h2 id="khCheerTitle">أسبوع مبارك مع القرآن</h2><p id="khCheerCardText">ما شاء الله! أتممت أسبوعًا من ملازمة كتاب الله. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.</p><blockquote>«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه» — رواه مسلم.</blockquote><blockquote>«خيركم من تعلّم القرآن وعلّمه» — رواه البخاري.</blockquote><p>لا تستقلّ القليل، وداوم على وردك، واستعن بالله ولا تعجز. نسأل الله أن يجعل القرآن ربيع قلبك ونور صدرك.</p><button type="button" class="btn primary" id="khCheerClose">الحمد لله، سأواصل</button></div>
     </div>
   </section>
 
@@ -2523,7 +2540,7 @@ function todayKey(){const p=todayParts();return p.y+'-'+p.m+'-'+p.d}
 function todayWd(){const p=todayParts();return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()}
 function taskDayKey(now=Date.now()){const D=day(now);if(!D||!D.times)return todayKey();return prayerDayContext(now,D).dateKey}
 function taskWeekday(now=Date.now()){const p=taskDayKey(now).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()}
-function pday(){const k=todayKey();return P[k]||(P[k]={})}
+function pday(){const k=taskDayKey();return P[k]||(P[k]={})}
 let toastT=null;
 function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},1800)}
 function buzz(n){}
@@ -2908,7 +2925,7 @@ function awRow(w,pd,off){
 }
 function daysText(w){return w.days.length===7?'كل يوم':w.days.slice().sort().map(d=>DAYN[d]).join('، ')}
 function renderAwrad(){
-  const pd=pday(), wd=todayWd();
+  const pd=pday(), wd=taskWeekday();
   const due=W.filter(w=>w.days.includes(wd)), other=W.filter(w=>!w.days.includes(wd));
   const done=due.filter(w=>wDone(w,pd)).length;
   $('#awStats').innerHTML=due.length?'<span>ورد اليوم: <b class="num">'+AR(done)+' من '+AR(due.length)+'</b></span>':'<span>'+(W.length?'أورادك':'لم تضف ورداً بعد')+'</span>';
