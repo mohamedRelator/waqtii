@@ -577,7 +577,14 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .opn-v{font-size:15px;line-height:1.7;padding:6px 9px;border-radius:10px}
 .opn-src{font-size:10px;margin-top:-5px}
 .opn-ok{min-height:40px;padding:8px 16px}
-.opn-extra{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:right}
+.opn-extra{display:grid;gap:8px;text-align:right}
+.opn-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.opn-menu button,.opn-back{min-height:42px;border:1px solid rgba(255,223,142,.35);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:12px;padding:7px;cursor:pointer}
+.opn-back{min-height:34px;padding:5px 12px;margin-bottom:7px}
+.opn-panel{min-width:0;max-height:34vh;overflow:auto;padding:8px;border-radius:12px;background:rgba(255,255,255,.06)}
+.opn-panel[hidden]{display:none}
+.opn-panel .opn-section{margin-top:6px}
+@media(max-width:360px){.opn-menu button{font-size:10px;padding:5px}}
 .opn-section{min-width:0;padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .opn-section h4{margin:0 0 5px;font-size:12px;color:#ffdf8e}
 .opn-section .opn-count{font-size:10px;opacity:.8;margin-inline-start:4px}
@@ -1504,9 +1511,9 @@ function showOpen(){
     const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
     $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
     const taskKey=taskDayKey(), taskWd=taskWeekday();
-    const taskList=(T||[]).filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(taskWd))&&(!t.repeatDays||!t.repeatDays.length||!taskDoneToday(t))&&(!t.done||t.repeatDays&&t.repeatDays.length));
-    const taskDone=taskList.filter(t=>t.done&&t.doneOn===today).length;
-    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.scheduleTime?' · '+esc(t.scheduleTime):'')+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
+    const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):!t.done));
+    const taskDone=taskList.filter(t=>taskDoneToday(t)).length;
+    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
     const pd=P[taskKey]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
     const awDone=due.filter(w=>wDone(w,pd)).length;
     const awRows=due.map(w=>{
@@ -1514,14 +1521,22 @@ function showOpen(){
       const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
       return '<div class="opn-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></div>';
     }).join('');
+    const prayerRows=st.map(([k,state])=>'<div class="opn-row"><span>'+esc(NAMES[k]||k)+'</span><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>').join('');
     $('#opnExtra').innerHTML=
-      '<section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section>'+
-      '<section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section>';
+      '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
+      '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
+      '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
+      '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>';
     const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
     if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
     $('#opn').hidden=false; opnPending=false;
   }catch(e){setTimeout(showOpen,1200);}
 }
+$('#opnExtra').addEventListener('click',e=>{
+  const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
+  if(v){const k=v.dataset.opnView;$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=p.dataset.opnPanel!==k);$('#opnExtra').querySelector('.opn-menu').hidden=true;}
+  if(b){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=true);$('#opnExtra').querySelector('.opn-menu').hidden=false;}
+});
 $('#opnX').addEventListener('click',closeOpn); $('#opnOk').addEventListener('click',closeOpn);
 $('#opn').addEventListener('click',e=>{ if(e.target.id==='opn') closeOpn(); });
 window.addEventListener('load',()=>setTimeout(showOpen,700));
