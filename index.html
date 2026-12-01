@@ -1294,8 +1294,8 @@ function nagSoundStart(){
   /* Android's foreground alarm service already plays the user's selected sound. */
   if(NAT) return;
   try{
-    if(S.tone==='adhan'&&S.adhanId){ const a=new Audio(S.adhanId); a.loop=true; nagAud=a; a.play().catch(()=>{}); return; }
-    if(S.tone==='adhan'&&AC&&adhanBuf){ const src=AC.createBufferSource(); src.buffer=adhanBuf; src.loop=true; src.connect(AC.destination); src.start(); nagSource=src; return; }
+    if(S.nagTone==='adhan'&&S.nagAdhanId&&!S.nagAdhanId.startsWith('custom:')){ const a=new Audio(S.nagAdhanId); a.loop=true; nagAud=a; a.play().catch(()=>{}); return; }
+    
     const a=new Audio(NAG_SOUND); a.loop=true; nagAud=a; a.play().catch(()=>{});
   }catch(e){}
 }
@@ -1595,10 +1595,10 @@ function idb(){
     }catch(e){rej(e)}
   });
 }
-async function idbGet(){
+async function idbGet(kind){
   try{
     const db=await idb();
-    return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get('adhan');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)});
+    return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get('adhan-'+(kind||'prayer'));q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)});
   }catch(e){return null}
 }
 async function idbPut(v){
@@ -1615,7 +1615,7 @@ async function decodeAdhan(){
 }
 function playAdhan(){
   stopAdhan();
-  if(S.adhanId){ try{ const a=new Audio(S.adhanId); adhanEl=a; a.play().catch(()=>{}); return true; }catch(e){} }
+  if(S.preAdhanId&&!S.preAdhanId.startsWith('custom:')){ try{ const a=new Audio(S.preAdhanId); adhanEl=a; a.play().catch(()=>{}); return true; }catch(e){} }
   if(!AC||!adhanBuf) return false;
   const s=AC.createBufferSource();
   s.buffer=adhanBuf; s.connect(AC.destination); s.start();
@@ -1626,6 +1626,7 @@ function stopAdhan(){ if(adhanSrc){ try{adhanSrc.stop()}catch(e){} adhanSrc=null
 function startChime(force){
   stopChime();
   if(!soundOn) return;
+  if(NAT) return;
   if(!force&&S.preTone==='adhan'&&playAdhan()) return;
   chime(); let n=0;
   chimeTimer=setInterval(()=>{ if(++n>=6){stopChime();return} chime(); },4000);
@@ -2108,7 +2109,7 @@ function setSound(kind,tone,id){
     e.target.value='';
   });
   $('#'+kind+'AdhanTest').addEventListener('click',()=>{
-    if(NAT){NAT.test(kind);return;}
+    if(NAT){const f=soundField(kind);const id=S[f.id]||'';NAT.test(kind,S[f.tone]||'chime',id.startsWith('custom:')?'':id);return;}
     const f=soundField(kind), tone=S[f.tone], id=S[f.id];
     if(tone==='adhan'&&id&&id.startsWith('custom:')){
       const c=window['customSound_'+kind]; if(c&&c.data){const url=URL.createObjectURL(new Blob([c.data]));const a=new Audio(url);a.play().catch(()=>toast('تعذّر تشغيل النغمة'));return;}
@@ -2120,8 +2121,10 @@ function setSound(kind,tone,id){
 });
 window.onAdhanPicked=(kind,name)=>{
   const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind;
+  if(NAT){try{NAT.setAdhanAsset(kind,'','')}catch(e){}}
   saveAll(); syncTone(kind); toast('تم حفظ نغمة '+soundTitle(kind)+': '+name); syncSoon();
 };
+['prayer','nag'].forEach(async kind=>{const v=await idbGet(kind);if(v&&v.data){window['customSound_'+kind]=v;syncTone(kind);}});
 if(NAT){
   try{['prayer','nag'].forEach(kind=>{const n=NAT.getAdhanName(kind);if(n)$('#'+kind+'AdhanInfo').textContent='النغمة المخصصة: '+n;});}catch(e){}
   ['prayer','nag'].forEach(kind=>{
