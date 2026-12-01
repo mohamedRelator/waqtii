@@ -386,10 +386,13 @@ public class MainActivity extends Activity {
         public void setAdhanAsset(String kind, String path, String name) {
             try {
                 String suffix = "nag".equals(kind) ? "nag" : "prayer";
-                AlarmScheduler.prefs(MainActivity.this).edit()
+                SharedPreferences.Editor editor = AlarmScheduler.prefs(MainActivity.this).edit()
                         .putString("adhanAsset_" + suffix, path == null ? "" : path)
-                        .putString("adhanAssetName_" + suffix, name == null ? "" : name)
-                        .apply();
+                        .putString("adhanAssetName_" + suffix, name == null ? "" : name);
+                if (path != null && !path.isEmpty()) {
+                    editor.remove("adhanUri_" + suffix).remove("adhanName_" + suffix);
+                }
+                editor.apply();
             } catch (Exception ignored) {
             }
         }
