@@ -271,18 +271,19 @@ textarea{resize:vertical;line-height:1.7}
 #priChips .chip:nth-child(1) input:checked+span{background:#d32f2f;border-color:#d32f2f;color:#fff}
 #priChips .chip:nth-child(2) input:checked+span{background:#f57c00;border-color:#f57c00;color:#1a0f00}
 #priChips .chip:nth-child(3) input:checked+span{background:#f9c80e;border-color:#f9c80e;color:#2b2200}
-/* time ring */
-.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
-.tcard-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
-.donut{width:150px;height:150px;flex:none}
-.donut .trk{fill:none;stroke:var(--surface2);stroke-width:14}
-.donut .seg{fill:none;stroke-width:14}
-.donut text{fill:var(--ink);text-anchor:middle}
-.tleg{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;min-width:150px;flex:1}
-.tleg li{display:flex;align-items:center;gap:8px}
-.tleg i{width:12px;height:12px;border-radius:4px;flex:none}
-.tleg b{margin-inline-start:auto}
-.twarn{margin:12px 0 0;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.7;border:1px solid var(--line);background:var(--surface2)}
+/* Simple daily time accountability */
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 14px}
+.time-title{font-weight:700;font-size:15px;margin:0 0 4px}
+.time-explain{font-size:12px;color:var(--ink2);margin:0 0 11px;line-height:1.7}
+.time-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.time-stat{min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.time-stat span{display:block;font-size:11px;color:var(--ink2);line-height:1.6}
+.time-stat b{display:block;margin-top:3px;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ink)}
+.time-stat.waste{border-color:color-mix(in srgb,var(--hi) 45%,var(--line))}
+.time-stat.waste b{color:var(--hi)}
+.time-stat.future b{color:var(--accent)}
+.time-foot{font-size:11px;color:var(--ink2);line-height:1.7;margin:9px 1px 0}
+.twarn{margin:10px 0 0;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.7;border:1px solid var(--line);background:var(--surface2);color:var(--ink)}
 .twarn.bad{border-color:var(--hi);color:var(--hi);font-weight:600}
 .twarn.ok{border-color:var(--accent);color:var(--accent)}
 
@@ -2010,41 +2011,51 @@ function renderTasks(){
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
-  $('#tasks').innerHTML=h;
-  $('#exrow').innerHTML=T.some(t=>t.example)
-    ? '<span>المهام المعلّمة «مثال» للتجربة فقط.</span><button class="linkbtn" id="clearEx" type="button">امسح الأمثلة</button>'
-    : (T.length?'':'<span>لا توجد مهام بعد. أضف أول مهمة من النموذج.</span>');
-}
-function renderTimeCard(plan,now,tom,tz){
+  $('#tasksfunction renderTimeCard(plan,now,tom,tz){
   const el=$('#timeCard'), MIN=60000;
-  const total=Math.round((plan.dayEnd-plan.dayStart)/MIN);
-  if(total<=0){ el.hidden=true; return; }
-  let prayer=0;
-  for(const it of plan.items) if(it.type==='prayer') prayer+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
-  prayer=Math.round(prayer);
-  const avail=Math.max(0,total-prayer);
-  /* Only tasks the user has finished (ticked) today reduce the wasted time. */
-  const key=todayKey();
-  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(t.done&&t.doneOn===key?t.hours*60:0),0));
-  const done=Math.min(doneRaw,avail);
-  const waste=avail-done;                               /* everything not yet achieved */
-  const pend=Math.min(Math.round(plan.planned),waste);   /* planned but not finished: still counted as wasted */
-  const free=waste-pend;                                /* nothing planned for it */
-  const C=2*Math.PI*52; let off=0;
-  const seg=(v,c)=>{ if(v<=0) return ''; const l=v/total*C; const r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>'; off+=l; return r; };
-  const chartColors={prayer:'#2878d0',done:'#159b62',pending:'#805ad5',free:'#d64545'};
-  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع وقت اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'
-    +seg(prayer,chartColors.prayer)+seg(done,chartColors.done)+seg(pend,chartColors.pending)+seg(free,chartColors.free)
-    +'<text x="70" y="64" font-size="11" style="fill:var(--ink2)">وقت ضائع</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
-  const row=(c,l,v)=>'<li><i style="background:'+c+'"></i>'+l+'<b class="num">'+dur(v)+'</b></li>';
-  const leg='<ul class="tleg">'+row('var(--line)','وقت اليوم كله',total)+row(chartColors.prayer,'الصلوات',prayer)+row(chartColors.done,'منجز',done)
-    +row(chartColors.pending,'مخطط لم يُنجز',pend)+row(chartColors.free,'غير مخطط',free)+'</ul>';
-  const day=tom?'بكرة':'اليوم';
-  const parts=[]; if(pend>0) parts.push(dur(pend)+' مخطط لسه ما أنجزتوش'); if(free>0) parts.push(dur(free)+' من غير خطة');
-  let w;
-  if(waste<=0) w='<div class="twarn ok">ممتاز، أنجزت كل وقتك '+day+'.</div>';
-  else if(waste>=60) w='<div class="twarn bad">خلّي بالك! وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'. بيقلّ أول ما تعلّم مهامك منجزة.</div>';
-  else w='<div class="twarn">وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'.</div>';
+  if(tom){el.hidden=true;return;}
+  const total=Math.max(0,Math.round((plan.dayEnd-plan.dayStart)/MIN));
+  if(total<=0){el.hidden=true;return;}
+  let prayerTotal=0,prayerElapsed=0;
+  const elapsedEnd=Math.min(now,plan.dayEnd);
+  for(const it of plan.items){
+    if(it.type!=='prayer') continue;
+    prayerTotal+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
+    prayerElapsed+=Math.max(0,Math.min(it.end,elapsedEnd)-Math.max(it.from,plan.dayStart))/MIN;
+  }
+  const available=Math.max(0,Math.round(total-prayerTotal));
+  const elapsedRaw=Math.max(0,Math.min(total,(elapsedEnd-plan.dayStart)/MIN));
+  const elapsed=Math.max(0,Math.round(elapsedRaw-prayerElapsed));
+  const key=taskDayKey(),wd=taskWeekday();
+  const todays=T.filter(t=>!t.example&&(
+    t.repeatDays&&t.repeatDays.length?t.repeatDays.includes(wd):(!t.done||t.doneOn===key)
+  ));
+  const planned=todays.reduce((sum,t)=>{
+    const mins=(t.repeatDays&&t.repeatDays.length)||t.doneOn===key
+      ? Math.round((t.hours||0)*60)
+      : taskRemainingMinutes(t);
+    return sum+Math.max(0,mins);
+  },0);
+  const allocated=Math.min(elapsed,planned);
+  const waste=Math.max(0,elapsed-allocated);
+  const future=Math.max(0,available-elapsed);
+  const dayFinished=now>=plan.dayEnd;
+  const status=dayFinished
+    ? (waste>0?'انتهى اليوم، وكان لديك وقت مضى دون أن تخصصه لمهمة.':'أحسنت، خصصت وقتك المتاح في خطة اليوم.')
+    : (waste>0?'كل دقيقة تمر دون أن تكون مخصصة لمهمة تُضاف إلى الوقت الضائع.':'حتى الآن، الوقت الذي مضى مغطّى بالوقت المخصص للمهام.');
+  el.innerHTML=
+    '<div class="time-title">محاسبة وقت اليوم</div>'+
+    '<p class="time-explain">نحسب الوقت بعد الفجر، ونستبعد أوقات الصلوات. الدقيقة التي تمر دون تخصيصها لمهمة تُحسب وقتًا ضائعًا.</p>'+
+    '<div class="time-stats">'+
+      '<div class="time-stat"><span>الوقت القابل للاستغلال اليوم</span><b>'+dur(available)+'</b></div>'+
+      '<div class="time-stat"><span>وقت مضى ومخصص لمهام</span><b>'+dur(allocated)+'</b></div>'+
+      '<div class="time-stat waste"><span>الوقت الضائع حتى الآن</span><b>'+dur(waste)+'</b></div>'+
+      '<div class="time-stat future"><span>وقت متبقٍ يمكن استغلاله</span><b>'+dur(future)+'</b></div>'+
+    '</div>'+
+    '<div class="twarn'+(waste>=60?' bad':(waste===0?' ok':''))+'">'+status+'</div>'+
+    '<p class="time-foot">الوقت المخصص يُحسب من مدد المهام التي أضفتها لخطة اليوم، سواء أنجزتها أم لا. إذا لم تضف مهامًا، فكل دقيقة متاحة تمر تُحسب وقتًا ضائعًا.</p>';
+  el.hidden=false;
+}الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'.</div>';
   el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w+'<p class="src" style="text-align:start">الوقت المخطط يفضل محسوباً ضائعاً لحد ما تعلّم المهمة منجزة.</p>';
   el.hidden=false;
 }
