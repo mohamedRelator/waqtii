@@ -421,17 +421,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void test(String kind) {
+        public void test(String kind, String tone, String asset) {
             if (AlarmService.running) {
                 stopService(new Intent(MainActivity.this, AlarmService.class));
                 return;
             }
             String suffix = "nag".equals(kind) ? "nag" : "prayer";
-            SharedPreferences p = AlarmScheduler.prefs(MainActivity.this);
             Intent s = new Intent(MainActivity.this, AlarmService.class);
             s.putExtra("kind", suffix);
-            s.putExtra("tone", p.getString("tone_" + suffix, "chime"));
-            s.putExtra("adhanAsset", p.getString("adhanAsset_" + suffix, ""));
+            s.putExtra("tone", tone == null ? "chime" : tone);
+            s.putExtra("adhanAsset", asset == null ? "" : asset);
             s.putExtra("title", "تنبيه تجريبي");
             s.putExtra("text", "هكذا سيبدو صوت التنبيه المختار");
             startForegroundService(s);
