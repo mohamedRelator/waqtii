@@ -208,6 +208,8 @@ textarea{resize:vertical;line-height:1.7}
 .mini-btn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:9px;min-height:36px;padding:4px 12px;font-size:13px;cursor:pointer}
 .mini-btn.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.awact .mini-btn{color:var(--ink);background:var(--surface2)}.awact .mini-btn.go{color:var(--on-accent);background:var(--accent)}
 .mini-btn:disabled{opacity:.45;cursor:default}
+.dh .dcnt,.tap{color:var(--on-accent)}
+.dh.done .dcnt{color:var(--ink2)}
 .task.aw{grid-template-columns:auto 1fr auto}
 .task .start{grid-column:auto}
 .task.has-start{grid-template-columns:auto 1fr auto auto}
@@ -1484,7 +1486,7 @@ function confirmPrayer(k){
   if(rest.length&&!$('#nag').hidden){ showNag(rest,Date.now(),D); } else hideNag();
   buzz([20,40,20]); showVirt(k);
 }
-function showVirt(k){
+function showVirt(k,dateKey){
   const pool=VIRT.concat(VIRT_BY[k]||[],VIRT_BY[k]||[]).filter(m=>m.k!=='v'||qv(m.r[0],m.r[1],m.r[2]));
   let i; do{ i=Math.floor(Math.random()*pool.length); }while(pool.length>1&&i===lastVirt); lastVirt=i;
   const m=pool[i], body=$('#virtBody'); body.classList.remove('q');
@@ -1492,7 +1494,7 @@ function showVirt(k){
   else { body.textContent='«'+m.b+'»'; $('#virtSrc').textContent=m.s; }
   $('#virtH').textContent='تقبّل الله صلاتك';
   const now=Date.now(), D=day(now), PD=D&&D.times?prayerDayContext(now,D):null;
-  const pm=prayedMap(PD?PD.dateKey:todayKey()), c=P5.filter(x=>pm[x]).length;
+  const pm=prayedMap(dateKey||(PD?PD.dateKey:todayKey())), c=P5.filter(x=>pm[x]).length;
   $('#virtN').textContent=m.h+' · صلاة '+NAMES[k]+(m.n?' · '+m.n:'');
   $('#virtDots').innerHTML=P5.map(x=>'<i class="'+(pm[x]?'on':'')+'"></i>').join('');
   if(c===5) $('#virtH').textContent='ما شاء الله! أتممت صلوات يومك';
@@ -1567,12 +1569,12 @@ $('#fadlBack').addEventListener('click',()=>{ $('#fadl').hidden=true; });
 const OPN_V=[[29,45,45],[20,14,14],[2,238,238],[23,1,2],[70,34,35],[87,14,15],[11,114,114],[4,103,103],[20,132,132]];
 function closeOpn(){ $('#opn').hidden=true; }
 let opnPending=true;
-function showOpen(force){
+function showOpen(force,allowOverlay){
   if(!force&&!opnPending) return;
   const keepPanel=force?($('#opnExtra').querySelector('[data-opn-panel]:not([hidden])')||{}).dataset?.opnPanel:null;
   try{
     const now=Date.now(), D=day(now); if(!D||!D.times){setTimeout(showOpen,900);return;}
-    if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
+    if(!allowOverlay&&(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden)){setTimeout(showOpen,900);return;}
     const PD=prayerDayContext(now,D), today=todayKey();
     const st=P5.map(k=>[k,prState(k,now,PD)]);
     const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'تمت الصلاة',bad:'فاتت الصلاة',cur:'فاتت الصلاة','':'لاحقًا'};
@@ -1610,8 +1612,8 @@ $('#opnExtra').addEventListener('click',e=>{
     const id=toggle?toggle.dataset.id:row.dataset.opnPrayerRow, kind=toggle?toggle.dataset.opnToggle:'prayer';
     if(kind==='task'){const li=Array.from($('#tasks').querySelectorAll('.task')).find(x=>x.dataset.id===id);const chk=li&&li.querySelector('.chk');if(chk)chk.click();}
     else if(kind==='awrad'){const li=Array.from($('#awDue').querySelectorAll('.task')).find(x=>x.dataset.id===id);const chk=li&&li.querySelector('.chk');if(chk)chk.click();}
-    else if(kind==='prayer'){const date=toggle?toggle.dataset.date:row.dataset.date;const chk=Array.from($('#rows').querySelectorAll('.pchk')).find(x=>x.dataset.k===id&&x.dataset.date===date);if(chk){const was=!!prayedMap(date)[id];chk.click();if(was)$('#virt').hidden=true;}}
-    if(!$('#opn').hidden)showOpen(true);return;
+    else if(kind==='prayer'){const date=toggle?toggle.dataset.date:row.dataset.date;const was=!!prayedMap(date)[id];setPrayedForDate(date,id,!was);if(was){$('#virt').hidden=true;}else{nagNextAt=0;showVirt(id,date);}}
+    if(!$('#opn').hidden)showOpen(true,true);return;
   }
   if(v){const k=v.dataset.opnView;$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=p.dataset.opnPanel!==k);$('#opnExtra').querySelector('.opn-menu').hidden=true;}
   if(back){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=true);$('#opnExtra').querySelector('.opn-menu').hidden=false;}
@@ -2671,13 +2673,14 @@ const TW=[
   ['q',39,53,53],['q',4,110,110],['q',3,135,136],['q',25,70,70],['q',66,8,8],['q',11,3,3],['q',24,31,31],['q',71,10,12],['q',2,222,222],['q',42,25,25],['q',4,17,18],['q',20,82,82],['q',3,133,134],['q',4,48,48]]]
 ];
 function twItem(it){
+  if(!Array.isArray(it)||!it.length) return '';
   const t=it[0];
-  if(t==='p') return '<p>'+it[1]+'</p>';
-  if(t==='n') return '<p class="twn">'+it[1]+'</p>';
-  if(t==='l') return '<ol class="twl">'+it[1].map(x=>'<li>'+x+'</li>').join('')+'</ol>';
-  if(t==='h') return '<blockquote class="twh">«'+it[1]+'»<small>'+it[2]+'</small></blockquote>';
-  if(t==='d') return '<blockquote class="twd">'+it[1]+'<small>'+it[2]+'</small></blockquote>';
-  if(t==='q'){ const x=qv(it[1],it[2],it[3]); return x?'<blockquote class="twq">﴿ '+x+' ﴾<small>'+qref(it[1],it[2],it[3])+'</small></blockquote>':''; }
+  if(t==='p') return '<p>'+String(it[1]||'')+'</p>';
+  if(t==='n') return '<p class="twn">'+String(it[1]||'')+'</p>';
+  if(t==='l') return '<ol class="twl">'+(Array.isArray(it[1])?it[1]:[]).map(x=>'<li>'+String(x)+'</li>').join('')+'</ol>';
+  if(t==='h') return '<blockquote class="twh">«'+String(it[1]||'')+'»<small>'+String(it[2]||'')+'</small></blockquote>';
+  if(t==='d') return '<blockquote class="twd">'+String(it[1]||'')+'<small>'+String(it[2]||'')+'</small></blockquote>';
+  if(t==='q'){ try{const x=qv(it[1],it[2],it[3]);return x?'<blockquote class="twq">﴿ '+x+' ﴾<small>'+qref(it[1],it[2],it[3])+'</small></blockquote>':'';}catch(e){return '';} }
   return '';
 }
 function twShow(inside){
@@ -2690,7 +2693,13 @@ function twShow(inside){
       +'<button class="btn primary big" type="button" data-a="enter">ابدأ التوبة</button></div>';
     return;
   }
-  el.innerHTML='<div class="tw"><h2>التوبة</h2>'+TW.map(s=>'<details'+(s[1]?' open':'')+'><summary>'+s[0]+'</summary><div class="twb">'+s[2].map(twItem).join('')+'</div></details>').join('')+'</div>';
+  const sections=Array.isArray(TW)?TW:[];
+  const content=sections.map(section=>{
+    if(!Array.isArray(section)||!Array.isArray(section[2])) return '';
+    const items=section[2].map(item=>{try{return twItem(item)}catch(e){return ''}}).join('');
+    return '<details'+(section[1]?' open':'')+'><summary>'+String(section[0]||'التوبة')+'</summary><div class="twb">'+items+'</div></details>';
+  }).join('');
+  el.innerHTML='<div class="tw"><h2>التوبة</h2>'+(content||'<p class="empty">محتوى التوبة غير متاح حاليًا.</p>')+'</div>';
 }
 { const te=$('#tab-tawba'); if(te) te.addEventListener('click',e=>{ if(e.target.closest('[data-a="enter"]')){ twShow(true); window.scrollTo(0,0); } }); }
 
@@ -3135,6 +3144,7 @@ $('#tab-quran').addEventListener('click',e=>{
 });
 $('#tab-quran').addEventListener('change',e=>{ if(e.target.id==='qGo'){play('page');qGoto(+e.target.value)} });
 window.openMushaf=function(n){
+  khatmQuranRange=null;
   const p=SP[(+n||1)-1]||1;
   qIdx=false; qDir='n'; X.qp=p; saveX();
   const b=document.querySelector('.seg [data-tab=quran]'); if(b) b.click();
