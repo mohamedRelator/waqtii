@@ -1861,7 +1861,7 @@ function renderTasks(){
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(PRI[t.pri]?'':'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
-    +(t.scheduleTime?'<span class="tag">الساعة '+esc(t.scheduleTime)+'</span>':'')+(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>'))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +(t.scheduleTime?'<span class="tag">الساعة '+esc(t.scheduleTime)+'</span>':'')+(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>':''))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
