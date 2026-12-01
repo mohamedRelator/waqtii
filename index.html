@@ -2011,7 +2011,12 @@ function renderTasks(){
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
-  $('#tasksfunction renderTimeCard(plan,now,tom,tz){
+  $('#tasks').innerHTML=h;
+  $('#exrow').innerHTML=T.some(t=>t.example)
+    ? '<span>المهام المعلّمة «مثال» للتجربة فقط.</span><button class="linkbtn" id="clearEx" type="button">امسح الأمثلة</button>'
+    : (T.length?'':'<span>لا توجد مهام بعد. أضف أول مهمة من النموذج.</span>');
+}
+function renderTimeCard(plan,now,tom,tz){
   const el=$('#timeCard'), MIN=60000;
   if(tom){el.hidden=true;return;}
   const total=Math.max(0,Math.round((plan.dayEnd-plan.dayStart)/MIN));
@@ -2054,9 +2059,6 @@ function renderTasks(){
     '</div>'+
     '<div class="twarn'+(waste>=60?' bad':(waste===0?' ok':''))+'">'+status+'</div>'+
     '<p class="time-foot">الوقت المخصص يُحسب من مدد المهام التي أضفتها لخطة اليوم، سواء أنجزتها أم لا. إذا لم تضف مهامًا، فكل دقيقة متاحة تمر تُحسب وقتًا ضائعًا.</p>';
-  el.hidden=false;
-}الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'.</div>';
-  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w+'<p class="src" style="text-align:start">الوقت المخطط يفضل محسوباً ضائعاً لحد ما تعلّم المهمة منجزة.</p>';
   el.hidden=false;
 }
 function renderPlan(now,D){
