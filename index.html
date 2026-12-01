@@ -2076,10 +2076,13 @@ function stopMu(kind){
   if(list) list.querySelectorAll('[data-a="play"]').forEach(b=>{b.textContent='استمع';b.setAttribute('aria-pressed','false');});
 }
 function stopAllMu(){ stopMu('prayer'); stopMu('nag'); }
+/* Stop previews only when another interactive control is activated.
+   Empty/background taps must not stop playback. The preview button itself
+   is handled by its own toggle logic below. */
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-a="play"]')) return;
-  stopAllMu();
-});
+  if(e.target.closest('button, a, [role="button"], summary, input, select, textarea, label')) stopAllMu();
+},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAllMu();});
 
 function renderMu(kind){
@@ -2112,9 +2115,9 @@ function setSound(kind,tone,id){
     const row=e.target.closest('.mu-row'), b=e.target.closest('[data-a]'); if(!row||!b)return;
     const id=row.dataset.id;
     if(b.dataset.a==='play'){
-      if(muAudio[kind]&&muAudio[kind].src===id){stopMu(kind);return;}
+      if(muAudio[kind]&&muAudio[kind]._previewId===id){stopMu(kind);return;}
       stopAllMu();
-      const a=new Audio(id); muAudio[kind]=a;
+      const a=new Audio(id); a._previewId=id; muAudio[kind]=a;
       b.textContent='إيقاف'; b.setAttribute('aria-pressed','true');
       a.onended=()=>stopMu(kind);
       a.play().catch(()=>{stopMu(kind);toast('تعذّر تشغيل الملف')});
