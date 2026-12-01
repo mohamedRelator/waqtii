@@ -616,7 +616,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
 @media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
 .summary-btn{min-height:38px;padding:6px 11px;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
-.opn-row{align-items:center}
+.opn-row{display:grid;grid-template-columns:minmax(0,1fr) 34px auto;align-items:center;gap:8px}.opn-row>[data-opn-task],.opn-row>[data-opn-aw],.opn-row>[data-opn-prayer]{grid-column:2;grid-row:1}.opn-row .opn-state{grid-column:3;grid-row:1;justify-self:end}
 .opn-check{flex:0 0 34px;width:34px;height:30px;border:1px solid rgba(255,223,142,.45);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer}
 .opn-check[aria-pressed="true"]{background:#159b62;border-color:#159b62;color:#fff}
 .opn-check:disabled{opacity:.35;cursor:not-allowed}
@@ -648,8 +648,8 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 }
 #awDue .task.aw .ttitle,#awAll .task.aw .ttitle{color:var(--ink);font-weight:700}
 #awDue .task.aw .tmeta,#awAll .task.aw .tmeta{line-height:1.8}
-#awDue .task.aw .chk{border-color:var(--c1)}
-#awDue .task.aw .chk[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+#awDue .task.aw .chk,#awAll .task.aw .chk{border-color:var(--c1);background:var(--surface);color:var(--ink)}
+#awDue .task.aw .chk[aria-checked="true"],#awAll .task.aw .chk[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
 #awDue .task.aw .mini-btn,#awAll .task.aw .mini-btn{
   border-color:color-mix(in srgb,var(--c1) 35%,var(--line));
   background:color-mix(in srgb,var(--c1) 10%,var(--surface));
@@ -694,7 +694,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .kh-hero{padding:18px;border-radius:20px;color:#fff;background:linear-gradient(130deg,#175b8a,#138b83 58%,#54a56c);box-shadow:0 10px 26px rgba(20,100,110,.16);margin:12px 0}
 .kh-eyebrow{font-size:12px;opacity:.88}.kh-hero h2{margin:4px 0;font-size:23px;color:#fff}.kh-hero p{margin:4px 0 14px;color:#efffff;font-size:13px;line-height:1.8}
 .kh-progress{padding:10px;border-radius:13px;background:rgba(255,255,255,.14)}.kh-progress-top{display:flex;justify-content:space-between;font-size:12px;color:#fff;margin-bottom:8px}.kh-track{height:9px;border-radius:20px;background:rgba(255,255,255,.25);overflow:hidden}.kh-track i{display:block;height:100%;width:0;background:#ffe28a;border-radius:20px;transition:width .25s}
-.kh-today{border:1px solid color-mix(in srgb,#13a88f 35%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,#17b9a0 12%,var(--surface)),color-mix(in srgb,#5795f5 9%,var(--surface)));padding:15px;margin:12px 0}.kh-today-head{display:flex;justify-content:space-between;align-items:center}.kh-today h3{margin:4px 0;color:var(--ink)}.kh-today p{margin:3px 0 12px;color:var(--ink2);font-size:13px}.kh-tag{display:inline-block;border-radius:20px;padding:4px 10px;background:#d9f7eb;color:#08744f;font-size:11px;font-weight:700}.kh-book{font-size:32px}.kh-open{width:100%;margin:8px 0;background:linear-gradient(100deg,#1769aa,#168f85);color:#fff;border:0}.kh-complete{width:100%;min-height:46px;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #d84a4a;background:#fff0f0;color:#b42323}.kh-complete.done{border-color:#159b62;background:#e5f8ed;color:#087a45}.kh-hint{font-size:11px!important;margin:7px 0 0!important}.kh-settings{padding:13px;margin:12px 0}.kh-settings h3{margin:0 0 9px}.kh-setting-row{display:flex;gap:8px;margin:7px 0}.kh-setting-row input{flex:1;min-width:0}.kh-settings small{display:block;color:var(--ink2);line-height:1.7}.kh-week{border-radius:13px;background:color-mix(in srgb,#f3b63f 13%,var(--surface));border:1px solid color-mix(in srgb,#e6a52a 35%,var(--line));padding:10px;color:var(--ink);font-size:12px;line-height:1.7}.kh-plan-title{margin:18px 0 8px}.kh-days{display:grid;gap:7px}.kh-day{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.kh-day.today{border:2px solid #159b9a;background:color-mix(in srgb,#20b6a3 9%,var(--surface))}.kh-day.done{border-color:#159b62}.kh-day-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);font-weight:800;color:var(--ink)}.kh-day.done .kh-day-num{background:#159b62;color:#fff}.kh-day b{font-size:12px}.kh-day small{display:block;color:var(--ink2);font-size:10px;margin-top:2px}.kh-day-status{font-size:10px;color:var(--ink2);white-space:nowrap}.kh-day.done .kh-day-status{color:#159b62;font-weight:700}
+.kh-today{border:1px solid color-mix(in srgb,#13a88f 35%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,#17b9a0 12%,var(--surface)),color-mix(in srgb,#5795f5 9%,var(--surface)));padding:15px;margin:12px 0}.kh-today-head{display:flex;justify-content:space-between;align-items:center}.kh-today h3{margin:4px 0;color:var(--ink)}.kh-today p{margin:3px 0 12px;color:var(--ink2);font-size:13px}.kh-tag{display:inline-block;border-radius:20px;padding:4px 10px;background:#d9f7eb;color:#08744f;font-size:11px;font-weight:700}.kh-book{font-size:32px}.kh-open{width:100%;margin:8px 0;background:linear-gradient(100deg,#1769aa,#168f85);color:#fff;border:0}.kh-complete{width:100%;min-height:46px;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #d84a4a;background:#fff0f0;color:#b42323}.kh-complete.done{border-color:#159b62;background:#e5f8ed;color:#087a45}.kh-hint{font-size:11px!important;margin:7px 0 0!important}.kh-settings{padding:13px;margin:12px 0}.kh-settings h3{margin:0 0 9px}.kh-setting-row{display:flex;gap:8px;margin:7px 0}.kh-setting-row input{flex:1;min-width:0}.kh-settings small{display:block;color:var(--ink2);line-height:1.7}.kh-week{border-radius:13px;background:color-mix(in srgb,#f3b63f 13%,var(--surface));border:1px solid color-mix(in srgb,#e6a52a 35%,var(--line));padding:10px;color:var(--ink);font-size:12px;line-height:1.7}.kh-plan-title{margin:0;padding:12px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none}.kh-plan-title::-webkit-details-marker{display:none}.kh-plan-title:after{content:'＋';color:var(--accent);font-size:20px}.kh-days-dropdown[open] .kh-plan-title:after{content:'−'}.kh-days-dropdown{margin-top:16px;border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden}.kh-days{display:grid;gap:7px;padding:0 10px 10px}.kh-day{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.kh-day.today{border:2px solid #159b9a;background:color-mix(in srgb,#20b6a3 9%,var(--surface))}.kh-day.done{border-color:#159b62}.kh-day-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);font-weight:800;color:var(--ink)}.kh-day.done .kh-day-num{background:#159b62;color:#fff}.kh-day b{font-size:12px}.kh-day small{display:block;color:var(--ink2);font-size:10px;margin-top:2px}.kh-day-status{font-size:10px;color:var(--ink2);white-space:nowrap}.kh-day.done .kh-day-status{color:#159b62;font-weight:700}
 .kh-reader,.kh-cheer{position:fixed;inset:0;z-index:180;background:rgba(3,14,27,.82);display:grid;place-items:center;padding:9px}.kh-reader-card{width:min(100%,650px);height:min(96dvh,900px);display:flex;flex-direction:column;gap:8px;background:var(--surface);color:var(--ink);border-radius:18px;padding:10px;overflow:hidden}.kh-reader-head{display:flex;align-items:center;gap:9px;justify-content:space-between}.kh-reader-head>div{flex:1;text-align:center}.kh-reader-head small{display:block;color:var(--ink2);font-size:10px}.kh-reader-head>span{font-size:11px;color:var(--accent)}.kh-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}.kh-reader-controls span{font-size:12px;color:var(--ink2)}.kh-reader-page{flex:1;min-height:0;overflow:auto;width:100%;height:auto!important}.kh-reader-page #khText{font-family:'Amiri Quran','Amiri','Noto Naskh Arabic',serif;font-size:var(--qfs,26px);line-height:2.05;text-align:justify}.kh-reader-page .pn{margin-top:12px}.kh-cheer{z-index:190}.kh-cheer-card{width:min(100%,460px);max-height:90dvh;overflow:auto;padding:22px 17px;border-radius:22px;background:var(--surface);color:var(--ink);text-align:center;border:1px solid var(--line)}.kh-cheer-icon{font-size:35px}.kh-cheer-card h2{color:var(--accent);margin:8px}.kh-cheer-card p{font-size:13px;line-height:1.9;color:var(--ink2)}.kh-cheer-card blockquote{margin:10px 0;padding:10px;border-radius:12px;background:var(--surface2);color:var(--ink);font-family:var(--font-display);font-size:14px;line-height:1.8}.kh-cheer-card .btn{width:100%;margin-top:8px}
 @media(max-width:380px){.kh-day{grid-template-columns:36px 1fr auto;padding:8px}.kh-day-status{font-size:9px}.kh-setting-row{flex-wrap:wrap}.kh-setting-row input{flex-basis:100%}}
 </style>
@@ -875,11 +875,10 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
         <h3>إعداد الختمة</h3>
         <label for="khStartDate">تاريخ بداية الختمة</label>
         <div class="kh-setting-row"><input type="date" id="khStartDate"><button type="button" class="btn" id="khSaveStart">حفظ البداية</button></div>
-        <small>مقسّمة تلقائيًا على ٣٠ يومًا، بمعدل يقارب ٢٠ صفحة يوميًا. ويمكنك متابعة الأيام السابقة واللاحقة من الجدول.</small>
+        <small>يُقسَّم القرآن تلقائيًا على الأيام المتبقية من الشهر، حتى آخر يوم فيه.</small>
       </div>
-      <div class="kh-week" id="khWeek"></div>
-      <h3 class="kh-plan-title">خطة الختمة خلال الشهر</h3>
-      <div class="kh-days" id="khDays"></div>
+      <div class="kh-week" id="khWeek" hidden></div>
+      <details class="kh-days-dropdown"><summary class="kh-plan-title">جدول الختمة والإنجازات</summary><div class="kh-days" id="khDays"></div></details>
     </div>
     <div class="kh-reader" id="khReader" hidden role="dialog" aria-modal="true" aria-labelledby="khReaderTitle">
       <div class="kh-reader-card">
@@ -1633,10 +1632,11 @@ function renderOpenSummary(){
     return '<div class="opn-row" data-opn-prayer-row="'+k+'" data-date="'+PD.dateKey+'"><span>'+esc(NAMES[k]||k)+'</span><button type="button" class="opn-check" data-opn-prayer="'+k+'" data-date="'+PD.dateKey+'" aria-pressed="'+(state==='on')+'" '+(disabled?'disabled':'')+' aria-label="'+(state==='on'?'إلغاء تأكيد ':'تأكيد ')+esc(NAMES[k])+'">'+(state==='on'?'✓':'')+'</button><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>';
   }).join('');
   $('#opnExtra').innerHTML=
-    '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
+    '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button><button type="button" data-opn-view="khatma">الختمة</button></div>'+
     '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
-    '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>';
+    '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>'+
+    '<div class="opn-panel" data-opn-panel="khatma" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>ختمة القرآن</h4><div class="opn-list"><div class="opn-row"><span>ورد اليوم · '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'تم الإنجاز':'لم يتم بعد')+'</span><span class="opn-state '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'':'pending')+'">'+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'✓ مكتمل':'متبقي')+'</span></div><div class="opn-row"><span>الصفحات المقررة اليوم</span><span class="opn-state">'+(khDateDiff(khState().start,taskDayKey())+1>=1&&khDateDiff(khState().start,taskDayKey())+1<=khTotalDays(khState().start)?' '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).start)+' – '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).end):'لا يوجد ورد اليوم')+'</span></div></div></section></div>';
   const menu=$('#opnExtra').querySelector('.opn-menu');
   const panels=$('#opnExtra').querySelectorAll('[data-opn-panel]');
   if(opnView){menu.hidden=true;panels.forEach(p=>p.hidden=p.dataset.opnPanel!==opnView);}
@@ -2016,58 +2016,38 @@ function renderTasks(){
     : (T.length?'':'<span>لا توجد مهام بعد. أضف أول مهمة من النموذج.</span>');
 }
 function renderTimeCard(plan,now,tom,tz){
-  const el=$('#timeCard');
-  if(tom){el.hidden=true;return;}
-  const MIN=60000, key=taskDayKey(), start=plan.dayStart, end=plan.dayEnd;
-  const elapsed=Math.max(0,Math.min(now,end)-start)/MIN;
-  let prayerElapsed=0;
-  for(const it of plan.items)if(it.type==='prayer')prayerElapsed+=Math.max(0,Math.min(now,it.end,end)-Math.max(start,it.from))/MIN;
-  const completedTasks=T.reduce((sum,t)=>{
-    if(t.example)return sum;
-    const done=t.repeatDays&&t.repeatDays.length
-      ? taskDoneToday(t)
-      : !!t.done&&(!t.doneOn||t.doneOn===key);
-    return sum+(done?Math.max(0,Math.round((t.hours||0)*60)):0);
-  },0);
-  if(!S.timeLog||typeof S.timeLog!=='object')S.timeLog={};
-  const logs=Array.isArray(S.timeLog[key])?S.timeLog[key]:[];
-  const logged=logs.reduce((n,x)=>n+Math.max(0,Number(x.minutes)||0),0);
-  const accounted=Math.min(Math.max(0,elapsed-prayerElapsed),completedTasks+logged);
-  const unexplained=Math.max(0,Math.round(elapsed-prayerElapsed-accounted));
-  const unplanned=Math.max(0,Math.round(plan.free-plan.planned));
-  const ended=now>=end;
-  const C=2*Math.PI*52, total=Math.max(1,elapsed), prayer=Math.min(total,prayerElapsed), done=Math.min(Math.max(0,total-prayer),completedTasks), manual=Math.min(Math.max(0,total-prayer-done),logged), lost=Math.max(0,total-prayer-done-manual);
-  let off=0;
-  const seg=(v,c)=>{if(v<=0)return '';const l=v/total*C,r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>';off+=l;return r;};
-  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="الوقت المنقضي اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'+seg(prayer,'#2878d0')+seg(done,'#159b62')+seg(manual,'#805ad5')+seg(lost,'#d64545')+'<text x="70" y="64" font-size="10" style="fill:var(--ink2)">غير محسوب</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(unexplained)+'</text></svg>';
+  const el=$('#timeCard'), MIN=60000;
+  const total=Math.round((plan.dayEnd-plan.dayStart)/MIN);
+  if(total<=0){ el.hidden=true; return; }
+  let prayer=0;
+  for(const it of plan.items) if(it.type==='prayer') prayer+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
+  prayer=Math.round(prayer);
+  const avail=Math.max(0,total-prayer);
+  /* Only tasks the user has finished (ticked) today reduce the wasted time. */
+  const key=todayKey();
+  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(t.done&&t.doneOn===key?t.hours*60:0),0));
+  const done=Math.min(doneRaw,avail);
+  const waste=avail-done;                               /* everything not yet achieved */
+  const pend=Math.min(Math.round(plan.planned),waste);   /* planned but not finished: still counted as wasted */
+  const free=waste-pend;                                /* nothing planned for it */
+  const C=2*Math.PI*52; let off=0;
+  const seg=(v,c)=>{ if(v<=0) return ''; const l=v/total*C; const r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>'; off+=l; return r; };
+  const chartColors={prayer:'#2878d0',done:'#159b62',pending:'#805ad5',free:'#d64545'};
+  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع وقت اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'
+    +seg(prayer,chartColors.prayer)+seg(done,chartColors.done)+seg(pend,chartColors.pending)+seg(free,chartColors.free)
+    +'<text x="70" y="64" font-size="11" style="fill:var(--ink2)">وقت ضائع</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
   const row=(c,l,v)=>'<li><i style="background:'+c+'"></i>'+l+'<b class="num">'+dur(v)+'</b></li>';
-  const leg='<ul class="tleg">'+row('#2878d0','وقت الصلوات',prayer)+row('#159b62','مهام منجزة',done)+row('#805ad5','وقت سجلته بنفسك',manual)+row('#d64545','وقت مضى دون إنجاز أو تسجيل',lost)+'</ul>';
-  const entries=logs.length?'<ul class="time-log-list">'+logs.map(x=>'<li><span>'+esc(x.what)+'</span><b class="num">'+dur(x.minutes)+'</b><button type="button" data-time-del="'+esc(x.id)+'" aria-label="حذف التسجيل">×</button></li>').join('')+'</ul>':'<p class="small">لم تسجل أنشطة خارج المهام حتى الآن.</p>';
-  const note=ended
-    ? '<div class="twarn '+(unexplained>0?'bad':'ok')+'">مراجعة نهاية اليوم: الوقت الذي مضى دون إنجاز أو تسجيل هو '+dur(unexplained)+'. راجع أين ذهب، واستعن بالله في يومك القادم.</div>'
-    : '<div class="twarn '+(unexplained>=45?'bad':'')+'">حتى الآن مضى '+dur(Math.round(elapsed))+' من وقت يومك. الوقت الذي لم يظهر له إنجاز أو تسجيل: '+dur(unexplained)+'.</div>';
-  el.innerHTML='<div class="time-review-head"><b>'+(ended?'مراجعة نهاية اليوم':'مراجعة وقتك حتى الآن')+'</b><span class="num">اليوم</span></div><div class="tcard-main">'+svg+leg+'</div>'+note+
-    '<div class="time-future"><span>وقت متبقٍ غير مخطط له</span><b class="num">'+dur(unplanned)+'</b></div>'+
-    '<details class="time-log"><summary>سجّل أين ذهب وقتك</summary><p class="small">اكتب النشاط والمدة التي استهلكها، حتى تميّز بين الراحة المقصودة والوقت الذي خرج عن خطتك.</p><form id="timeLogForm"><input id="timeLogWhat" maxlength="90" placeholder="مثال: تصفح الهاتف أو مشوار مفاجئ" required><div class="time-log-fields"><input id="timeLogMinutes" type="number" min="1" max="1440" step="1" placeholder="المدة بالدقائق" required><button class="btn primary" type="submit">تسجيل الوقت</button></div></form>'+entries+'</details>'+
-    '<p class="src" style="text-align:start">«احرص على ما ينفعك، واستعن بالله ولا تعجز». الوقت الذي مضى لا يعود؛ استخدم المراجعة للتعلّم لا لجلد الذات.</p>';
+  const leg='<ul class="tleg">'+row('var(--line)','وقت اليوم كله',total)+row(chartColors.prayer,'الصلوات',prayer)+row(chartColors.done,'منجز',done)
+    +row(chartColors.pending,'مخطط لم يُنجز',pend)+row(chartColors.free,'غير مخطط',free)+'</ul>';
+  const day=tom?'بكرة':'اليوم';
+  const parts=[]; if(pend>0) parts.push(dur(pend)+' مخطط لسه ما أنجزتوش'); if(free>0) parts.push(dur(free)+' من غير خطة');
+  let w;
+  if(waste<=0) w='<div class="twarn ok">ممتاز، أنجزت كل وقتك '+day+'.</div>';
+  else if(waste>=60) w='<div class="twarn bad">خلّي بالك! وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'. بيقلّ أول ما تعلّم مهامك منجزة.</div>';
+  else w='<div class="twarn">وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'.</div>';
+  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w+'<p class="src" style="text-align:start">الوقت المخطط يفضل محسوباً ضائعاً لحد ما تعلّم المهمة منجزة.</p>';
   el.hidden=false;
 }
-$('#timeCard').addEventListener('submit',e=>{
-  if(e.target.id!=='timeLogForm')return;
-  e.preventDefault();
-  const what=$('#timeLogWhat').value.trim(),minutes=Math.max(1,Math.min(1440,parseInt($('#timeLogMinutes').value,10)||0));
-  if(!what||!minutes)return;
-  if(!S.timeLog||typeof S.timeLog!=='object')S.timeLog={};
-  const key=taskDayKey();S.timeLog[key]=Array.isArray(S.timeLog[key])?S.timeLog[key]:[];
-  S.timeLog[key].push({id:mkId(),what,minutes,at:Date.now()});
-  saveAll();refresh();
-});
-$('#timeCard').addEventListener('click',e=>{
-  const b=e.target.closest('[data-time-del]');if(!b)return;
-  const key=taskDayKey();if(!S.timeLog||!Array.isArray(S.timeLog[key]))return;
-  S.timeLog[key]=S.timeLog[key].filter(x=>String(x.id)!==b.dataset.timeDel);
-  saveAll();refresh();
-});
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
@@ -2806,42 +2786,50 @@ function khState(){
   S.khatma.done=S.khatma.done||{}; S.khatma.weekly=S.khatma.weekly||[];
   return S.khatma;
 }
+function khMonthDays(dateKey){
+  const p=String(dateKey).split('-').map(Number);
+  return new Date(p[0],p[1],0).getDate();
+}
+function khTotalDays(startKey){
+  const day=Number(String(startKey).split('-')[2])||1;
+  return Math.max(1,khMonthDays(startKey)-day+1);
+}
 function khRange(dayNo){
-  const i=Math.max(0,Math.min(29,dayNo-1));
-  return {start:Math.floor(i*604/30)+1,end:Math.floor((i+1)*604/30)};
+  const total=khTotalDays(khState().start), i=Math.max(0,Math.min(total-1,dayNo-1));
+  return {start:Math.floor(i*604/total)+1,end:Math.floor((i+1)*604/total)};
 }
 function renderKhatma(){
-  const k=khState(), today=taskDayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1;
-  const valid=dayNo>=1&&dayNo<=30, range=khRange(dayNo);
+  const k=khState(), today=taskDayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1, total=khTotalDays(k.start);
+  const valid=dayNo>=1&&dayNo<=total, range=khRange(dayNo);
   const completed=Object.values(k.done).filter(Boolean).length;
-  const pct=Math.round(Math.min(30,completed)/30*100);
-  $('#khProgressText').textContent=AR(Math.min(30,completed))+' من ٣٠ يومًا';
+  const pct=Math.round(Math.min(total,completed)/total*100);
+  $('#khProgressText').textContent=AR(Math.min(total,completed))+' من '+AR(total)+' يومًا';
   $('#khPercent').textContent=AR(pct)+'٪'; $('#khProgressBar').style.width=pct+'%';
   $('#khStartDate').value=k.start;
-  $('#khTodayTitle').textContent=valid?'اليوم '+AR(dayNo)+' من الختمة':(dayNo<1?'موعد بداية الختمة':'اكتملت مدة الخطة');
-  $('#khTodayRange').textContent=valid?'من صفحة '+AR(range.start)+' إلى صفحة '+AR(range.end)+' · '+AR(range.end-range.start+1)+' صفحة':(dayNo<1?'موعد البداية المحدد لم يأتِ بعد. يمكنك تعديل تاريخ البداية.':'انتهت مدة الخطة ذات الثلاثين يومًا. ابدأ ختمة جديدة بتغيير تاريخ البداية.');
+  $('#khTodayTitle').textContent=valid?'اليوم '+AR(dayNo)+' من الختمة':(dayNo<1?'موعد بداية الختمة':'انتهت الختمة مع نهاية الشهر');
+  $('#khTodayRange').textContent=valid?'من صفحة '+AR(range.start)+' إلى صفحة '+AR(range.end)+' · '+AR(range.end-range.start+1)+' صفحة':(dayNo<1?'موعد البداية المحدد لم يأتِ بعد. يمكنك تعديل تاريخ البداية.':'انتهى جدول هذا الشهر. ابدأ ختمة الشهر القادم بتحديد تاريخ بداية جديد.');
   $('#khOpenToday').disabled=!valid;
   const isDone=valid&&!!k.done[String(dayNo)];
   const complete=$('#khComplete'); complete.disabled=!valid;
   complete.classList.toggle('done',isDone); complete.classList.toggle('pending',!isDone);
   complete.setAttribute('aria-pressed',String(isDone));
-  complete.textContent=isDone?'✓ أتممت ورد اليوم':'لم يتم ورد اليوم حتى الآن';
-  $('#khHint').textContent=isDone?'بارك الله فيك، تم تسجيل إتمام ورد اليوم.':'اقرأ صفحات وردك، ثم علّم على إتمامه.';
-  $('#khWeek').textContent='كل أسبوع من المواظبة إنجاز يستحق الشكر لله؛ عند إتمام ٧ أوراد، ستظهر لك رسالة تشجيعية بفضل القرآن وأهمية الاستمرار.';
-  $('#khDays').innerHTML=Array.from({length:30},(_,i)=>{
+  complete.textContent=isDone?'✓ أتممت ورد اليوم':'اضغط إذا أنهيت وردك';
+  $('#khHint').textContent=isDone?'بارك الله فيك، تم تسجيل إتمام ورد اليوم.':'اضغط على الزر بعد الانتهاء من قراءة وردك.';
+  $('#khWeek').hidden=true;
+  $('#khDays').innerHTML=Array.from({length:total},(_,i)=>{
     const n=i+1,r=khRange(n),done=!!k.done[String(n)],isToday=valid&&n===dayNo;
     return '<div class="kh-day'+(done?' done':'')+(isToday?' today':'')+'"><span class="kh-day-num">'+(done?'✓':AR(n))+'</span><div><b>اليوم '+AR(n)+'</b><small>صفحات '+AR(r.start)+' – '+AR(r.end)+' · '+AR(r.end-r.start+1)+' صفحة</small></div><span class="kh-day-status">'+(done?'أُنجز':'لم يُنجز')+(isToday?' · اليوم':'')+'</span></div>';
   }).join('');
 }
 function showKhatmaCheer(week){
-  $('#khCheerTitle').textContent=week===30?'أتممت ختمة القرآن!':'أسبوع مبارك مع القرآن';
+  $('#khCheerTitle').textContent=week===khTotalDays(khState().start)?'أتممت ختمة القرآن!':'أسبوع مبارك مع القرآن';
   const p=$('#khCheerCardText');
-  if(p)p.textContent=week===30?'ما شاء الله! أتممت خطة الختمة كاملة. نسأل الله أن يتقبل منك ويجعل القرآن نورًا لك، وابدأ رحلة جديدة بعون الله.':'ما شاء الله! أتممت '+AR(week)+' أيام من ورد القرآن. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.';
+  if(p)p.textContent=week===khTotalDays(khState().start)?'ما شاء الله! أتممت خطة الختمة كاملة. نسأل الله أن يتقبل منك ويجعل القرآن نورًا لك، وابدأ رحلة جديدة بعون الله.':'ما شاء الله! أتممت '+AR(week)+' أيام من ورد القرآن. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.';
   $('#khCheer').hidden=false;
 }
 $('#khOpenToday').addEventListener('click',()=>{
   const k=khState(), n=khDateDiff(k.start,taskDayKey())+1;
-  if(n<1||n>30)return;
+  if(n<1||n>khTotalDays(k.start))return;
   const r=khRange(n);
   if(typeof window.openKhatmaReader==='function') window.openKhatmaReader(r.start,r.end,n);
   else toast('المصحف الخاص بالورد غير جاهز الآن');
@@ -2854,7 +2842,7 @@ $('#khComplete').addEventListener('click',()=>{
   else{
     k.done[key]=true;
     const count=Object.values(k.done).filter(Boolean).length;
-    if((count%7===0||count===30)&&!k.weekly.includes(count)){
+    if((count%7===0||count===khTotalDays(k.start))&&!k.weekly.includes(count)){
       k.weekly.push(count);
       showKhatmaCheer(count);
     }
