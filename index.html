@@ -1295,6 +1295,7 @@ function nagSoundStart(){
   if(NAT) return;
   try{
     if(S.nagTone==='adhan'&&S.nagAdhanId&&!S.nagAdhanId.startsWith('custom:')){ const a=new Audio(S.nagAdhanId); a.loop=true; nagAud=a; a.play().catch(()=>{}); return; }
+    if(S.nagTone==='adhan'&&S.nagAdhanId.startsWith('custom:')&&window.customSound_nag){const c=window.customSound_nag;const a=new Audio(URL.createObjectURL(new Blob([c.data])));a.loop=true;nagAud=a;a.play().catch(()=>{});return;}
     
     const a=new Audio(NAG_SOUND); a.loop=true; nagAud=a; a.play().catch(()=>{});
   }catch(e){}
@@ -1616,6 +1617,7 @@ async function decodeAdhan(){
 function playAdhan(){
   stopAdhan();
   if(S.preAdhanId&&!S.preAdhanId.startsWith('custom:')){ try{ const a=new Audio(S.preAdhanId); adhanEl=a; a.play().catch(()=>{}); return true; }catch(e){} }
+  if(S.preAdhanId.startsWith('custom:')&&window.customSound_prayer){try{const c=window.customSound_prayer;const a=new Audio(URL.createObjectURL(new Blob([c.data])));adhanEl=a;a.play().catch(()=>{});return true;}catch(e){}}
   if(!AC||!adhanBuf) return false;
   const s=AC.createBufferSource();
   s.buffer=adhanBuf; s.connect(AC.destination); s.start();
