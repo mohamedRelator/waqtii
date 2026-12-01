@@ -1482,7 +1482,7 @@ $('#rows').addEventListener('click',e=>{
   const b=e.target.closest('.pchk'); if(!b) return;
   const k=b.dataset.k, dateKey=b.dataset.date||todayKey(), at=Number(b.dataset.at||0), now=Date.now();
   if(b.disabled|| (at&&now<at)){toast('لسه وقت الصلاة ما دخلش');return;}
-  if(prayedMap(dateKey)[k]){setPrayedForDate(dateKey,k,false);toast('أُلغي تأكيد صلاة '+NAMES[k]);}
+  if(prayedMap(dateKey)[k]){setPrayedForDate(dateKey,k,false);$('#virt').hidden=true;toast('أُلغي تأكيد صلاة '+NAMES[k]);}
   else if(dateKey===todayKey()) confirmPrayer(k);
   else {setPrayedForDate(dateKey,k,true);toast('تقبّل الله منك صلاة '+NAMES[k]);showVirt(k);}
 });
@@ -1549,7 +1549,7 @@ function renderOpenSummary(){
   if(!D||!D.times) return;
   const PD=prayerDayContext(now,D), taskKey=taskDayKey(), taskWd=taskWeekday();
   const st=P5.map(k=>[k,prState(k,now,PD)]);
-  const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'تمت الصلاة',bad:'فاتت الصلاة',cur:'فاتت الصلاة','':'لاحقًا'};
+  const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'تمت الصلاة',bad:'فاتت الصلاة',cur:'حان وقتها','':'لاحقًا'};
   $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
   const miss=st.filter(x=>x[1]==='bad').length;
   $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
@@ -1568,7 +1568,7 @@ function renderOpenSummary(){
   }).join('');
   const prayerRows=st.map(([k,state])=>{
     const disabled=state==='';
-    return '<div class="opn-row"><span>'+esc(NAMES[k]||k)+'</span><button type="button" class="opn-check" data-opn-prayer="'+k+'" data-date="'+PD.dateKey+'" aria-pressed="'+(state==='on')+'" '+(disabled?'disabled':'')+' aria-label="'+(state==='on'?'إلغاء تأكيد ':'تأكيد ')+esc(NAMES[k])+'">'+(state==='on'?'✓':'')+'</button><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>';
+    return '<div class="opn-row" data-opn-prayer-row="'+k+'" data-date="'+PD.dateKey+'"><span>'+esc(NAMES[k]||k)+'</span><button type="button" class="opn-check" data-opn-prayer="'+k+'" data-date="'+PD.dateKey+'" aria-pressed="'+(state==='on')+'" '+(disabled?'disabled':'')+' aria-label="'+(state==='on'?'إلغاء تأكيد ':'تأكيد ')+esc(NAMES[k])+'">'+(state==='on'?'✓':'')+'</button><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>';
   }).join('');
   $('#opnExtra').innerHTML=
     '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
@@ -1596,10 +1596,11 @@ $('#opnExtra').addEventListener('click',e=>{
   const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
   if(v){opnView=v.dataset.opnView;renderOpenSummary();return;}
   if(b){opnView=null;renderOpenSummary();return;}
-  const prayer=e.target.closest('[data-opn-prayer]');
-  if(prayer){
-    const k=prayer.dataset.opnPrayer, dateKey=prayer.dataset.date||todayKey();
-    if(prayer.disabled)return;
+  const prayer=e.target.closest('[data-opn-prayer]'), prayerRow=e.target.closest('[data-opn-prayer-row]');
+  if(prayer||prayerRow){
+    const source=prayer||prayerRow, k=source.dataset.opnPrayer||source.dataset.opnPrayerRow, dateKey=source.dataset.date||todayKey();
+    const now=Date.now(), D=day(now), PD=D&&D.times?prayerDayContext(now,D):null;
+    if(!PD||prState(k,now,PD)==='')return;
     if(prayedMap(dateKey)[k]){setPrayedForDate(dateKey,k,false);$('#virt').hidden=true;}
     else{setPrayedForDate(dateKey,k,true);showVirt(k);}
     renderOpenSummary();return;
@@ -1832,7 +1833,7 @@ function stopChime(){ stopAdhan(); if(chimeTimer){clearInterval(chimeTimer);chim
 function renderSound(){
   const el=$('#soundbar');
   el.innerHTML=soundOn
-    ? '<span>الصوت مفعّل<small>التنبيه يعمل والصفحة مفتوحة على الشاشة</small></span><button class="btn" id="tst" type="button">جرّب التنبيه</button>'
+    ? '<span>الصوت مفعّل<small>التنبيه يعمل والصفحة مفتوحة على الشاشة</small></span><button class="btn" id="tst" type="button">جرّب الصوت</button>'
     : '<span>التنبيه الصوتي يحتاج ضغطة منك أولاً<small>التنبيه يعمل والصفحة مفتوحة على الشاشة</small></span><button class="btn primary" id="snd" type="button">فعّل الصوت</button>';
 }
 
@@ -1912,7 +1913,7 @@ function renderRows(now,D,nx){
   let h='';
   if(now<D.times.fajr){
     const yp=ymd(D.tz,D.yesterday.fajr), yKey=yp.y+'-'+yp.m+'-'+yp.d, wasPrayed=!!prayedMap(yKey).isha;
-    h+='<li class="prev-day-wrap"><div class="prev-day-title">صلوات اليوم السابق</div><div class="prev-day-prayers">'+P5.map(k=>{const marked=!!prayedMap(yKey)[k];return '<div class="prev-prayer"><b>'+NAMES[k]+'</b><small class="num">'+fmtTime(D.yesterday[k],D.tz)+'</small><button class="pchk'+(marked?' ok':' missed')+'" type="button" data-k="'+k+'" data-date="'+yKey+'" data-at="'+D.yesterday[k]+'" aria-pressed="'+marked+'">'+(marked?'✓ صليت':'فاتت الصلاة')+'</button></div>';}).join('')+'</div></li>';
+    h+='<li class="prev-day-wrap"><div class="prev-day-title">صلوات اليوم السابق</div><div class="prev-day-prayers">'+P5.map(k=>{const marked=!!prayedMap(yKey)[k];return '<div class="prev-prayer"><b>'+NAMES[k]+'</b><small class="num">'+fmtTime(D.yesterday[k],D.tz)+'</small><button class="pchk'+(marked?' ok':' missed')+'" type="button" data-k="'+k+'" data-date="'+yKey+'" data-at="'+D.yesterday[k]+'" aria-pressed="'+marked+'">'+(marked?'✓ تمت الصلاة':'فاتت الصلاة')+'</button></div>';}).join('')+'</div></li>';
   }
   for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
     const at=D.times[k], past=at<=now, isNext=nx.k===k&&!nx.tomorrow;
@@ -1921,7 +1922,7 @@ function renderRows(now,D,nx){
       continue;
     }
     const on=!!S.alerts[k], marked=!!prayedMap(D.dateKey)[k], future=at>now, missed=!future;
-    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(missed&&!marked?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · انتهاء الوقت المخصص '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':(future?' future':(missed?' missed':'')))+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ صليت':(future?'لم يحن الوقت':(missed?'فاتت الصلاة':'لم تصلِّ')) )+'</button></div>'
+    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(missed&&!marked?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · انتهاء الوقت المخصص '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':(future?' future':(missed?' missed':'')))+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ تمت الصلاة':(future?'لم يحن الوقت':(missed?'فاتت الصلاة':'لم تصلِّ')) )+'</button></div>'
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
   }
