@@ -140,7 +140,7 @@ input[type=text],input[type=number],input[type=time],select,textarea{
 .task.done .ttitle{text-decoration:line-through;color:var(--ink2)}
 .tmeta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--ink2)}
 .pri{font-weight:600}
-.pri.high{color:var(--hi)} .pri.mid{color:var(--mid)} .pri.low{color:var(--lo)}
+.pri.high{color:var(--hi)} .pri.mid{color:var(--mid)} .pri.low{color:#d6a000}
 .tag{border:1px dashed var(--ink2);border-radius:6px;padding:0 6px}
 .del{border:0;background:transparent;color:var(--ink2);font-size:24px;line-height:1;width:38px;height:38px;border-radius:8px;cursor:pointer}
 .exrow{margin-top:10px;font-size:13px;color:var(--ink2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -267,7 +267,7 @@ textarea{resize:vertical;line-height:1.7}
 #priChips .chip span{font-weight:600}
 #priChips .chip:nth-child(1) span{border-color:var(--hi);color:var(--hi)}
 #priChips .chip:nth-child(2) span{border-color:var(--mid);color:var(--mid)}
-#priChips .chip:nth-child(3) span{border-color:var(--lo);color:var(--lo)}
+#priChips .chip:nth-child(3) span{border-color:#d6a000;color:#d6a000}
 #priChips .chip:nth-child(1) input:checked+span{background:#d32f2f;border-color:#d32f2f;color:#fff}
 #priChips .chip:nth-child(2) input:checked+span{background:#f57c00;border-color:#f57c00;color:#1a0f00}
 #priChips .chip:nth-child(3) input:checked+span{background:#f9c80e;border-color:#f9c80e;color:#2b2200}
@@ -628,6 +628,44 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .sound-subsettings>summary:after{content:'＋';margin-inline-start:auto;color:var(--accent);font-size:18px}
 .sound-subsettings[open]>summary:after{content:'−'}
 .sound-subsettings fieldset{padding:8px 0 12px;border:0}
+
+/* ألوان هادئة ومميزة لبطاقات الأوراد والأذكار */
+#awDue .task.aw,#awAll .task.aw{
+  border:1px solid color-mix(in srgb,var(--c1) 25%,var(--line));
+  border-radius:13px;
+  margin:8px 0;
+  padding:12px 10px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--c1) 9%,var(--surface)),color-mix(in srgb,var(--c3) 6%,var(--surface)));
+}
+#awDue .task.aw:nth-child(even),#awAll .task.aw:nth-child(even){
+  border-color:color-mix(in srgb,var(--c2) 28%,var(--line));
+  background:linear-gradient(115deg,color-mix(in srgb,var(--c2) 8%,var(--surface)),color-mix(in srgb,var(--c4) 7%,var(--surface)));
+}
+#awDue .task.aw .ttitle,#awAll .task.aw .ttitle{color:var(--ink);font-weight:700}
+#awDue .task.aw .tmeta,#awAll .task.aw .tmeta{line-height:1.8}
+#awDue .task.aw .chk{border-color:var(--c1)}
+#awDue .task.aw .chk[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+#awDue .task.aw .mini-btn,#awAll .task.aw .mini-btn{
+  border-color:color-mix(in srgb,var(--c1) 35%,var(--line));
+  background:color-mix(in srgb,var(--c1) 10%,var(--surface));
+}
+#rdBody .dh{
+  border-color:color-mix(in srgb,var(--c1) 28%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 8%,var(--surface)),color-mix(in srgb,var(--c3) 5%,var(--surface)));
+  box-shadow:0 3px 12px color-mix(in srgb,var(--c1) 7%,transparent);
+}
+#rdBody .dh:nth-of-type(even){
+  border-color:color-mix(in srgb,var(--c2) 28%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c2) 8%,var(--surface)),color-mix(in srgb,var(--c4) 6%,var(--surface)));
+}
+#rdBody .dh.done{
+  opacity:1;
+  border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),color-mix(in srgb,#8bd9b4 10%,var(--surface)));
+}
+#rdBody .dh .dcnt{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 18%,transparent)}
+#rdBody .rd-prog{font-weight:700;color:var(--accent)}
+
 </style>
 </head>
 <body>
@@ -1323,8 +1361,8 @@ const VIRT_BY={
   asr:[hd('فضل صلاة العصر','burd'),hd('فضل صلاة العصر','asr'),hd('فضل صلاة العصر','lan'),hd('فضل صلاة العصر','asr2')],
   isha:[hd('فضل صلاة العشاء','atma'),hd('فضل صلاة العشاء','nifaq'),hd('فضل صلاة العشاء','isha2')]
 };
-const NAG_DEF={on:true,start:20,every:20};
-function nagCfg(){ const n=Object.assign({},NAG_DEF,S.nag); n.start=+n.start||20; n.every=+n.every||10; return n; }
+const NAG_DEF={on:true,start:30,every:20};
+function nagCfg(){ const n=Object.assign({},NAG_DEF,S.nag); n.start=+n.start||30; n.every=+n.every||20; return n; }
 function prayedMap(key){ const d=P[key]; return (d&&d.pr)||{}; }
 function prayedToday(k){ return !!prayedMap(todayKey())[k]; }
 function prayWindowEnd(k,D){
@@ -1569,9 +1607,8 @@ function NAG_SYNC(list,now,c,mth,base){
 function isOver(k,now,D){ return !prayedMap(D.dateKey)[k] && nagCfg().on && now>=D.times[k]+nagCfg().start*60000 && now<prayWindowEnd(k,D); }
 function prState(k,now,D){
   if(prayedMap(D.dateKey)[k]) return 'on';
-  // أي صلاة دخل وقتها ولم تُؤكَّد تُعرض كـ «فاتت الصلاة» باللون الأحمر،
-  // حتى لو كان وقتها ما زال ممتدًا. الصلوات المستقبلية تظل بلونها المعتاد.
-  if(now>=D.times[k]) return 'bad';
+  if(now>=prayWindowEnd(k,D)) return 'bad';
+  if(now>=D.times[k]) return 'cur';
   return '';
 }
 /* يوم متابعة الصلوات يبدأ من الفجر؛ قبل الفجر يظل ملخص الليلة تابعاً لليوم السابق. */
@@ -1625,9 +1662,9 @@ S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
-S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||'';
+S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId&&S.preTone==='chime'){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
 S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||'';
-S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20;
+S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20; if(saved&&saved.S&&saved.S.nag&&saved.S.nag.start===20) S.nag.start=30;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
 if(!EGYPT_GOVERNORATES.some(c=>c.id===S.city)) S.city='zagazig';
 const mkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1832,7 +1869,7 @@ function renderRows(now,D,nx){
       h+='<li class="row minor'+(past?' past':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">نهاية وقت الفجر</div></div><div class="rtime num">'+fmtTime(at,D.tz)+'</div><span class="swspace"></span></li>';
       continue;
     }
-    const on=!!S.alerts[k], marked=!!prayedMap(D.dateKey)[k], future=at>now, missed=!future&&isOver(k,now,D);
+    const on=!!S.alerts[k], marked=!!prayedMap(D.dateKey)[k], future=at>now, missed=!future;
     h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(missed&&!marked?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · انتهاء الوقت المخصص '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':(future?' future':(missed?' missed':'')))+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ صليت':(future?'لم يحن الوقت':(missed?'فاتت الصلاة':'لم تصلِّ')) )+'</button></div>'
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
@@ -1854,7 +1891,7 @@ function renderTasks(){
     const done=taskDoneToday(t);
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
-    +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(PRI[t.pri]?'':'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
+    +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
     +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>':''))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
@@ -2440,10 +2477,10 @@ function renderCurPray(now,D){
   }else{
     for(const k of P5){if(D.times[k]<=now){cur=k;at=D.times[k];const i=P5.indexOf(k);end=i<4?D.times[P5[i+1]]:D.tomorrow.fajr;}else break;}
   }
-  const done=!!prayedMap(curDate)[cur], currentName=NAMES[cur]||'الصلاة الحالية', label=done?'صليت '+currentName+' الحمد لله':'فاتت الصلاة: '+currentName;
+  const done=!!prayedMap(curDate)[cur], currentName=NAMES[cur]||'الصلاة الحالية', label=done?'صليت '+currentName+' الحمد لله':'لم تصلِّ '+currentName+' حتى الآن';
   const nextName=NAMES[P5[P5.indexOf(cur)+1]]||'الفجر';
-  const sub=done?'تم تأكيد الصلاة · اضغط لإلغاء التأكيد':'اضغط لتأكيد أنك صليتها';
-  el.innerHTML='<button class="cp-btn'+(done?' done':'')+'" type="button" data-k="'+cur+'" data-date="'+curDate+'" data-at="'+at+'" aria-pressed="'+done+'"><span class="cp-ic">'+(done?'✓':'!')+'</span><span>'+label+'<small>'+sub+'</small></span></button>';
+  const sub=done?'تم تأكيد الصلاة · اضغط لإلغاء التأكيد':('وقت '+currentName+' الآن · '+(cur==='isha'?'تظل ظاهرة حتى أذان الفجر':('حتى أذان '+nextName+' '+fmtTime(end,D.tz))));
+  el.innerHTML='<button class="cp-btn'+(done?' done':'')+'" type="button" data-k="'+cur+'" data-date="'+curDate+'" data-at="'+at+'" aria-pressed="'+done+'"><span class="cp-ic">'+(done?'✓':'⏳')+'</span><span>'+label+'<small>'+sub+'</small></span></button>';
 }
 { const cpEl=$('#curPray'); if(cpEl) cpEl.addEventListener('click',e=>{
   const b=e.target.closest('.cp-btn'); if(!b) return;
