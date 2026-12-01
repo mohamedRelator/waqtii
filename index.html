@@ -718,6 +718,13 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
           <div class="chips" id="priChips"></div>
         </fieldset>
       </div>
+      <fieldset class="field repeat-task-field">
+        <legend>تكرار المهمة (اختياري)</legend>
+        <div class="dayrow" id="taskRepeatDays">
+          <label class="chip"><input type="checkbox" value="0"><span>الأحد</span></label><label class="chip"><input type="checkbox" value="1"><span>الإثنين</span></label><label class="chip"><input type="checkbox" value="2"><span>الثلاثاء</span></label><label class="chip"><input type="checkbox" value="3"><span>الأربعاء</span></label><label class="chip"><input type="checkbox" value="4"><span>الخميس</span></label><label class="chip"><input type="checkbox" value="5"><span>الجمعة</span></label><label class="chip"><input type="checkbox" value="6"><span>السبت</span></label>
+        </div>
+        <small class="small">اترك الأيام بدون تحديد لو المهمة لمرة واحدة. المتكرر يظهر في أيامه ولا يُرحّل.</small>
+      </fieldset>
       <div class="formrow">
         <button class="btn primary" type="submit">أضف للخطة</button>
         <span class="msg" id="formMsg" role="status"></span>
@@ -1937,14 +1944,15 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!title){msg.textContent='اكتب اسم المهمة أولاً';return}
   if(!(hours>=0.25&&hours<=12)){msg.textContent='الساعات بين ربع ساعة و12 ساعة';return}
   msg.textContent='';
-  T.push({id:mkId(),title,hours,done:false,pri:$('input[name=pri]:checked').value});
-  $('#tTitle').value=''; saveAll(); renderTasks(); refresh();
+  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
+  T.push({id:mkId(),title,hours,done:false,doneOn:null,repeatDays,createdOn:todayKey(),pri:$('input[name=pri]:checked').value});
+  $('#tTitle').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
-  if(e.target.closest('.chk')){ t.done=!t.done; if(t.done){ t.doneOn=todayKey(); celebrate(t.title); } else delete t.doneOn; }
+  if(e.target.closest('.chk')){ const today=todayKey(); if(t.repeatDays&&t.repeatDays.length){t.done=!(t.done&&t.doneOn===today);t.doneOn=t.done?today:null;}else{t.done=!t.done;if(t.done){t.doneOn=today;celebrate(t.title);}else delete t.doneOn;} if(t.done)celebrate(t.title); }
   else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
   else return;
   saveAll(); renderTasks(); refresh();
