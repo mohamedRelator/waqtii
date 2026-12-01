@@ -26,6 +26,8 @@ public class AlarmService extends Service {
     static volatile boolean running = false;
 
     private MediaPlayer player;
+    private String currentTone = "chime";
+    private String currentAsset = "";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable killer = this::finishAlarm;
 
@@ -43,6 +45,8 @@ public class AlarmService extends Service {
         }
 
         String kind = intent != null ? intent.getStringExtra("kind") : null;
+        currentTone = intent != null ? intent.getStringExtra("tone") : "chime";
+        currentAsset = intent != null ? intent.getStringExtra("adhanAsset") : "";
         String title = intent != null ? intent.getStringExtra("title") : null;
         String text = intent != null ? intent.getStringExtra("text") : null;
         if (kind == null) kind = "prayer";
@@ -90,13 +94,12 @@ public class AlarmService extends Service {
     private void play(String kind) {
         releasePlayer();
         SharedPreferences p = AlarmScheduler.prefs(this);
-        String tone = p.getString("tone", "chime");
-        String adhanUri = p.getString("adhanUri", null);
-        String asset = p.getString("adhanAsset", "");
-        boolean haveAsset = asset != null && !asset.isEmpty();
-        // Apply the user's selected sound to both the prayer alert and the missed-prayer reminder.
-        boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null)
-                && ("prayer".equals(kind) || "nag".equals(kind));
+        String suffix = "nag".equals(kind) ? "nag" : "prayer";
+        String tone = currentTone == null ? "chime" : currentTone;
+        String adhanUri = p.getString("adhanUri_" + suffix, null);
+        String asset = currentAsset == null ? "" : currentAsset;
+        boolean haveAsset = !asset.isEmpty();
+        boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null);
 
         boolean started = false;
         if (useAdhan) {
