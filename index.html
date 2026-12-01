@@ -2036,12 +2036,12 @@ function renderTimeCard(plan,now,tom,tz){
   const unexplained=Math.max(0,Math.round(elapsed-prayerElapsed-accounted));
   const unplanned=Math.max(0,Math.round(plan.free-plan.planned));
   const ended=now>=end;
-  const C=2*Math.PI*52, total=Math.max(1,elapsed-prayerElapsed), done=Math.min(total,completedTasks), manual=Math.min(Math.max(0,total-done),logged), lost=Math.max(0,total-done-manual);
+  const C=2*Math.PI*52, total=Math.max(1,elapsed), prayer=Math.min(total,prayerElapsed), done=Math.min(Math.max(0,total-prayer),completedTasks), manual=Math.min(Math.max(0,total-prayer-done),logged), lost=Math.max(0,total-prayer-done-manual);
   let off=0;
   const seg=(v,c)=>{if(v<=0)return '';const l=v/total*C,r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>';off+=l;return r;};
-  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="الوقت المنقضي اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'+seg(done,'#159b62')+seg(manual,'#2878d0')+seg(lost,'#d64545')+'<text x="70" y="64" font-size="10" style="fill:var(--ink2)">غير محسوب</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(unexplained)+'</text></svg>';
+  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="الوقت المنقضي اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'+seg(prayer,'#2878d0')+seg(done,'#159b62')+seg(manual,'#805ad5')+seg(lost,'#d64545')+'<text x="70" y="64" font-size="10" style="fill:var(--ink2)">غير محسوب</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(unexplained)+'</text></svg>';
   const row=(c,l,v)=>'<li><i style="background:'+c+'"></i>'+l+'<b class="num">'+dur(v)+'</b></li>';
-  const leg='<ul class="tleg">'+row('#159b62','مهام منجزة',done)+row('#2878d0','وقت سجلته بنفسك',manual)+row('#d64545','وقت مضى دون إنجاز أو تسجيل',lost)+'</ul>';
+  const leg='<ul class="tleg">'+row('#2878d0','وقت الصلوات',prayer)+row('#159b62','مهام منجزة',done)+row('#805ad5','وقت سجلته بنفسك',manual)+row('#d64545','وقت مضى دون إنجاز أو تسجيل',lost)+'</ul>';
   const entries=logs.length?'<ul class="time-log-list">'+logs.map(x=>'<li><span>'+esc(x.what)+'</span><b class="num">'+dur(x.minutes)+'</b><button type="button" data-time-del="'+esc(x.id)+'" aria-label="حذف التسجيل">×</button></li>').join('')+'</ul>':'<p class="small">لم تسجل أنشطة خارج المهام حتى الآن.</p>';
   const note=ended
     ? '<div class="twarn '+(unexplained>0?'bad':'ok')+'">مراجعة نهاية اليوم: الوقت الذي مضى دون إنجاز أو تسجيل هو '+dur(unexplained)+'. راجع أين ذهب، واستعن بالله في يومك القادم.</div>'
