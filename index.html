@@ -1844,7 +1844,7 @@ function renderTasks(){
   const rk={high:0,mid:1,low:2}, wd=taskWeekday();
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
     const t=o.t;
-    if(t.repeatDays&&t.repeatDays.length)return t.repeatDays.includes(wd)&&!taskDoneToday(t);
+    if(t.repeatDays&&t.repeatDays.length)return t.repeatDays.includes(wd);
     return true;
   }).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i);
   const sorted=visible.map(o=>o.t);
