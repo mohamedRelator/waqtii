@@ -721,11 +721,6 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
           <div class="chips" id="priChips"></div>
         </fieldset>
       </div>
-      <div class="field">
-        <label for="taskTime">موعد المهمة (اختياري)</label>
-        <input id="taskTime" type="time">
-        <small class="small">لو حددت موعدًا، سيظهر في جدول اليوم في هذا التوقيت.</small>
-      </div>
       <fieldset class="field repeat-task-field">
         <legend>تكرار المهمة (اختياري)</legend>
         <div class="dayrow" id="taskRepeatDays">
@@ -1170,31 +1165,12 @@ function buildPlan(o){
   }
   if(cur<dayEnd) wins.push([cur,dayEnd]);
   const planStart=Math.max(dayStart,Math.ceil(o.now/(5*MIN))*5*MIN);
-  const fixedItems=[];
-  const fixedRanges=[];
-  for(const t of o.tasks.filter(t=>t.scheduleTime&&!t.done)){
-    const parts=String(t.scheduleTime).split(':').map(Number);
-    if(parts.length!==2||!Number.isFinite(parts[0])||!Number.isFinite(parts[1])) continue;
-    const d=new Date(blocks[0].start); d.setHours(parts[0],parts[1],0,0);
-    const start=d.getTime(), end=start+Math.round(t.hours*60*MIN);
-    const win=wins.find(w=>start>=w[0]&&end<=w[1]);
-    if(!win||start<planStart) continue;
-    fixedRanges.push([start,end]);
-    fixedItems.push({type:'task',task:t,start,end,cont:false,ord:start});
-  }
-  let freeWins=wins.map(w=>{
-    let parts=[w];
-    for(const r of fixedRanges) parts=parts.flatMap(p=>{
-      if(r[1]<=p[0]||r[0]>=p[1]) return [p];
-      const out=[]; if(r[0]>p[0])out.push([p[0],r[0]]); if(r[1]<p[1])out.push([r[1],p[1]]); return out;
-    });
-    return parts;
-  }).flat();
+  const freeWins=wins;
   const rank={high:0,mid:1,low:2};
   const q=o.tasks.map((t,i)=>({t,i,rem:Math.round(t.hours*60),started:false}))
-    .filter(a=>!a.t.done&&a.rem>0&&!a.t.scheduleTime)
+    .filter(a=>!a.t.done&&a.rem>0)
     .sort((a,b)=>((rank[a.t.pri]!==undefined?rank[a.t.pri]:1)-(rank[b.t.pri]!==undefined?rank[b.t.pri]:1))||a.i-b.i);
-  const items=blocks.map(b=>({type:'prayer',k:b.k,start:b.at,from:b.start,end:b.end,ord:b.start})).concat(fixedItems);
+  const items=blocks.map(b=>({type:'prayer',k:b.k,start:b.at,from:b.start,end:b.end,ord:b.start}));
   let qi=0,free=0,planned=0;
   for(const w of freeWins){
     let ws=Math.max(w[0],planStart); const we=w[1];
@@ -1527,10 +1503,11 @@ function showOpen(){
     $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+NAMES[x[0]]+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
     const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
     $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
-    const taskList=(T||[]).filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(todayWd()))&&(!t.done||t.doneOn===today));
+    const taskKey=taskDayKey(), taskWd=taskWeekday();
+    const taskList=(T||[]).filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(taskWd))&&(!t.repeatDays||!t.repeatDays.length||!taskDoneToday(t))&&(!t.done||t.repeatDays&&t.repeatDays.length));
     const taskDone=taskList.filter(t=>t.done&&t.doneOn===today).length;
-    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.scheduleTime?' · '+esc(t.scheduleTime):'')+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==today?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(t.done&&t.doneOn===today?'':'pending')+'">'+(t.done&&t.doneOn===today?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
-    const pd=P[today]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(todayWd()));
+    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.scheduleTime?' · '+esc(t.scheduleTime):'')+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
+    const pd=P[taskKey]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
     const awDone=due.filter(w=>wDone(w,pd)).length;
     const awRows=due.map(w=>{
       const n=Number(pd[w.id])||0, done=wDone(w,pd);
@@ -1847,12 +1824,12 @@ function renderRows(now,D,nx){
   const mth=METHODS[S.method]||METHODS.egypt;
   $('#calcNote').textContent='المواقيت محسوبة تلقائياً لمدينة '+D.city.name+' بطريقة '+mth.name+'. قارنها بتقويم رسمي أو بمسجدك، وعدّل الدقائق من الإعدادات لو فيه فرق.';
 }
-function taskDoneToday(t){return !!t.done&&(!t.repeatDays||!t.repeatDays.length||t.doneOn===todayKey())}
+function taskDoneToday(t){const k=taskDayKey();return t.repeatDays&&t.repeatDays.length?(Array.isArray(t.doneDates)?t.doneDates.includes(k):t.doneOn===k):!!t.done}
 function renderTasks(){
-  const rk={high:0,mid:1,low:2}, wd=todayWd();
+  const rk={high:0,mid:1,low:2}, wd=taskWeekday();
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
     const t=o.t;
-    if(t.repeatDays&&t.repeatDays.length)return t.repeatDays.includes(wd)&&(!t.done||t.doneOn===todayKey());
+    if(t.repeatDays&&t.repeatDays.length)return t.repeatDays.includes(wd)&&!taskDoneToday(t);
     return true;
   }).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i);
   const sorted=visible.map(o=>o.t);
@@ -1861,7 +1838,7 @@ function renderTasks(){
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(PRI[t.pri]?'':'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
-    +(t.scheduleTime?'<span class="tag">الساعة '+esc(t.scheduleTime)+'</span>':'')+(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>':''))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>':''))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
@@ -1906,8 +1883,8 @@ function renderTimeCard(plan,now,tom,tz){
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
-  const wd=todayWd(), tomorrowWd=(wd+1)%7;
-  const todayTasks=T.filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(wd))).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
+  const wd=taskWeekday(), tomorrowWd=(wd+1)%7;
+  const todayTasks=T.filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(wd))&&(!t.repeatDays||!t.repeatDays.length||!taskDoneToday(t))).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
   const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:todayTasks});
   /* المتكرر لا ينتقل؛ المرحّل هو المتبقي من المهام غير المتكررة فقط */
   const spill=today.unplaced.filter(u=>!u.task.repeatDays||!u.task.repeatDays.length).map(u=>Object.assign({},u.task,{hours:u.rem/60,remainingMinutes:u.rem,spill:true}));
@@ -1984,14 +1961,14 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!(hours>=0.25&&hours<=12)){msg.textContent='الساعات بين ربع ساعة و12 ساعة';return}
   msg.textContent='';
   const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
-  T.push({id:mkId(),title,hours,done:false,doneOn:null,repeatDays,createdOn:todayKey(),scheduleTime:$('#taskTime').value||'',pri:$('input[name=pri]:checked').value});
-  $('#tTitle').value=''; $('#taskTime').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
+  T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:taskDayKey(),pri:$('input[name=pri]:checked').value});
+  $('#tTitle').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
-  if(e.target.closest('.chk')){ const today=todayKey(); if(taskDoneToday(t)){t.done=false;delete t.doneOn;}else{t.done=true;t.doneOn=today;celebrate(t.title);} }
+  if(e.target.closest('.chk')){ const today=taskDayKey(); if(t.repeatDays&&t.repeatDays.length){t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];if(t.doneDates.includes(today))t.doneDates=t.doneDates.filter(d=>d!==today);else{t.doneDates.push(today);celebrate(t.title);}}else if(taskDoneToday(t)){t.done=false;delete t.doneOn;}else{t.done=true;t.doneOn=today;celebrate(t.title);} }
   else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
   else return;
   saveAll(); renderTasks(); refresh();
@@ -2371,6 +2348,8 @@ ADHKAR=buildAdhkar();
 function todayParts(){return ymd(cityOf().tz,Date.now())}
 function todayKey(){const p=todayParts();return p.y+'-'+p.m+'-'+p.d}
 function todayWd(){const p=todayParts();return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()}
+function taskDayKey(now=Date.now()){const D=day(now);if(!D||!D.times)return todayKey();return prayerDayContext(now,D).dateKey}
+function taskWeekday(now=Date.now()){const p=taskDayKey(now).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()}
 function pday(){const k=todayKey();return P[k]||(P[k]={})}
 let toastT=null;
 function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},1800)}
@@ -2793,11 +2772,11 @@ function endTimer(markDone){
       const remaining=Math.max(0,M.paused?M.left:(M.fin?0:M.endAt-Date.now()));
       const elapsed=Math.max(0,Math.round((M.total-remaining)/60000));
       if(t.repeatDays&&t.repeatDays.length){
-        if(markDone){t.done=true;t.doneOn=todayKey();celebrate(t.title);}
+        if(markDone){t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];const k=taskDayKey();if(!t.doneDates.includes(k))t.doneDates.push(k);celebrate(t.title);}
       }else{
         const before=taskRemainingMinutes(t);
         t.remainingMinutes=Math.max(0,before-elapsed);
-        if(markDone||t.remainingMinutes===0){t.done=true;t.doneOn=todayKey();t.remainingMinutes=0;celebrate(t.title);}
+        if(markDone||t.remainingMinutes===0){t.done=true;t.doneOn=taskDayKey();t.remainingMinutes=0;celebrate(t.title);}
       }
     }
   }
