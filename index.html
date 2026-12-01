@@ -686,6 +686,23 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .khatm-praise-card h2{color:#147b70;margin:8px 0}.khatm-praise-card p{line-height:1.9;margin:12px 0}.khatm-praise-icon{font-size:44px}
 .time-review-label{display:block;font-weight:600;margin-top:14px;color:var(--ink)}
 #timeReviewInput{margin-top:6px;background:var(--surface)}
+
+/* Theme-safe written controls */
+#awForm input,#awForm select,#awForm textarea,#awForm .field label,#awForm .field legend,
+#awForm .small,#awForm .msg,.task.aw .ttitle,.task.aw .tmeta{color:var(--ink)}
+#awForm input::placeholder,#awForm textarea::placeholder{color:var(--ink2);opacity:1}
+#awForm input:focus,#awForm select:focus,#awForm textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+#khatmReader{position:fixed;inset:0;z-index:1200;background:var(--bg);color:var(--ink);display:none;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);overflow:auto}
+#khatmReader.open{display:flex}
+.kr-head,.kr-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
+.kr-head strong{font-family:var(--font-display);font-size:18px}
+.kr-meta{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px;padding:4px 2px}
+#krPage{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px 16px;min-height:58vh;font-family:'Amiri Quran','Amiri',serif;font-size:var(--qfs,26px);line-height:2.15;text-align:justify;overflow:auto}
+#krPage .msura{font-family:var(--font-display);text-align:center;font-size:.9em;color:var(--accent);margin:8px 0}
+#krPage .bsm{text-align:center;font-size:.9em;margin:8px 0}
+#krPage .an{color:var(--accent);white-space:nowrap}
+.kr-controls .btn{flex:1}
+.kr-hint{text-align:center;color:var(--ink2);font-size:13px;padding:8px}
 </style>
 </head>
 <body>
@@ -738,7 +755,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <p class="note" id="calcNote"></p>
   </section>
 
-  <section id="tab-tawba" hidden></section>
+  <section id="tab-tawba" hidden><div class="tw"><h2>التوبة إلى الله</h2><div class="panel"><p>باب التوبة مفتوح، فلا تيأس من رحمة الله مهما عظم الذنب.</p><h3>شروط التوبة الصادقة</h3><ol><li>الإقلاع عن الذنب فورًا.</li><li>الندم على ما فات.</li><li>العزم الصادق على عدم العودة.</li><li>رد الحقوق إلى أصحابها إن تعلّق الذنب بحق إنسان.</li></ol><h3>خطوات عملية</h3><ol><li>ابتعد عن أسباب المعصية واغلق أبوابها.</li><li>استغفر الله وأكثر من الدعاء.</li><li>أتبع السيئة الحسنة.</li><li>حافظ على الصلاة والصحبة الصالحة.</li></ol><p>قال الله تعالى: ﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾</p></div></div></section>
 
   <section id="tab-qiyam" hidden>
     <div class="hero">
@@ -2032,7 +2049,7 @@ function refresh(){ dirty=true; tick(); }
 function setTab(name){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
   for(const id of ['times','tawba','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
-  if(name!=='quran') khatmQuranRange=null;
+  khatmQuranRange=null;
   if(name==='tawba'){const el=$('#tab-tawba');try{twShow(true);}catch(err){console.error('Tawba render failed',err);}if(el&&!el.innerHTML.trim()){el.innerHTML='<div class="tw"><h2>التوبة</h2><div class="panel"><h3>ابدأ التوبة إلى الله</h3><p>اقطع الذنب، واندم عليه، واعزم ألا تعود إليه، وردّ الحقوق إلى أصحابها إن تعلّق الذنب بحق إنسان.</p><p>أكثر من الاستغفار، وأتبع السيئة الحسنة، ولا تيأس من رحمة الله.</p><details open><summary>خطوات التوبة</summary><ol><li>الإقلاع عن الذنب فورًا.</li><li>الندم على ما فات.</li><li>العزم الصادق على عدم العودة.</li><li>ردّ الحقوق لأصحابها.</li><li>الإكثار من الاستغفار والعمل الصالح.</li></ol></details><p>قال الله تعالى: ﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾</p></div></div>';}}
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
@@ -2789,7 +2806,36 @@ function renderMonthlyKhatm(){
   el.classList.toggle('is-done',isDone);
   $('#khatmOpen').dataset.page=String(start);$('#khatmOpen').dataset.end=String(end);
 }
-$('#khatmOpen').addEventListener('click',()=>{if(window.openMushafRange)window.openMushafRange(+$('#khatmOpen').dataset.page||1,+$('#khatmOpen').dataset.end||604);});
+let khatmPortal={start:1,end:1,page:1,loading:false};
+async function renderKhatmPortal(){
+ const page=khatmPortal.page, box=$('#krPage');
+ $('#krRange').textContent='ورد اليوم: '+AR(khatmPortal.start)+' – '+AR(khatmPortal.end);
+ $('#krPageNo').textContent='صفحة '+AR(page);
+ $('#krPrev').disabled=page<=khatmPortal.start;
+ $('#krNext').disabled=false;
+ box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
+ try{
+  const a=await getPage(page);if(!$('#khatmReader').classList.contains('open')||page!==khatmPortal.page)return;
+  let h='';
+  for(const y of a){
+   let t=y.t;
+   if(y.n===1){h+='<div class="msura">سورة '+SURA[y.s-1]+'</div>';if(y.s!==1&&y.s!==9){t=t.split(' ').slice(4).join(' ');h+='<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';}}
+   h+=esc(t)+' <span class="an">﴿'+toAr(y.n)+'﴾</span> ';
+  }
+  box.innerHTML=h;$('#krHint').textContent=page===khatmPortal.end?'وصلت لآخر صفحة في ورد اليوم. أتممت صفحات الورد المحددة.':'هذا المصحف يعرض صفحات ورد الختمة فقط.';
+ }catch(e){box.innerHTML='<div class="msg">تعذر تحميل الصفحة. حاول مرة أخرى.</div>';}
+}
+function openKhatmPortal(start,end){
+ const a=Math.max(1,Math.min(604,Number(start)||1)),b=Math.max(a,Math.min(604,Number(end)||a));
+ khatmPortal={start:a,end:b,page:a,loading:false};
+ $('#khatmReader').classList.add('open');document.body.style.overflow='hidden';renderKhatmPortal();
+}
+function closeKhatmPortal(){$('#khatmReader').classList.remove('open');document.body.style.overflow='';}
+$('#khatmOpen').addEventListener('click',()=>openKhatmPortal(+$('#khatmOpen').dataset.page||1,+$('#khatmOpen').dataset.end||604));
+$('#krClose').addEventListener('click',closeKhatmPortal);
+$('#krPrev').addEventListener('click',()=>{if(khatmPortal.page>khatmPortal.start){khatmPortal.page--;renderKhatmPortal();}});
+$('#krNext').addEventListener('click',()=>{if(khatmPortal.page>=khatmPortal.end){toast('ورد القراءة اليوم انتهى');$('#krHint').textContent='انتهى ورد القراءة اليوم. يمكنك الرجوع لمساعد الختمة.';return;}khatmPortal.page++;renderKhatmPortal();});
+
 $('#khatmPraiseClose').addEventListener('click',()=>$('#khatmPraise').hidden=true);
 $('#khatmDone').addEventListener('click',()=>{
   const now=new Date(), key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'), day=now.getDate();
@@ -3439,5 +3485,12 @@ $('#tab-vault').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==
 })();
 </script>
 
+<div id="khatmReader" role="dialog" aria-modal="true" aria-label="مصحف ورد الختمة">
+ <div class="kr-head"><button class="btn" id="krClose" type="button">رجوع لمساعد الختمة</button><strong>مصحف ورد اليوم</strong></div>
+ <div class="kr-meta"><span id="krRange"></span><span id="krPageNo"></span></div>
+ <div id="krPage"><div class="msg">جارٍ تجهيز ورد اليوم…</div></div>
+ <div class="kr-controls"><button class="btn" id="krPrev" type="button">السابقة</button><button class="btn primary" id="krNext" type="button">التالية</button></div>
+ <div class="kr-hint" id="krHint">هذا المصحف مخصص لورد الختمة اليومي</div>
+</div>
 </body>
 </html>
