@@ -557,6 +557,12 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .sound-settings[open]>summary:after{content:'−'}
 .sound-settings-body{display:grid;gap:12px;padding:4px 0 14px}
 .sound-settings-body fieldset{margin:0}
+.sound-subsettings{border:1px solid var(--line);border-radius:11px;background:var(--bg);padding:0 12px}
+.sound-subsettings>summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;font-weight:700}
+.sound-subsettings>summary::-webkit-details-marker{display:none}
+.sound-subsettings>summary:after{content:'＋';margin-inline-start:auto;color:var(--accent);font-size:18px}
+.sound-subsettings[open]>summary:after{content:'−'}
+.sound-subsettings fieldset{padding:8px 0 12px;border:0}
 </style>
 </head>
 <body>
@@ -732,28 +738,32 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <details class="sound-settings" id="soundSettings">
         <summary>اختيار صوت التنبيه وتعديله</summary>
         <div class="sound-settings-body">
-          <fieldset class="field sound-choice">
-            <legend>١. صوت التنبيه قبل الصلاة</legend>
-            <div class="radios" id="prayerToneRadios"></div>
-            <div class="mu" id="prayerMuList" role="radiogroup" aria-label="صوت التنبيه قبل الصلاة"></div>
-            <div class="formrow">
-              <label class="btn" for="prayerAdhanFile">إضافة نغمة لهذا التنبيه</label>
-              <input id="prayerAdhanFile" type="file" accept="audio/*" hidden>
-              <button class="btn" id="prayerAdhanTest" type="button">جرّب الصوت</button>
-            </div>
-            <p class="hint" id="prayerAdhanInfo"></p>
-          </fieldset>
-          <fieldset class="field sound-choice">
-            <legend>٢. صوت تنبيه الصلاة الفائتة</legend>
-            <div class="radios" id="nagToneRadios"></div>
-            <div class="mu" id="nagMuList" role="radiogroup" aria-label="صوت تنبيه الصلاة الفائتة"></div>
-            <div class="formrow">
-              <label class="btn" for="nagAdhanFile">إضافة نغمة لهذا التنبيه</label>
-              <input id="nagAdhanFile" type="file" accept="audio/*" hidden>
-              <button class="btn" id="nagAdhanTest" type="button">جرّب الصوت</button>
-            </div>
-            <p class="hint" id="nagAdhanInfo"></p>
-          </fieldset>
+          <details class="sound-subsettings">
+            <summary>صوت التنبيه قبل الصلاة</summary>
+            <fieldset class="field sound-choice">
+              <div class="radios" id="prayerToneRadios"></div>
+              <div class="mu" id="prayerMuList" role="radiogroup" aria-label="صوت التنبيه قبل الصلاة"></div>
+              <div class="formrow">
+                <label class="btn" for="prayerAdhanFile">إضافة نغمة لهذا التنبيه</label>
+                <input id="prayerAdhanFile" type="file" accept="audio/*" hidden>
+                <button class="btn" id="prayerAdhanTest" type="button">جرّب الصوت</button>
+              </div>
+              <p class="hint" id="prayerAdhanInfo"></p>
+            </fieldset>
+          </details>
+          <details class="sound-subsettings">
+            <summary>صوت تنبيه الصلاة الفائتة</summary>
+            <fieldset class="field sound-choice">
+              <div class="radios" id="nagToneRadios"></div>
+              <div class="mu" id="nagMuList" role="radiogroup" aria-label="صوت تنبيه الصلاة الفائتة"></div>
+              <div class="formrow">
+                <label class="btn" for="nagAdhanFile">إضافة نغمة لهذا التنبيه</label>
+                <input id="nagAdhanFile" type="file" accept="audio/*" hidden>
+                <button class="btn" id="nagAdhanTest" type="button">جرّب الصوت</button>
+              </div>
+              <p class="hint" id="nagAdhanInfo"></p>
+            </fieldset>
+          </details>
         </div>
       </details>
       <fieldset class="field">
@@ -2059,9 +2069,19 @@ let muAudio={prayer:null,nag:null};
 function soundField(kind){ return kind==='nag' ? {tone:'nagTone',id:'nagAdhanId'} : {tone:'preTone',id:'preAdhanId'}; }
 function soundTitle(kind){ return kind==='nag'?'تنبيه الصلاة الفائتة':'التنبيه قبل الصلاة'; }
 function stopMu(kind){
-  const a=muAudio[kind]; if(a){try{a.pause()}catch(e){}}
+  const a=muAudio[kind];
+  if(a){try{a.pause();a.currentTime=0}catch(e){}}
   muAudio[kind]=null;
+  const list=$('#'+kind+'MuList');
+  if(list) list.querySelectorAll('[data-a="play"]').forEach(b=>{b.textContent='استمع';b.setAttribute('aria-pressed','false');});
 }
+function stopAllMu(){ stopMu('prayer'); stopMu('nag'); }
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-a="play"]')) return;
+  stopAllMu();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAllMu();});
+
 function renderMu(kind){
   const f=soundField(kind), sel=S[f.id]||'';
   const row=(id,name,play)=>'<div class="mu-row" role="radio" aria-checked="'+(sel===id)+'" data-id="'+esc(id)+'"><button class="mu-pick" type="button" data-a="pick"><span class="mu-dot"></span><span>'+esc(name)+'</span></button>'
@@ -2093,7 +2113,12 @@ function setSound(kind,tone,id){
     const id=row.dataset.id;
     if(b.dataset.a==='play'){
       if(muAudio[kind]&&muAudio[kind].src===id){stopMu(kind);return;}
-      stopMu(kind); const a=new Audio(id); muAudio[kind]=a; a.onended=()=>stopMu(kind); a.play().catch(()=>toast('تعذّر تشغيل الملف')); return;
+      stopAllMu();
+      const a=new Audio(id); muAudio[kind]=a;
+      b.textContent='إيقاف'; b.setAttribute('aria-pressed','true');
+      a.onended=()=>stopMu(kind);
+      a.play().catch(()=>{stopMu(kind);toast('تعذّر تشغيل الملف')});
+      return;
     }
     stopMu(kind); setSound(kind,id?'adhan':'chime',id);
     toast(id?'تم اختيار الصوت لهذا التنبيه':'تم اختيار الجرس لهذا التنبيه');
