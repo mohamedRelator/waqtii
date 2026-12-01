@@ -2977,6 +2977,31 @@ async function allVaultFiles(){
   const db=await fileDB();
   return new Promise((resolve,reject)=>{const q=db.transaction('files','readonly').objectStore('files').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
 }
+async function saveVaultFile(file,name,parentId){
+  if(!file)throw new Error('لم يتم اختيار ملف');
+  const db=await fileDB();
+  const cleanName=(name||'').trim()||nextVaultAutoName(file,await allVaultFiles());
+  const rec={
+    id:uid(),
+    name:cleanName,
+    type:file.type||'application/octet-stream',
+    size:Number(file.size)||0,
+    added:Date.now(),
+    parentId:parentId||null,
+    blob:file
+  };
+  await new Promise((resolve,reject)=>{
+    let tx;
+    try{
+      tx=db.transaction('files','readwrite');
+      tx.objectStore('files').put(rec);
+    }catch(err){reject(err);return}
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error||new Error('فشل حفظ الملف'));
+    tx.onabort=()=>reject(tx.error||new Error('تم إلغاء حفظ الملف'));
+  });
+  return rec;
+}
 function vaultFileExt(file){
   const named=(file.name||'').match(/\.([a-z0-9]{1,8})$/i);
   if(named)return named[1].toLowerCase();
@@ -3154,7 +3179,24 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('#fileFolderAdd')){const name=$('#fileFolderName').value.trim();if(name){const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('folders','readwrite').objectStore('folders').put({id:uid(),name,parentId:fileFolder||null,created:Date.now()});q.onsuccess=resolve;q.onerror=()=>reject(q.error)});fileDelFolder=null;renderVaultFiles()}}
   else if(g('[data-file-rename]')){const id=g('[data-file-rename]').dataset.fileRename, all=await allVaultFiles(),f=all.find(x=>x.id===id);if(f){const name=prompt('اكتب الاسم الجديد للملف',f.name);if(name&&name.trim()){f.name=name.trim();const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('files','readwrite').objectStore('files').put(f);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});renderVaultFiles()}}}
   else if(g('[data-file-open]')){try{await openVaultFile(g('[data-file-open]').dataset.fileOpen)}catch(err){toast('تعذر فتح الملف')}}
-  else if(g('#savePendingFiles')){if(!fileFolder){toast('أنشئ مجلدًا وافتحه أولًا');return}const files=window.pendingVaultFiles||[];for(let i=0;i<files.length;i++){try{await saveVaultFile(files[i],$('#pendingFile'+i).value,fileFolder)}catch(err){toast('تعذر حفظ '+files[i].name)}}window.pendingVaultFiles=[];renderVaultFiles();toast('تم حفظ الملفات')}
+  else if(g('#savePendingFiles')){
+    const files=window.pendingVaultFiles||[];
+    if(!files.length){toast('لم يتم اختيار أي ملف');return}
+    if(!fileFolder){toast('أنشئ مجلدًا وافتحه أولًا');return}
+    const saveBtn=g('#savePendingFiles');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='جارٍ الحفظ…'}
+    let saved=0,failed=[];
+    for(let i=0;i<files.length;i++){
+      try{
+        const name=$('#pendingFile'+i)?.value||'';
+        await saveVaultFile(files[i],name,fileFolder);
+        saved++;
+      }catch(err){failed.push(files[i].name||'ملف');}
+    }
+    window.pendingVaultFiles=failed.length?files.filter((f)=>failed.includes(f.name)): [];
+    await renderVaultFiles();
+    if(failed.length)toast('تم حفظ '+saved+' وتعذر حفظ '+failed.length+' ملفات');
+    else toast('تم حفظ '+saved+' ملف بنجاح');
+  }
   else if(g('[data-file-del]')){await deleteVaultFile(g('[data-file-del]').dataset.fileDel);renderVaultFiles()}
 });
 $('#tab-vault').addEventListener('change',async e=>{
