@@ -1805,7 +1805,7 @@ function renderRows(now,D,nx){
   let h='';
   if(now<D.times.fajr){
     const yp=ymd(D.tz,D.yesterday.fajr), yKey=yp.y+'-'+yp.m+'-'+yp.d, wasPrayed=!!prayedMap(yKey).isha;
-    h+='<li class="prev-day-wrap"><div class="prev-day-title">صلوات اليوم السابق</div><div class="prev-day-prayers">'+P5.map(k=>{const marked=!!prayedMap(yKey)[k];return '<div class="prev-prayer"><b>'+NAMES[k]+'</b><small class="num">'+fmtTime(D.yesterday[k],D.tz)+'</small><button class="pchk'+(marked?' ok':'')+'" type="button" data-k="'+k+'" data-date="'+yKey+'" data-at="'+D.yesterday[k]+'" aria-pressed="'+marked+'">'+(marked?'✓ صليت':'لم تصلِّ')+'</button></div>';}).join('')+'</div></li>';
+    h+='<li class="prev-day-wrap"><div class="prev-day-title">صلوات اليوم السابق</div><div class="prev-day-prayers">'+P5.map(k=>{const marked=!!prayedMap(yKey)[k];return '<div class="prev-prayer"><b>'+NAMES[k]+'</b><small class="num">'+fmtTime(D.yesterday[k],D.tz)+'</small><button class="pchk'+(marked?' ok':' missed')+'" type="button" data-k="'+k+'" data-date="'+yKey+'" data-at="'+D.yesterday[k]+'" aria-pressed="'+marked+'">'+(marked?'✓ صليت':'فاتت الصلاة')+'</button></div>';}).join('')+'</div></li>';
   }
   for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
     const at=D.times[k], past=at<=now, isNext=nx.k===k&&!nx.tomorrow;
@@ -1881,10 +1881,13 @@ function renderTimeCard(plan,now,tom,tz){
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
-  const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:T});
-  /* what does not fit in today's remaining time moves to tomorrow */
-  const spill=today.unplaced.map(u=>Object.assign({},u.task,{hours:u.rem/60,spill:true}));
-  const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:spill}):today;
+  const wd=todayWd(), tomorrowWd=(wd+1)%7;
+  const todayTasks=T.filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(wd))).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
+  const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:todayTasks});
+  /* المتكرر لا ينتقل؛ المرحّل هو المتبقي من المهام غير المتكررة فقط */
+  const spill=today.unplaced.filter(u=>!u.task.repeatDays||!u.task.repeatDays.length).map(u=>Object.assign({},u.task,{hours:u.rem/60,remainingMinutes:u.rem,spill:true}));
+  const tomorrowTasks=tom?T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)&&(!t.done||t.doneOn===todayKey())).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60})):spill;
+  const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:tomorrowTasks}):today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
   if(un>0) st+='<span>لم يتسع: <b class="num">'+dur(un)+'</b></span>';
