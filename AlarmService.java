@@ -96,8 +96,8 @@ public class AlarmService extends Service {
         SharedPreferences p = AlarmScheduler.prefs(this);
         String suffix = "nag".equals(kind) ? "nag" : "prayer";
         String tone = currentTone == null ? "chime" : currentTone;
-        String adhanUri = p.getString("adhanUri_" + suffix, null);
-        String asset = currentAsset == null ? "" : currentAsset;
+        String adhanUri = p.getString("adhanUri_" + suffix, "prayer".equals(suffix) ? p.getString("adhanUri", null) : null);
+        String asset = currentAsset == null ? ("prayer".equals(suffix) ? p.getString("adhanAsset", "") : "") : currentAsset;
         boolean haveAsset = !asset.isEmpty();
         boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null);
 
