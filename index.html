@@ -1663,7 +1663,7 @@ S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
 S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
-S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||'';
+S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||''; if(!S.nagAdhan3DefaultApplied){S.nagTone='adhan';S.nagAdhanId='adhan/a03.mp3';S.nagAdhan3DefaultApplied=true;}
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20; if(saved&&saved.S&&saved.S.nag&&saved.S.nag.start===20) S.nag.start=30;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
 if(!EGYPT_GOVERNORATES.some(c=>c.id===S.city)) S.city='zagazig';
@@ -1942,7 +1942,7 @@ function renderPlan(now,D){
   const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:todayTasks});
   /* المتكرر لا ينتقل؛ المرحّل هو المتبقي من المهام غير المتكررة فقط */
   const spill=today.unplaced.filter(u=>!u.task.repeatDays||!u.task.repeatDays.length).map(u=>Object.assign({},u.task,{hours:u.rem/60,remainingMinutes:u.rem,spill:true}));
-  const tomorrowTasks=tom?T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)&&(!t.done||t.doneOn===todayKey())).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60})):spill;
+  const tomorrowTasks=tom?T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60})):spill;
   const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:tomorrowTasks}):today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
