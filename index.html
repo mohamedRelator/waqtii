@@ -3229,6 +3229,57 @@ async function renderQuran(){
     if(n<604) getPage(n+1).catch(()=>{});
   }catch(e){ box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. تأكد من الإنترنت (الصفحات تُحفظ بعد أول فتح لتعمل بدون اتصال).<br><br><button class="btn" id="qRetry" type="button">إعادة المحاولة</button></div>'; }
 }
+let khReader={start:1,end:1,page:1,day:1,token:0};
+async function renderKhatmaReaderPage(){
+  const state=khReader, token=++state.token, n=state.page, box=$('#khPage');
+  $('#khReaderCount').textContent='صفحة '+toAr(n)+' من '+toAr(state.end);
+  $('#khPageRange').textContent='ورد اليوم: '+toAr(state.start)+' – '+toAr(state.end);
+  $('#khReaderMeta').textContent='اليوم '+toAr(state.day)+' · الصفحات '+toAr(state.start)+'–'+toAr(state.end);
+  $('#khPrev').disabled=$('#khPrev2').disabled=n<=state.start;
+  $('#khNext').disabled=$('#khNext2').disabled=n>=state.end;
+  box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
+  try{
+    const a=await getPage(n); if(token!==khReader.token||n!==khReader.page)return;
+    let h='';
+    for(const y of a){
+      let t=y.t;
+      if(y.n===1){
+        h+='<div class="msura">سورة '+SURA[y.s-1]+'</div>';
+        if(y.s!==1&&y.s!==9){t=t.split(' ').slice(4).join(' ');h+='<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';}
+      }
+      h+=esc(t)+' <span class="an">﴿'+toAr(y.n)+'﴾</span> ';
+    }
+    box.innerHTML='<div id="khText">'+h+'</div><div class="pn">'+toAr(n)+'</div>';
+    box.scrollTop=0;
+    const next=n<state.end?n+1:0; if(next)getPage(next).catch(()=>{});
+  }catch(e){
+    box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. حاول مرة أخرى عند توفر الاتصال.<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';
+  }
+}
+function khReaderMove(delta){
+  const next=khReader.page+delta;
+  if(next<khReader.start||next>khReader.end)return;
+  play('page');khReader.page=next;renderKhatmaReaderPage();
+}
+window.openKhatmaReader=function(start,end,dayNo){
+  start=Math.max(1,Math.min(604,Math.floor(+start||1)));
+  end=Math.max(start,Math.min(604,Math.floor(+end||start)));
+  khReader={start,end,page:start,day:dayNo||1,token:0};
+  $('#khReader').hidden=false;renderKhatmaReaderPage();
+};
+function closeKhatmaReader(){khReader.token++;$('#khReader').hidden=true;}
+$('#khReaderClose').addEventListener('click',closeKhatmaReader);
+$('#khPrev').addEventListener('click',()=>khReaderMove(-1));
+$('#khPrev2').addEventListener('click',()=>khReaderMove(-1));
+$('#khNext').addEventListener('click',()=>khReaderMove(1));
+$('#khNext2').addEventListener('click',()=>khReaderMove(1));
+$('#khPage').addEventListener('click',e=>{if(e.target.id==='khRetry')renderKhatmaReaderPage()});
+let khTouchX=0,khTouchY=0;
+$('#khPage').addEventListener('touchstart',e=>{khTouchX=e.touches[0].clientX;khTouchY=e.touches[0].clientY},{passive:true});
+$('#khPage').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-khTouchX,dy=e.changedTouches[0].clientY-khTouchY;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)khReaderMove(dx>0?1:-1);
+},{passive:true});
 function qGoto(n,dir){ n=Math.max(1,Math.min(604,n|0)); if(n===X.qp&&$('#qPage')&&$('#qT')) return; qDir=dir||(n>X.qp?'n':'p'); X.qp=n; saveX(); renderQuran(); }
 $('#tab-quran').addEventListener('click',e=>{
   const g=id=>e.target.closest(id);
