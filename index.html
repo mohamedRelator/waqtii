@@ -671,6 +671,15 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 #rdBody .dh .dcnt{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 18%,transparent)}
 #rdBody .rd-prog{font-weight:700;color:var(--accent)}
 
+
+/* Khatma assistant: vivid but theme-aware cards and an independent, bounded reader. */
+#awSub{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kh-hero{padding:18px;border-radius:20px;color:#fff;background:linear-gradient(130deg,#175b8a,#138b83 58%,#54a56c);box-shadow:0 10px 26px rgba(20,100,110,.16);margin:12px 0}
+.kh-eyebrow{font-size:12px;opacity:.88}.kh-hero h2{margin:4px 0;font-size:23px;color:#fff}.kh-hero p{margin:4px 0 14px;color:#efffff;font-size:13px;line-height:1.8}
+.kh-progress{padding:10px;border-radius:13px;background:rgba(255,255,255,.14)}.kh-progress-top{display:flex;justify-content:space-between;font-size:12px;color:#fff;margin-bottom:8px}.kh-track{height:9px;border-radius:20px;background:rgba(255,255,255,.25);overflow:hidden}.kh-track i{display:block;height:100%;width:0;background:#ffe28a;border-radius:20px;transition:width .25s}
+.kh-today{border:1px solid color-mix(in srgb,#13a88f 35%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,#17b9a0 12%,var(--surface)),color-mix(in srgb,#5795f5 9%,var(--surface)));padding:15px;margin:12px 0}.kh-today-head{display:flex;justify-content:space-between;align-items:center}.kh-today h3{margin:4px 0;color:var(--ink)}.kh-today p{margin:3px 0 12px;color:var(--ink2);font-size:13px}.kh-tag{display:inline-block;border-radius:20px;padding:4px 10px;background:#d9f7eb;color:#08744f;font-size:11px;font-weight:700}.kh-book{font-size:32px}.kh-open{width:100%;margin:8px 0;background:linear-gradient(100deg,#1769aa,#168f85);color:#fff;border:0}.kh-complete{width:100%;min-height:46px;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #d84a4a;background:#fff0f0;color:#b42323}.kh-complete.done{border-color:#159b62;background:#e5f8ed;color:#087a45}.kh-hint{font-size:11px!important;margin:7px 0 0!important}.kh-settings{padding:13px;margin:12px 0}.kh-settings h3{margin:0 0 9px}.kh-setting-row{display:flex;gap:8px;margin:7px 0}.kh-setting-row input{flex:1;min-width:0}.kh-settings small{display:block;color:var(--ink2);line-height:1.7}.kh-week{border-radius:13px;background:color-mix(in srgb,#f3b63f 13%,var(--surface));border:1px solid color-mix(in srgb,#e6a52a 35%,var(--line));padding:10px;color:var(--ink);font-size:12px;line-height:1.7}.kh-plan-title{margin:18px 0 8px}.kh-days{display:grid;gap:7px}.kh-day{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.kh-day.today{border:2px solid #159b9a;background:color-mix(in srgb,#20b6a3 9%,var(--surface))}.kh-day.done{border-color:#159b62}.kh-day-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);font-weight:800;color:var(--ink)}.kh-day.done .kh-day-num{background:#159b62;color:#fff}.kh-day b{font-size:12px}.kh-day small{display:block;color:var(--ink2);font-size:10px;margin-top:2px}.kh-day-status{font-size:10px;color:var(--ink2);white-space:nowrap}.kh-day.done .kh-day-status{color:#159b62;font-weight:700}
+.kh-reader,.kh-cheer{position:fixed;inset:0;z-index:180;background:rgba(3,14,27,.82);display:grid;place-items:center;padding:9px}.kh-reader-card{width:min(100%,650px);height:min(96dvh,900px);display:flex;flex-direction:column;gap:8px;background:var(--surface);color:var(--ink);border-radius:18px;padding:10px;overflow:hidden}.kh-reader-head{display:flex;align-items:center;gap:9px;justify-content:space-between}.kh-reader-head>div{flex:1;text-align:center}.kh-reader-head small{display:block;color:var(--ink2);font-size:10px}.kh-reader-head>span{font-size:11px;color:var(--accent)}.kh-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}.kh-reader-controls span{font-size:12px;color:var(--ink2)}.kh-reader-page{flex:1;min-height:0;overflow:auto;width:100%;height:auto!important}.kh-reader-page #khText{font-family:'Amiri Quran','Amiri','Noto Naskh Arabic',serif;font-size:var(--qfs,26px);line-height:2.05;text-align:justify}.kh-reader-page .pn{margin-top:12px}.kh-cheer{z-index:190}.kh-cheer-card{width:min(100%,460px);max-height:90dvh;overflow:auto;padding:22px 17px;border-radius:22px;background:var(--surface);color:var(--ink);text-align:center;border:1px solid var(--line)}.kh-cheer-icon{font-size:35px}.kh-cheer-card h2{color:var(--accent);margin:8px}.kh-cheer-card p{font-size:13px;line-height:1.9;color:var(--ink2)}.kh-cheer-card blockquote{margin:10px 0;padding:10px;border-radius:12px;background:var(--surface2);color:var(--ink);font-family:var(--font-display);font-size:14px;line-height:1.8}.kh-cheer-card .btn{width:100%;margin-top:8px}
+@media(max-width:380px){.kh-day{grid-template-columns:36px 1fr auto;padding:8px}.kh-day-status{font-size:9px}.kh-setting-row{flex-wrap:wrap}.kh-setting-row input{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -799,6 +808,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="seg2" id="awSub">
       <button type="button" data-aw="mine" aria-pressed="true">أوراد</button>
       <button type="button" data-aw="adhkar" aria-pressed="false">الأذكار</button>
+      <button type="button" data-aw="khatma" aria-pressed="false">مساعد الختمة</button>
     </div>
 
     <div id="aw-mine">
@@ -829,6 +839,41 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div id="aw-adhkar" hidden>
       <div class="field"><label for="dhSearch">ابحث في الأذكار</label><input id="dhSearch" type="text" placeholder="مثال: النوم"></div>
       <div id="dhList"></div>
+    </div>
+
+    <div id="aw-khatma" hidden>
+      <div class="kh-hero">
+        <div class="kh-eyebrow">رحلتك مع كتاب الله</div>
+        <h2>مساعد الختمة</h2>
+        <p>ورد يومي متوازن يساعدك على إتمام قراءة القرآن في ٣٠ يومًا، خطوة بخطوة.</p>
+        <div class="kh-progress"><div class="kh-progress-top"><b id="khProgressText">٠ من ٣٠ يومًا</b><span id="khPercent">٠٪</span></div><div class="kh-track"><i id="khProgressBar"></i></div></div>
+      </div>
+      <div class="panel kh-today">
+        <div class="kh-today-head"><div><span class="kh-tag">ورد اليوم</span><h3 id="khTodayTitle">الورد اليومي</h3><p id="khTodayRange"></p></div><span class="kh-book">📖</span></div>
+        <button type="button" id="khOpenToday" class="btn primary kh-open">افتح ورد اليوم في المصحف</button>
+        <button type="button" id="khComplete" class="kh-complete pending" aria-pressed="false">لم يتم ورد اليوم حتى الآن</button>
+        <p class="kh-hint" id="khHint">اقرأ صفحات وردك، ثم علّم على إتمامه.</p>
+      </div>
+      <div class="panel kh-settings">
+        <h3>إعداد الختمة</h3>
+        <label for="khStartDate">تاريخ بداية الختمة</label>
+        <div class="kh-setting-row"><input type="date" id="khStartDate"><button type="button" class="btn" id="khSaveStart">حفظ البداية</button></div>
+        <small>مقسّمة تلقائيًا على ٣٠ يومًا، بمعدل يقارب ٢٠ صفحة يوميًا. ويمكنك متابعة الأيام السابقة واللاحقة من الجدول.</small>
+      </div>
+      <div class="kh-week" id="khWeek"></div>
+      <h3 class="kh-plan-title">خطة الختمة خلال الشهر</h3>
+      <div class="kh-days" id="khDays"></div>
+    </div>
+    <div class="kh-reader" id="khReader" hidden role="dialog" aria-modal="true" aria-labelledby="khReaderTitle">
+      <div class="kh-reader-card">
+        <div class="kh-reader-head"><button type="button" id="khReaderClose" class="btn">رجوع</button><div><b id="khReaderTitle">ورد اليوم</b><small id="khReaderMeta"></small></div><span id="khReaderCount"></span></div>
+        <div class="kh-reader-controls"><button type="button" id="khPrev" class="btn">السابق</button><span id="khPageRange"></span><button type="button" id="khNext" class="btn primary">التالي</button></div>
+        <div class="kh-reader-page mpage" id="khPage"><div class="msg">جارٍ تجهيز الورد…</div></div>
+        <div class="kh-reader-controls"><button type="button" id="khPrev2" class="btn">السابق</button><button type="button" id="khNext2" class="btn primary">التالي</button></div>
+      </div>
+    </div>
+    <div class="kh-cheer" id="khCheer" hidden role="dialog" aria-modal="true" aria-labelledby="khCheerTitle">
+      <div class="kh-cheer-card"><div class="kh-cheer-icon">🌿📖</div><h2 id="khCheerTitle">أسبوع مبارك مع القرآن</h2><p>ما شاء الله! أتممت أسبوعًا من ملازمة كتاب الله. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.</p><blockquote>«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه» — رواه مسلم.</blockquote><blockquote>«خيركم من تعلّم القرآن وعلّمه» — رواه البخاري.</blockquote><p>لا تستقلّ القليل، وداوم على وردك، واستعن بالله ولا تعجز. نسأل الله أن يجعل القرآن ربيع قلبك ونور صدرك.</p><button type="button" class="btn primary" id="khCheerClose">الحمد لله، سأواصل</button></div>
     </div>
   </section>
 
@@ -2712,7 +2757,8 @@ function twShow(inside){
 /* sub navigation */
 function setAw(name){
   for(const b of document.querySelectorAll('#awSub button')) b.setAttribute('aria-pressed',String(b.dataset.aw===name));
-  for(const id of ['mine','adhkar']) $('#aw-'+id).hidden=id!==name;
+  for(const id of ['mine','adhkar','khatma']) $('#aw-'+id).hidden=id!==name;
+  if(name==='khatma') renderKhatma();
 }
 $('#awSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAw(b.dataset.aw)});
 
@@ -2767,7 +2813,7 @@ function awRow(w,pd,off){
 }
 function daysText(w){return w.days.length===7?'كل يوم':w.days.slice().sort().map(d=>DAYN[d]).join('، ')}
 function renderAwrad(){
-  const pd=P[todayKey()]||{}, wd=todayWd();
+  const pd=pday(), wd=todayWd();
   const due=W.filter(w=>w.days.includes(wd)), other=W.filter(w=>!w.days.includes(wd));
   const done=due.filter(w=>wDone(w,pd)).length;
   $('#awStats').innerHTML=due.length?'<span>ورد اليوم: <b class="num">'+AR(done)+' من '+AR(due.length)+'</b></span>':'<span>'+(W.length?'أورادك':'لم تضف ورداً بعد')+'</span>';
