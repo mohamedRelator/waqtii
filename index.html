@@ -1937,36 +1937,31 @@ function renderTasks(){
     : (T.length?'':'<span>لا توجد مهام بعد. أضف أول مهمة من النموذج.</span>');
 }
 function renderTimeCard(plan,now,tom,tz){
-  const el=$('#timeCard'), MIN=60000;
-  const total=Math.round((plan.dayEnd-plan.dayStart)/MIN);
-  if(total<=0){ el.hidden=true; return; }
+  const el=$('#timeCard'),MIN=60000;
+  /* Today's report counts elapsed time only; tomorrow remains a full-day estimate. */
+  const reportEnd=tom?plan.dayEnd:Math.min(now,plan.dayEnd);
+  const total=Math.max(0,Math.round((reportEnd-plan.dayStart)/MIN));
+  if(total<=0){el.hidden=true;return}
   let prayer=0;
-  for(const it of plan.items) if(it.type==='prayer') prayer+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
-  prayer=Math.round(prayer);
-  const avail=Math.max(0,total-prayer);
-  /* Only tasks the user has finished (ticked) today reduce the wasted time. */
-  const key=todayKey();
-  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(t.done&&t.doneOn===key?t.hours*60:0),0));
-  const done=Math.min(doneRaw,avail);
-  const waste=avail-done;                               /* everything not yet achieved */
-  const pend=Math.min(Math.round(plan.planned),waste);   /* planned but not finished: still counted as wasted */
-  const free=waste-pend;                                /* nothing planned for it */
-  const C=2*Math.PI*52; let off=0;
-  const seg=(v,c)=>{ if(v<=0) return ''; const l=v/total*C; const r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>'; off+=l; return r; };
-  const chartColors={prayer:'#2878d0',done:'#159b62',pending:'#805ad5',free:'#d64545'};
-  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع وقت اليوم"><circle class="trk" cx="70" cy="70" r="52"/>'
-    +seg(prayer,chartColors.prayer)+seg(done,chartColors.done)+seg(pend,chartColors.pending)+seg(free,chartColors.free)
-    +'<text x="70" y="64" font-size="11" style="fill:var(--ink2)">وقت ضائع</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
+  for(const it of plan.items)if(it.type==='prayer')prayer+=Math.max(0,Math.min(it.end,reportEnd)-Math.max(it.from,plan.dayStart))/MIN;
+  prayer=Math.min(total,Math.round(prayer));
+  const avail=Math.max(0,total-prayer),key=todayKey();
+  const doneRaw=tom?0:Math.round(T.reduce((sum,t)=>{
+    const done=t.repeatDays&&t.repeatDays.length
+      ?Array.isArray(t.doneDates)&&t.doneDates.includes(key)
+      :!!t.done&&t.doneOn===key;
+    return sum+(done?Math.max(0,Number(t.hours)||0)*60:0);
+  },0));
+  const done=Math.min(doneRaw,avail),waste=Math.max(0,avail-done);
+  const C=2*Math.PI*52;let off=0;
+  const seg=(v,c)=>{if(v<=0)return '';const l=v/total*C,r='<circle class="seg" cx="70" cy="70" r="52" stroke="'+c+'" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>';off+=l;return r};
+  const colors={prayer:'#2878d0',done:'#159b62',free:'#d64545'};
+  const svg='<svg class="donut" viewBox="0 0 140 140" role="img" aria-label="توزيع الوقت المنقضي"><circle class="trk" cx="70" cy="70" r="52"/>'+seg(prayer,colors.prayer)+seg(done,colors.done)+seg(waste,colors.free)+'<text x="70" y="64" font-size="10" style="fill:var(--ink2)">لم يُستثمر</text><text x="70" y="86" font-size="17" font-weight="700" class="num">'+dur(waste)+'</text></svg>';
   const row=(c,l,v)=>'<li><i style="background:'+c+'"></i>'+l+'<b class="num">'+dur(v)+'</b></li>';
-  const leg='<ul class="tleg">'+row('var(--line)','وقت اليوم كله',total)+row(chartColors.prayer,'الصلوات',prayer)+row(chartColors.done,'منجز',done)
-    +row(chartColors.pending,'مخطط لم يُنجز',pend)+row(chartColors.free,'غير مخطط',free)+'</ul>';
-  const day=tom?'بكرة':'اليوم';
-  const parts=[]; if(pend>0) parts.push(dur(pend)+' مخطط لسه ما أنجزتوش'); if(free>0) parts.push(dur(free)+' من غير خطة');
-  let w;
-  if(waste<=0) w='<div class="twarn ok">ممتاز، أنجزت كل وقتك '+day+'.</div>';
-  else if(waste>=60) w='<div class="twarn bad">خلّي بالك! وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'. بيقلّ أول ما تعلّم مهامك منجزة.</div>';
-  else w='<div class="twarn">وقتك الضائع '+day+' '+dur(waste)+(parts.length?' ('+parts.join(' و')+')':'')+'.</div>';
-  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+w+'<p class="src" style="text-align:start">الوقت المخطط يفضل محسوباً ضائعاً لحد ما تعلّم المهمة منجزة.</p>';
+  const leg='<ul class="tleg">'+row('var(--line)','الوقت المنقضي',total)+row(colors.prayer,'وقت الصلوات',prayer)+row(colors.done,'مهام أُنجزت',done)+row(colors.free,'وقت لم يُستثمر',waste)+'</ul>';
+  const day=tom?'بكرة':'حتى الآن اليوم';
+  const message=waste<=0?'<div class="twarn ok">أحسنت، استثمرت الوقت المنقضي '+day+'.</div>':'<div class="twarn '+(waste>=60?'bad':'')+'">الوقت الذي لم يُستثمر '+day+': '+dur(waste)+'. راجع يومك: هل كان راحة مقصودة، أم وقتًا مرّ دون نفع واضح؟</div>';
+  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+message+'<p class="src" style="text-align:start">الحساب يتابع الوقت من بداية يومك بعد الفجر حتى اللحظة، ويُحدّث عند إنجاز المهام. وعند نهاية اليوم يصل التقرير إلى إجمالي اليوم المنقضي.</p>';
   el.hidden=false;
 }
 function renderPlan(now,D){
