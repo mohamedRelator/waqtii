@@ -3000,8 +3000,8 @@ function nextVaultAutoName(file,existing){
   return kind+' '+n+'.'+ext;
 }
 function isLegacyVaultName(file){
-  const base=(file.name||'').replace(/\\.[^.]+$/,'').trim();
-  return !base||(/^[a-z0-9_-]{20,}$/i.test(base)&&!/[ _-]/.test(base));
+  const base=(file.name||'').replace(/\.[^.]+$/,'').trim();
+  return !base||(/^[a-z0-9_-]{14,}$/i.test(base)&&!/\s/.test(base));
 }
 async function tidyLegacyVaultNames(files){
   const db=await fileDB(),pending=files.filter(isLegacyVaultName);
@@ -3079,7 +3079,7 @@ async function renderVaultFiles(){
    +(shown.length?'<div class="file-list">'+shown.sort((a,b)=>b.added-a.added).map(f=>{
     const ext=vaultFileExt(f),isImage=(f.type||'').startsWith('image/')||/^(jpg|jpeg|png|webp|gif|heic)$/.test(ext);
     let thumb='';
-    if(isImage&&f.blob){const url=URL.createObjectURL(f.blob);vaultThumbUrls.push(url);thumb='<img class="file-thumb-img" src="'+url+'" alt="'+esc(f.name)+'" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;file-thumb-doc&quot;><span>صورة</span><small>'+ext.toUpperCase()+'</small></div>\'">'}
+    if(isImage&&f.blob){const url=URL.createObjectURL(f.blob);vaultThumbUrls.push(url);thumb='<img class="file-thumb-img" src="'+url+'" alt="'+esc(f.name)+'" loading="lazy">'
     else{const kind=vaultFileKind(f);thumb='<div class="file-thumb-doc '+(kind==='PDF'?'pdf':'')+'"><span>'+esc(kind)+'</span><small>'+esc(ext.toUpperCase())+'</small></div>'}
     return '<article class="file-card"><button class="file-open-card" data-file-open="'+f.id+'" type="button">'+thumb+'<span class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></span></button><div class="file-actions"><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-rename="'+f.id+'" type="button">إعادة تسمية</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></div></article>';
   }).join('')+'</div>':'<div class="vempty">'+(fileFolder?'لا توجد ملفات في هذا المجلد حتى الآن.':'لا توجد ملفات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
