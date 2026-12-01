@@ -614,7 +614,12 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .prayer-complete b{display:block;color:var(--lo);font-size:16px}.prayer-complete p{margin:4px 0 0;color:var(--ink2);font-size:13px}
 @keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
-@media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
+@media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
+.summary-btn{min-height:38px;padding:6px 11px;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.opn-row{align-items:center}
+.opn-check{flex:0 0 34px;width:34px;height:30px;border:1px solid rgba(255,223,142,.45);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer}
+.opn-check[aria-pressed="true"]{background:#159b62;border-color:#159b62;color:#fff}
+.opn-check:disabled{opacity:.35;cursor:not-allowed}
 .sound-settings{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 14px;margin:12px 0}
 .sound-settings>summary{cursor:pointer;list-style:none;min-height:52px;display:flex;align-items:center;font-weight:700}
 .sound-settings>summary::-webkit-details-marker{display:none}
@@ -676,6 +681,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="brand">ساعة صفا</div>
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small></button>
     <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
+    <button class="summary-btn" id="summaryBtn" type="button">ملخص</button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
 
@@ -1537,43 +1543,88 @@ $('#fadlBack').addEventListener('click',()=>{ $('#fadl').hidden=true; });
 const OPN_V=[[29,45,45],[20,14,14],[2,238,238],[23,1,2],[70,34,35],[87,14,15],[11,114,114],[4,103,103],[20,132,132]];
 function closeOpn(){ $('#opn').hidden=true; }
 let opnPending=true;
+let opnView=null;
+function renderOpenSummary(){
+  const now=Date.now(), D=day(now);
+  if(!D||!D.times) return;
+  const PD=prayerDayContext(now,D), taskKey=taskDayKey(), taskWd=taskWeekday();
+  const st=P5.map(k=>[k,prState(k,now,PD)]);
+  const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'تمت الصلاة',bad:'فاتت الصلاة',cur:'فاتت الصلاة','':'لاحقًا'};
+  $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
+  const miss=st.filter(x=>x[1]==='bad').length;
+  $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
+  const taskList=(T||[]).filter(t=>!t.example&&(!(t.repeatDays&&t.repeatDays.length)||t.repeatDays.includes(taskWd)));
+  const taskDone=taskList.filter(taskDoneToday).length;
+  const taskRows=taskList.map(t=>{
+    const done=taskDoneToday(t);
+    return '<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><button type="button" class="opn-check" data-opn-task="'+esc(t.id)+'" aria-pressed="'+done+'" aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(t.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':'pending')+'">'+(done?'✓ تم':dur(taskRemainingMinutes(t))+' متبقي')+'</span></div>';
+  }).join('');
+  const pd=P[taskKey]||(P[taskKey]={}), due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
+  const awDone=due.filter(w=>wDone(w,pd)).length;
+  const awRows=due.map(w=>{
+    const n=Number(pd[w.id])||0, done=wDone(w,pd);
+    const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
+    return '<div class="opn-row"><span>'+esc(w.title)+'</span><button type="button" class="opn-check" data-opn-aw="'+esc(w.id)+'" aria-pressed="'+done+'" aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(w.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></div>';
+  }).join('');
+  const prayerRows=st.map(([k,state])=>{
+    const disabled=state==='';
+    return '<div class="opn-row"><span>'+esc(NAMES[k]||k)+'</span><button type="button" class="opn-check" data-opn-prayer="'+k+'" data-date="'+PD.dateKey+'" aria-pressed="'+(state==='on')+'" '+(disabled?'disabled':'')+' aria-label="'+(state==='on'?'إلغاء تأكيد ':'تأكيد ')+esc(NAMES[k])+'">'+(state==='on'?'✓':'')+'</button><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>';
+  }).join('');
+  $('#opnExtra').innerHTML=
+    '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
+    '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
+    '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
+    '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>';
+  const menu=$('#opnExtra').querySelector('.opn-menu');
+  const panels=$('#opnExtra').querySelectorAll('[data-opn-panel]');
+  if(opnView){menu.hidden=true;panels.forEach(p=>p.hidden=p.dataset.opnPanel!==opnView);}
+}
 function showOpen(){
   if(!opnPending) return;
   try{
-    const now=Date.now(), D=day(now); if(!D||!D.times){setTimeout(showOpen,900);return;}
+    const D=day(Date.now()); if(!D||!D.times){setTimeout(showOpen,900);return;}
     if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
-    const PD=prayerDayContext(now,D), today=todayKey();
-    const st=P5.map(k=>[k,prState(k,now,PD)]);
-    const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'صليت',bad:'فاتت الصلاة',cur:'فاتت الصلاة','':'لاحقًا'};
-    $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
-    const miss=st.filter(x=>x[1]==='bad').length;
-    $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
-    const taskKey=taskDayKey(), taskWd=taskWeekday();
-    const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):!t.done));
-    const taskDone=taskList.filter(t=>taskDoneToday(t)).length;
-    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
-    const pd=P[taskKey]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
-    const awDone=due.filter(w=>wDone(w,pd)).length;
-    const awRows=due.map(w=>{
-      const n=Number(pd[w.id])||0, done=wDone(w,pd);
-      const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
-      return '<div class="opn-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></div>';
-    }).join('');
-    const prayerRows=st.map(([k,state])=>'<div class="opn-row"><span>'+esc(NAMES[k]||k)+'</span><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>').join('');
-    $('#opnExtra').innerHTML=
-      '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
-      '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
-      '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
-      '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>';
     const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
     if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
+    opnView=null; renderOpenSummary();
     $('#opn').hidden=false; opnPending=false;
   }catch(e){setTimeout(showOpen,1200);}
 }
+function openSummary(){opnPending=true;opnView=null;showOpen();}
+$('#summaryBtn').addEventListener('click',openSummary);
 $('#opnExtra').addEventListener('click',e=>{
   const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
-  if(v){const k=v.dataset.opnView;$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=p.dataset.opnPanel!==k);$('#opnExtra').querySelector('.opn-menu').hidden=true;}
-  if(b){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=true);$('#opnExtra').querySelector('.opn-menu').hidden=false;}
+  if(v){opnView=v.dataset.opnView;renderOpenSummary();return;}
+  if(b){opnView=null;renderOpenSummary();return;}
+  const prayer=e.target.closest('[data-opn-prayer]');
+  if(prayer){
+    const k=prayer.dataset.opnPrayer, dateKey=prayer.dataset.date||todayKey();
+    if(prayer.disabled)return;
+    if(prayedMap(dateKey)[k]){setPrayedForDate(dateKey,k,false);$('#virt').hidden=true;}
+    else{setPrayedForDate(dateKey,k,true);showVirt(k);}
+    renderOpenSummary();return;
+  }
+  const taskBtn=e.target.closest('[data-opn-task]');
+  if(taskBtn){
+    const t=T.find(x=>String(x.id)===taskBtn.dataset.opnTask);if(!t)return;
+    const today=taskDayKey(), done=taskDoneToday(t);
+    if(t.repeatDays&&t.repeatDays.length){
+      t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];
+      if(done)t.doneDates=t.doneDates.filter(d=>d!==today);
+      else{t.doneDates.push(today);celebrate(t.title);}
+    }else if(done){
+      t.done=false;delete t.doneOn;
+      if(t.remainingMinutes===0)t.remainingMinutes=Math.round(t.hours*60);
+    }else{t.done=true;t.doneOn=today;t.remainingMinutes=0;celebrate(t.title);}
+    saveAll();renderTasks();refresh();renderOpenSummary();return;
+  }
+  const awBtn=e.target.closest('[data-opn-aw]');
+  if(awBtn){
+    const w=W.find(x=>String(x.id)===awBtn.dataset.opnAw);if(!w)return;
+    const pd=P[taskDayKey()]||(P[taskDayKey()]={});
+    if(wDone(w,pd))delete pd[w.id];else pd[w.id]=w.target>0?w.target:true;
+    saveAll();renderAwrad();renderOpenSummary();
+  }
 });
 $('#opnX').addEventListener('click',closeOpn); $('#opnOk').addEventListener('click',closeOpn);
 $('#opn').addEventListener('click',e=>{ if(e.target.id==='opn') closeOpn(); });
@@ -1911,7 +1962,7 @@ function renderTimeCard(plan,now,tom,tz){
   const avail=Math.max(0,total-prayer);
   /* Only tasks the user has finished (ticked) today reduce the wasted time. */
   const key=todayKey();
-  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(t.done&&t.doneOn===key?t.hours*60:0),0));
+  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(taskDoneToday(t)?t.hours*60:0),0));
   const done=Math.min(doneRaw,avail);
   const waste=avail-done;                               /* everything not yet achieved */
   const pend=Math.min(Math.round(plan.planned),waste);   /* planned but not finished: still counted as wasted */
@@ -1941,8 +1992,10 @@ function renderPlan(now,D){
   const todayTasks=T.filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(wd))&&(!t.repeatDays||!t.repeatDays.length||!taskDoneToday(t))).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
   const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:todayTasks});
   /* المتكرر لا ينتقل؛ المرحّل هو المتبقي من المهام غير المتكررة فقط */
-  const spill=today.unplaced.filter(u=>!u.task.repeatDays||!u.task.repeatDays.length).map(u=>Object.assign({},u.task,{hours:u.rem/60,remainingMinutes:u.rem,spill:true}));
-  const tomorrowTasks=tom?T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60})):spill;
+  const spill=T.filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length)&&!t.done).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60,remainingMinutes:taskRemainingMinutes(t),spill:true}));
+  const tomorrowTasks=tom
+    ? T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60})).concat(spill)
+    : today.unplaced.filter(u=>!u.task.repeatDays||!u.task.repeatDays.length).map(u=>Object.assign({},u.task,{hours:u.rem/60,remainingMinutes:u.rem,spill:true}));
   const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:tomorrowTasks}):today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
