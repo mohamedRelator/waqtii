@@ -43,7 +43,7 @@ public final class AlarmScheduler {
 
         long now = System.currentTimeMillis();
         long bestAt = Long.MAX_VALUE;
-        String kind = "prayer", title = "", text = "";
+        String kind = "prayer", title = "", text = "", tone = "chime", asset = "";
         try {
             String raw = prefs(c).getString("alarms", null);
             if (raw != null) {
@@ -57,6 +57,8 @@ public final class AlarmScheduler {
                             kind = o.optString("kind", "prayer");
                             title = o.optString("title", "");
                             text = o.optString("text", "");
+                            tone = o.optString("tone", "chime");
+                            asset = o.optString("adhanAsset", "");
                         }
                     }
                 }
@@ -69,6 +71,8 @@ public final class AlarmScheduler {
         i.putExtra("kind", kind);
         i.putExtra("title", title);
         i.putExtra("text", text);
+        i.putExtra("tone", tone);
+        i.putExtra("adhanAsset", asset);
         PendingIntent pi = PendingIntent.getBroadcast(
                 c, REQ_ALARM, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
