@@ -2818,8 +2818,8 @@ function renderKhatma(){
   $('#khProgressText').textContent=AR(Math.min(30,completed))+' من ٣٠ يومًا';
   $('#khPercent').textContent=AR(pct)+'٪'; $('#khProgressBar').style.width=pct+'%';
   $('#khStartDate').value=k.start;
-  $('#khTodayTitle').textContent=valid?'اليوم '+AR(dayNo)+' من الختمة':'موعد الختمة';
-  $('#khTodayRange').textContent=valid?'من صفحة '+AR(range.start)+' إلى صفحة '+AR(range.end)+' · '+AR(range.end-range.start+1)+' صفحة':'انتهت مدة الخطة ذات الثلاثين يومًا. ابدأ ختمة جديدة لتجديد الجدول.';
+  $('#khTodayTitle').textContent=valid?'اليوم '+AR(dayNo)+' من الختمة':(dayNo<1?'موعد بداية الختمة':'اكتملت مدة الخطة');
+  $('#khTodayRange').textContent=valid?'من صفحة '+AR(range.start)+' إلى صفحة '+AR(range.end)+' · '+AR(range.end-range.start+1)+' صفحة':(dayNo<1?'موعد البداية المحدد لم يأتِ بعد. يمكنك تعديل تاريخ البداية.':'انتهت مدة الخطة ذات الثلاثين يومًا. ابدأ ختمة جديدة بتغيير تاريخ البداية.');
   $('#khOpenToday').disabled=!valid;
   const isDone=valid&&!!k.done[String(dayNo)];
   const complete=$('#khComplete'); complete.disabled=!valid;
