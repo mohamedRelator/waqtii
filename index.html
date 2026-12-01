@@ -1553,7 +1553,7 @@ function renderOpenSummary(){
   $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
   const miss=st.filter(x=>x[1]==='bad').length;
   $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
-  const taskList=(T||[]).filter(t=>!t.example&&(!(t.repeatDays&&t.repeatDays.length)||t.repeatDays.includes(taskWd)));
+  const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):(!t.done||t.doneOn===taskKey)));
   const taskDone=taskList.filter(taskDoneToday).length;
   const taskRows=taskList.map(t=>{
     const done=taskDoneToday(t);
@@ -1963,7 +1963,7 @@ function renderTimeCard(plan,now,tom,tz){
   const avail=Math.max(0,total-prayer);
   /* Only tasks the user has finished (ticked) today reduce the wasted time. */
   const key=todayKey();
-  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+(taskDoneToday(t)?t.hours*60:0),0));
+  const doneRaw=tom?0:Math.round(T.reduce((a,t)=>a+((t.repeatDays&&t.repeatDays.length)?(taskDoneToday(t)?t.hours*60:0):(t.done&&t.doneOn===key?t.hours*60:0)),0));
   const done=Math.min(doneRaw,avail);
   const waste=avail-done;                               /* everything not yet achieved */
   const pend=Math.min(Math.round(plan.planned),waste);   /* planned but not finished: still counted as wasted */
@@ -2076,7 +2076,7 @@ $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
-  if(e.target.closest('.chk')){ const today=taskDayKey(); if(t.repeatDays&&t.repeatDays.length){t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];if(t.doneDates.includes(today))t.doneDates=t.doneDates.filter(d=>d!==today);else{t.doneDates.push(today);celebrate(t.title);}}else if(taskDoneToday(t)){t.done=false;delete t.doneOn;}else{t.done=true;t.doneOn=today;celebrate(t.title);} }
+  if(e.target.closest('.chk')){ const today=taskDayKey(); if(t.repeatDays&&t.repeatDays.length){t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];if(t.doneDates.includes(today))t.doneDates=t.doneDates.filter(d=>d!==today);else{t.doneDates.push(today);celebrate(t.title);}}else if(taskDoneToday(t)){t.done=false;delete t.doneOn;if(t.remainingMinutes===0)t.remainingMinutes=Math.round(t.hours*60);}else{t.done=true;t.doneOn=today;t.remainingMinutes=0;celebrate(t.title);} }
   else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
   else return;
   saveAll(); renderTasks(); refresh();
