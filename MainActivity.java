@@ -41,6 +41,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int REQ_ADHAN = 11;
+    private String pendingAdhanKind = "prayer";
     private static final int REQ_VAULT_FILE = 12;
     private static final int REQ_SAVE_VAULT = 13;
     private static final long MIN_SPLASH_MS = 5000L;
@@ -314,12 +315,13 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
+        String suffix = "nag".equals(pendingAdhanKind) ? "nag" : "prayer";
         AlarmScheduler.prefs(this).edit()
-                .putString("adhanUri", uri.toString())
-                .putString("adhanName", name)
+                .putString("adhanUri_" + suffix, uri.toString())
+                .putString("adhanName_" + suffix, name)
                 .apply();
         web.evaluateJavascript(
-                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(name) + ")", null);
+                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + ")", null);
     }
 
     @Override
@@ -374,7 +376,6 @@ public class MainActivity extends Activity {
             try {
                 JSONObject o = new JSONObject(json);
                 SharedPreferences.Editor e = AlarmScheduler.prefs(MainActivity.this).edit();
-                e.putString("tone", o.optString("tone", "chime")).apply();
                 AlarmScheduler.save(MainActivity.this, json);
             } catch (Exception ignored) {
             }
@@ -382,11 +383,12 @@ public class MainActivity extends Activity {
 
         /** Chooses one of the bundled muezzin recordings (empty path = none). */
         @JavascriptInterface
-        public void setAdhanAsset(String path, String name) {
+        public void setAdhanAsset(String kind, String path, String name) {
             try {
+                String suffix = "nag".equals(kind) ? "nag" : "prayer";
                 AlarmScheduler.prefs(MainActivity.this).edit()
-                        .putString("adhanAsset", path == null ? "" : path)
-                        .putString("adhanAssetName", name == null ? "" : name)
+                        .putString("adhanAsset_" + suffix, path == null ? "" : path)
+                        .putString("adhanAssetName_" + suffix, name == null ? "" : name)
                         .apply();
             } catch (Exception ignored) {
             }
@@ -400,12 +402,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String getAdhanName() {
-            return AlarmScheduler.prefs(MainActivity.this).getString("adhanName", "");
+        public String getAdhanName(String kind) {
+            String suffix = "nag".equals(kind) ? "nag" : "prayer";
+            return AlarmScheduler.prefs(MainActivity.this).getString("adhanName_" + suffix, "");
         }
 
         @JavascriptInterface
-        public void pickAdhan() {
+        public void pickAdhan(String kind) {
+            pendingAdhanKind = "nag".equals(kind) ? "nag" : "prayer";
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -417,16 +421,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void test() {
-            // Second press stops the sound instead of starting it again.
+        public void test(String kind) {
             if (AlarmService.running) {
                 stopService(new Intent(MainActivity.this, AlarmService.class));
                 return;
             }
+            String suffix = "nag".equals(kind) ? "nag" : "prayer";
+            SharedPreferences p = AlarmScheduler.prefs(MainActivity.this);
             Intent s = new Intent(MainActivity.this, AlarmService.class);
-            s.putExtra("kind", "prayer");
+            s.putExtra("kind", suffix);
+            s.putExtra("tone", p.getString("tone_" + suffix, "chime"));
+            s.putExtra("adhanAsset", p.getString("adhanAsset_" + suffix, ""));
             s.putExtra("title", "تنبيه تجريبي");
-            s.putExtra("text", "هكذا سيبدو تنبيه الصلاة");
+            s.putExtra("text", "هكذا سيبدو صوت التنبيه المختار");
             startForegroundService(s);
         }
 
