@@ -1529,7 +1529,7 @@ function showOpen(){
     $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
     const taskList=(T||[]).filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(todayWd()))&&(!t.done||t.doneOn===today));
     const taskDone=taskList.filter(t=>t.done&&t.doneOn===today).length;
-    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==today?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(t.done&&t.doneOn===today?'':'pending')+'">'+(t.done&&t.doneOn===today?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
+    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.scheduleTime?' · '+esc(t.scheduleTime):'')+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==today?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(t.done&&t.doneOn===today?'':'pending')+'">'+(t.done&&t.doneOn===today?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
     const pd=P[today]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(todayWd()));
     const awDone=due.filter(w=>wDone(w,pd)).length;
     const awRows=due.map(w=>{
