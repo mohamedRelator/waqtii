@@ -399,6 +399,9 @@ textarea{resize:vertical;line-height:1.7}
 /* ---- تشيك الصلاة + التنبيه + التهنئة ---- */
 .pchk{margin-top:6px;border:1px solid #d64545;background:color-mix(in srgb,#d64545 13%,var(--surface));color:#d64545;border-radius:99px;min-height:34px;padding:3px 14px;font-size:13px;font-weight:700;cursor:pointer}
 .pchk.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pchk.missed,.row.over .pchk{background:#d6453d;border-color:#d6453d;color:#fff}
+.pchk.future,.pchk:disabled{background:#f3c969;border-color:#e3b64e;color:#5b4300;opacity:1;cursor:not-allowed}
+.prev-prayer .pchk{font-size:11px;padding:3px 8px;min-height:30px}
 .row.over .pchk{border-color:#d6453d;background:color-mix(in srgb,#d6453d 14%,var(--surface2));color:#d6453d;animation:pchkPulse 1.6s ease-in-out infinite}
 @keyframes pchkPulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,#d6453d 22%,transparent)}}
 .prsum{font-size:13.5px;margin:12px 2px 0;color:var(--ink2);text-align:center}
@@ -1501,7 +1504,7 @@ function showOpen(){
     $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
     const taskList=(T||[]).filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(todayWd()))&&(!t.done||t.doneOn===today));
     const taskDone=taskList.filter(t=>t.done&&t.doneOn===today).length;
-    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+'</span><span class="opn-state '+(t.done&&t.doneOn===today?'':'pending')+'">'+(t.done&&t.doneOn===today?'✓ تم':'متبقي')+'</span></div>').join('');
+    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==today?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(t.done&&t.doneOn===today?'':'pending')+'">'+(t.done&&t.doneOn===today?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
     const pd=P[today]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(todayWd()));
     const awDone=due.filter(w=>wDone(w,pd)).length;
     const awRows=due.map(w=>{
@@ -1810,8 +1813,8 @@ function renderRows(now,D,nx){
       h+='<li class="row minor'+(past?' past':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">نهاية وقت الفجر</div></div><div class="rtime num">'+fmtTime(at,D.tz)+'</div><span class="swspace"></span></li>';
       continue;
     }
-    const on=!!S.alerts[k], marked=!!prayedMap(D.dateKey)[k], future=at>now;
-    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(isOver(k,now,D)?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · انتهاء الوقت المخصص '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':'')+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ صليت':'لم تصلِّ')+'</button></div>'
+    const on=!!S.alerts[k], marked=!!prayedMap(D.dateKey)[k], future=at>now, missed=!future&&isOver(k,now,D);
+    h+='<li class="row'+(past?' past':'')+(isNext?' next':'')+(missed&&!marked?' over':'')+'"><div><div class="rname">'+NAMES[k]+'</div><div class="rsub">'+(on?'ينبّه '+fmtTime(at-lead,D.tz):'التنبيه متوقف')+' · انتهاء الوقت المخصص '+fmtTime(at+(+S.iqama)*60000,D.tz)+'</div>'+'<button class="pchk'+(marked?' ok':(future?' future':(missed?' missed':'')))+'" type="button" data-k="'+k+'" data-date="'+D.dateKey+'" data-at="'+at+'" aria-pressed="'+marked+'"'+(future?' disabled':'')+'>'+(marked?'✓ صليت':(future?'لم يحن الوقت':(missed?'فاتت الصلاة':'لم تصلِّ')) )+'</button></div>'
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
   }
@@ -1832,8 +1835,8 @@ function renderTasks(){
     const done=taskDoneToday(t);
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
-    +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+t.pri+'">'+PRI[t.pri]+'</span><span class="num">'+dur(t.hours*60)+'</span>'
-    +(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(PRI[t.pri]?'':'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
+    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':(t.createdOn&&t.createdOn!==todayKey()?'<span class="tag">مرحّلة من '+esc(t.createdOn)+'</span>':''))+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
@@ -2744,14 +2747,32 @@ function ringTimer(){
   buzz([400,200,400,200,400]);
 }
 function stopRing(){ stopChime(); if(NAT){ try{NAT.stopAlarm()}catch(e){} } }
+function taskRemainingMinutes(t){
+  if(t.repeatDays&&t.repeatDays.length) return Math.max(0,Math.round(t.hours*60));
+  return Math.max(0,Math.round(t.remainingMinutes==null?t.hours*60:t.remainingMinutes));
+}
 function startTimer(id){
   const t=T.find(x=>x.id===id); if(!t||M) return;
-  const total=Math.round(t.hours*3600000);
+  const total=Math.round(taskRemainingMinutes(t)*60000);
+  if(total<=0) return;
   M={id:t.id,title:t.title,total,endAt:Date.now()+total,paused:false,left:total,fin:false};
   tmrHid=false; lockScreen(); saveAll(); renderTasks(); updateTimer(Date.now());
 }
 function endTimer(markDone){
-  if(M&&markDone){ const t=T.find(x=>x.id===M.id); if(t){ t.done=true; t.doneOn=todayKey(); celebrate(t.title); } }
+  if(M){
+    const t=T.find(x=>x.id===M.id);
+    if(t){
+      const remaining=Math.max(0,M.paused?M.left:(M.fin?0:M.endAt-Date.now()));
+      const elapsed=Math.max(0,Math.round((M.total-remaining)/60000));
+      if(t.repeatDays&&t.repeatDays.length){
+        if(markDone){t.done=true;t.doneOn=todayKey();celebrate(t.title);}
+      }else{
+        const before=taskRemainingMinutes(t);
+        t.remainingMinutes=Math.max(0,before-elapsed);
+        if(markDone||t.remainingMinutes===0){t.done=true;t.doneOn=todayKey();t.remainingMinutes=0;celebrate(t.title);}
+      }
+    }
+  }
   M=null; tmrHid=false; stopRing(); unlockScreen(); saveAll(); renderTasks(); refresh(); updateTimer(Date.now());
 }
 function updateTimer(now){
