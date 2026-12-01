@@ -201,7 +201,7 @@ textarea{resize:vertical;line-height:1.7}
 /* ---- awrad, adhkar, quran, timer ---- */
 .seg{grid-template-columns:repeat(5,1fr)}
 .seg button{font-size:13px}
-.seg2{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:16px}
+.seg2{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:16px}
 .seg2 button{border:0;background:transparent;color:var(--ink2);font-weight:500;font-size:14px;padding:8px 2px;border-radius:9px;cursor:pointer;min-height:40px}
 .seg2 button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
 .aw-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
@@ -668,6 +668,10 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 #rdBody .dh .dcnt{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 18%,transparent)}
 #rdBody .rd-prog{font-weight:700;color:var(--accent)}
 
+.khatm-intro{background:linear-gradient(135deg,#e7f8ff,#f0eaff 55%,#e6fff3);color:#173c50;border-color:#b8dff0}
+.khatm-intro p{margin:4px 0}
+.khatm-pending{background:#fff0f0!important;border-color:#d64545!important;color:#b42332!important}
+.khatm-done{background:#e7f8ee!important;border-color:#159b62!important;color:#087443!important}
 </style>
 </head>
 <body>
@@ -794,19 +798,13 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
   <section id="tab-aw" hidden>
     <div class="seg2" id="awSub">
-      <button type="button" data-aw="mine" aria-pressed="true">أوراد</button>
+      <button type="button" data-aw="mine" aria-pressed="true">أورادي</button>
       <button type="button" data-aw="adhkar" aria-pressed="false">الأذكار</button>
+      <button type="button" data-aw="khatm" aria-pressed="false">مساعد الختمة</button>
     </div>
 
     <div id="aw-mine">
-      <section class="panel khatm-card" id="khatmCard" aria-labelledby="khatmTitle">
-        <div class="khatm-head"><div><h2 id="khatmTitle">ختم القرآن شهريًا</h2><p class="small" id="khatmIntro">وردك القرآني اليومي، موزّع تلقائيًا لختم القرآن خلال هذا الشهر.</p></div><span class="khatm-mark">القرآن</span></div>
-        <div class="khatm-progress"><div class="khatm-progress-fill" id="khatmProgress"></div></div>
-        <div class="khatm-stats" id="khatmStats"></div>
-        <div class="khatm-today" id="khatmToday"></div>
-        <div class="khatm-actions"><button class="btn primary" type="button" id="khatmOpen">افتح ورد اليوم في المصحف</button><button class="btn" type="button" id="khatmDone">أتممت ورد اليوم ✓</button></div>
-        <p class="small" id="khatmHint">كل يوم له جزء محدد من صفحات المصحف، وتسجيل الإنجاز محفوظ على جهازك.</p>
-      </section>
+      
       <div class="stats" id="awStats"></div>
       <ul class="tasks" id="awDue"></ul>
 
@@ -831,6 +829,14 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <ul class="tasks" id="awAll"></ul>
     </div>
 
+    <div id="aw-khatm" hidden><section class="panel khatm-intro"><h2>مساعد الختمة الشهرية</h2><p>نقسم صفحات المصحف المدني تلقائيًا على أيام الشهر، ونتابع إنجاز وردك اليومي خطوة بخطوة.</p><p>ابدأ بالورد المحدد، وحافظ على الاستمرار ولو بالقليل.</p></section><section class="panel khatm-card" id="khatmCard" aria-labelledby="khatmTitle">
+        <div class="khatm-head"><div><h2 id="khatmTitle">ختم القرآن شهريًا</h2><p class="small" id="khatmIntro">وردك القرآني اليومي، موزّع تلقائيًا لختم القرآن خلال هذا الشهر.</p></div><span class="khatm-mark">القرآن</span></div>
+        <div class="khatm-progress"><div class="khatm-progress-fill" id="khatmProgress"></div></div>
+        <div class="khatm-stats" id="khatmStats"></div>
+        <div class="khatm-today" id="khatmToday"></div>
+        <div class="khatm-actions"><button class="btn primary" type="button" id="khatmOpen">افتح ورد اليوم في المصحف</button><button class="btn" type="button" id="khatmDone">أتممت ورد اليوم ✓</button></div>
+        <p class="small" id="khatmHint">كل يوم له جزء محدد من صفحات المصحف، وتسجيل الإنجاز محفوظ على جهازك.</p>
+      </section></div>
     <div id="aw-adhkar" hidden>
       <div class="field"><label for="dhSearch">ابحث في الأذكار</label><input id="dhSearch" type="text" placeholder="مثال: النوم"></div>
       <div id="dhList"></div>
@@ -2026,6 +2032,7 @@ function refresh(){ dirty=true; tick(); }
 function setTab(name){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
   for(const id of ['times','tawba','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
+  if(name!=='quran') khatmQuranRange=null;
   if(name==='tawba') twShow(false);
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
@@ -2693,7 +2700,7 @@ function twShow(inside){
 /* sub navigation */
 function setAw(name){
   for(const b of document.querySelectorAll('#awSub button')) b.setAttribute('aria-pressed',String(b.dataset.aw===name));
-  for(const id of ['mine','adhkar']) $('#aw-'+id).hidden=id!==name;
+  for(const id of ['mine','adhkar','khatm']) $('#aw-'+id).hidden=id!==name;
 }
 $('#awSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAw(b.dataset.aw)});
 
@@ -2748,7 +2755,7 @@ function awRow(w,pd,off){
 }
 function daysText(w){return w.days.length===7?'كل يوم':w.days.slice().sort().map(d=>DAYN[d]).join('، ')}
 function renderAwrad(){
-  renderMonthlyKhatm();
+  if(!$('#aw-khatm').hidden) renderMonthlyKhatm();
   const pd=P[todayKey()]||{}, wd=todayWd();
   const due=W.filter(w=>w.days.includes(wd)), other=W.filter(w=>!w.days.includes(wd));
   const done=due.filter(w=>wDone(w,pd)).length;
@@ -2770,17 +2777,18 @@ function renderMonthlyKhatm(){
   $('#khatmProgress').style.width=pct+'%';
   $('#khatmStats').innerHTML='<span>الإنجاز: <b>'+AR(completed)+' / '+AR(days)+' يوم</b></span><span>'+AR(pct)+'٪ من ختمة الشهر</span>';
   $('#khatmToday').innerHTML='<b>ورد اليوم '+AR(day)+' من '+AR(days)+'</b><br>اقرأ من صفحة <b>'+AR(start)+'</b> إلى صفحة <b>'+AR(end)+'</b> من المصحف المدني.<br><span class="small">'+(isDone?'تم تسجيل إنجاز ورد اليوم، تقبّل الله منك.':'اقرأ الصفحات المحددة ثم سجّل إنجازك.')+'</span>';
-  $('#khatmDone').textContent=isDone?'إلغاء علامة الإنجاز':'أتممت ورد اليوم ✓';
+  $('#khatmDone').textContent=isDone?'✓ أتممت ورد اليوم':'لم يتم ورد اليوم حتى الآن';
+  $('#khatmDone').classList.toggle('khatm-done',isDone);$('#khatmDone').classList.toggle('khatm-pending',!isDone);
   el.classList.toggle('is-done',isDone);
-  $('#khatmOpen').dataset.page=String(start);
+  $('#khatmOpen').dataset.page=String(start);$('#khatmOpen').dataset.end=String(end);
 }
-$('#khatmOpen').addEventListener('click',()=>{if(window.openMushafPage)window.openMushafPage(+$('#khatmOpen').dataset.page||1);});
+$('#khatmOpen').addEventListener('click',()=>{if(window.openMushafRange)window.openMushafRange(+$('#khatmOpen').dataset.page||1,+$('#khatmOpen').dataset.end||604);});
 $('#khatmDone').addEventListener('click',()=>{
   const now=new Date(), key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'), day=now.getDate();
   S.khatmDone=S.khatmDone&&typeof S.khatmDone==='object'?S.khatmDone:{};
   const a=Array.isArray(S.khatmDone[key])?S.khatmDone[key]:[];
-  S.khatmDone[key]=a.includes(day)?a.filter(x=>x!==day):a.concat(day);
-  saveAll(); renderMonthlyKhatm();
+  const wasDone=a.includes(day);S.khatmDone[key]=wasDone?a.filter(x=>x!==day):a.concat(day);
+  saveAll();renderMonthlyKhatm();if(!wasDone){const total=S.khatmDone[key].length;if(total&&total%7===0)alert('ما شاء الله! أتممت أسبوعًا من المحافظة على ورد القرآن. قال رسول الله ﷺ: «اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم. وقال ﷺ: «خيركم من تعلم القرآن وعلمه» رواه البخاري. واصل، واستعن بالله، واسأله القبول والثبات.');else toast('تقبّل الله منك، تم تسجيل ورد اليوم 🌿');}
 });
 $('#awDue').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
@@ -3094,7 +3102,7 @@ let fitT=null; window.addEventListener('resize',()=>{ clearTimeout(fitT); fitT=s
 async function renderQuran(){
   if(qIdx){ $('#tab-quran').innerHTML='<div class="barrow"><button class="btn" id="qBack" data-snd="back" type="button">رجوع</button><h2>فهرس السور</h2></div><div class="mxidx">'+SURA.map((s,i)=>'<button data-p="'+SP[i]+'" type="button"><b>'+toAr(i+1)+'</b>'+s+'</button>').join('')+'</div>'; return }
   if(!$('#qPage')) qShell();
-  const n=X.qp, box=$('#qPage'); $('#qGo').value=n;
+  const n=X.qp, box=$('#qPage'); $('#qGo').value=n;if(khatmQuranRange){$('#qGo').min=khatmQuranRange.start;$('#qGo').max=khatmQuranRange.end;$('#qGo').readOnly=true;$('#qNext').disabled=n>=khatmQuranRange.end;$('#qPrev').disabled=n<=khatmQuranRange.start;}else{$('#qGo').min=1;$('#qGo').max=604;$('#qGo').readOnly=false;$('#qNext').disabled=n>=604;$('#qPrev').disabled=n<=1;}
   box.className='mpage '+(qDir==='n'?'go-n':'go-p'); box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
   try{
     const a=await getPage(n); if(n!==X.qp) return;
@@ -3114,7 +3122,8 @@ async function renderQuran(){
     if(n<604) getPage(n+1).catch(()=>{});
   }catch(e){ box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. تأكد من الإنترنت (الصفحات تُحفظ بعد أول فتح لتعمل بدون اتصال).<br><br><button class="btn" id="qRetry" type="button">إعادة المحاولة</button></div>'; }
 }
-function qGoto(n,dir){ n=Math.max(1,Math.min(604,n|0)); if(n===X.qp&&$('#qPage')&&$('#qT')) return; qDir=dir||(n>X.qp?'n':'p'); X.qp=n; saveX(); renderQuran(); }
+let khatmQuranRange=null;
+function qGoto(n,dir){const lo=khatmQuranRange?khatmQuranRange.start:1,hi=khatmQuranRange?khatmQuranRange.end:604;n=Math.max(lo,Math.min(hi,n|0)); if(n===X.qp&&$('#qPage')&&$('#qT')) return; qDir=dir||(n>X.qp?'n':'p'); X.qp=n; saveX(); renderQuran(); }
 $('#tab-quran').addEventListener('click',e=>{
   const g=id=>e.target.closest(id);
   if(g('#qNext')) qGoto(X.qp+1,'n'); else if(g('#qPrev')) qGoto(X.qp-1,'p');
@@ -3133,10 +3142,11 @@ window.openMushaf=function(n){
   window.scrollTo(0,0);
 };
 window.openMushafPage=function(p){
-  qIdx=false; qDir='n'; X.qp=Math.max(1,Math.min(604,Number(p)||1)); saveX();
+  khatmQuranRange=null;qIdx=false;qDir='n';X.qp=Math.max(1,Math.min(604,Number(p)||1));saveX();
   const b=document.querySelector('.seg [data-tab=quran]'); if(b) b.click();
   window.scrollTo(0,0);
 };
+window.openMushafRange=function(start,end){const a=Math.max(1,Math.min(604,Number(start)||1)),b=Math.max(a,Math.min(604,Number(end)||a));khatmQuranRange={start:a,end:b};qIdx=false;qDir='n';X.qp=a;saveX();const tab=document.querySelector('.seg [data-tab=quran]');if(tab)tab.click();window.scrollTo(0,0);};
 { const sel=$('#awSurah');
   if(sel&&!sel.options.length) sel.innerHTML='<option value="0">بدون</option>'+SURA.map((x,i)=>'<option value="'+(i+1)+'">'+toAr(i+1)+' · '+x+'</option>').join('');
 }
