@@ -1506,10 +1506,10 @@ function showOpen(){
     if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
     const PD=prayerDayContext(now,D), today=todayKey();
     const st=P5.map(k=>[k,prState(k,now,PD)]);
-    const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'صليت',bad:'فاتتك',cur:'الآن','':'لاحقًا'};
+    const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'صليت',bad:'فاتت الصلاة',cur:'فاتت الصلاة','':'لاحقًا'};
     $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
-    const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]||x[0]);
-    $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
+    const miss=st.filter(x=>x[1]==='bad').length;
+    $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
     const taskKey=taskDayKey(), taskWd=taskWeekday();
     const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):!t.done));
     const taskDone=taskList.filter(t=>taskDoneToday(t)).length;
@@ -1569,8 +1569,9 @@ function NAG_SYNC(list,now,c,mth,base){
 function isOver(k,now,D){ return !prayedMap(D.dateKey)[k] && nagCfg().on && now>=D.times[k]+nagCfg().start*60000 && now<prayWindowEnd(k,D); }
 function prState(k,now,D){
   if(prayedMap(D.dateKey)[k]) return 'on';
-  if(now>=prayWindowEnd(k,D)) return 'bad';
-  if(now>=D.times[k]) return 'cur';
+  // أي صلاة دخل وقتها ولم تُؤكَّد تُعرض كـ «فاتت الصلاة» باللون الأحمر،
+  // حتى لو كان وقتها ما زال ممتدًا. الصلوات المستقبلية تظل بلونها المعتاد.
+  if(now>=D.times[k]) return 'bad';
   return '';
 }
 /* يوم متابعة الصلوات يبدأ من الفجر؛ قبل الفجر يظل ملخص الليلة تابعاً لليوم السابق. */
@@ -1590,7 +1591,7 @@ function renderPrSum(now,D){
 function renderDaySum(now,D){
   const el=$('#daySum'); if(!el) return;
   const st=P5.map(k=>[k,prState(k,now,D)]);
-  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]||x[0]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]||x[0]), left=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]||x[0]), future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]||x[0]);
+  const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]||x[0]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]||x[0]), left=[], future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]||x[0]);
   const quotes=['الصلاة صلة بينك وبين ربنا؛ كل ما تحافظ عليها، ترجع لقلبك السكينة وتفتكر إنك مش لوحدك.','كل صلاة فرصة تبدأ من جديد، وتسيب اللي شاغل قلبك وتقف بين إيدين ربنا.','الصلاة مش حمل على يومك؛ دي نور وبركة وراحة لقلبك وسط زحمة الحياة.','لما تقوم تصلي، افتكر إنك بتلبي نداء ربنا، وبتاخد خطوة تقرّبك منه.','حافظ على صلاتك في وقتها؛ دي من أعظم أبواب الثبات والطمأنينة.'];
   const qIndex=(new Date(D.dateKey+'T00:00:00').getDate()+done.length)%quotes.length;
   const allDone=done.length===5;
@@ -1599,8 +1600,7 @@ function renderDaySum(now,D){
   }else{
     el.innerHTML='<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
      +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
-     +(missed.length?'<div class="ds bad">✗ فات وقتها: '+missed.join('، ')+'</div>':'')
-     +(left.length?'<div class="ds cur">⏳ وقتها الآن: '+left.join('، ')+'</div>':'')
+     +(missed.length?'<div class="ds bad">✗ فاتت الصلاة: '+missed.join('، ')+'</div>':'')
      +(future.length?'<div class="ds cur">🕒 لسه موعدها ما جاش: '+future.join('، ')+'</div>':'')
      +'<div class="prayer-encourage">'+quotes[qIndex]+'</div><small>علّم على كل صلاة بعد ما تصليها، وربنا يتقبل منك.</small></div>';
   }
@@ -2438,10 +2438,10 @@ function renderCurPray(now,D){
   }else{
     for(const k of P5){if(D.times[k]<=now){cur=k;at=D.times[k];const i=P5.indexOf(k);end=i<4?D.times[P5[i+1]]:D.tomorrow.fajr;}else break;}
   }
-  const done=!!prayedMap(curDate)[cur], currentName=NAMES[cur]||'الصلاة الحالية', label=done?'صليت '+currentName+' الحمد لله':'لم تصلِّ '+currentName+' حتى الآن';
+  const done=!!prayedMap(curDate)[cur], currentName=NAMES[cur]||'الصلاة الحالية', label=done?'صليت '+currentName+' الحمد لله':'فاتت الصلاة: '+currentName;
   const nextName=NAMES[P5[P5.indexOf(cur)+1]]||'الفجر';
-  const sub=done?'تم تأكيد الصلاة · اضغط لإلغاء التأكيد':('وقت '+currentName+' الآن · '+(cur==='isha'?'تظل ظاهرة حتى أذان الفجر':('حتى أذان '+nextName+' '+fmtTime(end,D.tz))));
-  el.innerHTML='<button class="cp-btn'+(done?' done':'')+'" type="button" data-k="'+cur+'" data-date="'+curDate+'" data-at="'+at+'" aria-pressed="'+done+'"><span class="cp-ic">'+(done?'✓':'⏳')+'</span><span>'+label+'<small>'+sub+'</small></span></button>';
+  const sub=done?'تم تأكيد الصلاة · اضغط لإلغاء التأكيد':'اضغط لتأكيد أنك صليتها';
+  el.innerHTML='<button class="cp-btn'+(done?' done':'')+'" type="button" data-k="'+cur+'" data-date="'+curDate+'" data-at="'+at+'" aria-pressed="'+done+'"><span class="cp-ic">'+(done?'✓':'!')+'</span><span>'+label+'<small>'+sub+'</small></span></button>';
 }
 { const cpEl=$('#curPray'); if(cpEl) cpEl.addEventListener('click',e=>{
   const b=e.target.closest('.cp-btn'); if(!b) return;
