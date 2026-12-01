@@ -755,7 +755,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <p class="note" id="calcNote"></p>
   </section>
 
-  <section id="tab-tawba" hidden><div class="tw"><h2>التوبة إلى الله</h2><div class="panel"><p>باب التوبة مفتوح، فلا تيأس من رحمة الله مهما عظم الذنب.</p><h3>شروط التوبة الصادقة</h3><ol><li>الإقلاع عن الذنب فورًا.</li><li>الندم على ما فات.</li><li>العزم الصادق على عدم العودة.</li><li>رد الحقوق إلى أصحابها إن تعلّق الذنب بحق إنسان.</li></ol><h3>خطوات عملية</h3><ol><li>ابتعد عن أسباب المعصية واغلق أبوابها.</li><li>استغفر الله وأكثر من الدعاء.</li><li>أتبع السيئة الحسنة.</li><li>حافظ على الصلاة والصحبة الصالحة.</li></ol><p>قال الله تعالى: ﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾</p></div></div></section>
+  <section id="tab-tawba" hidden></section>
 
   <section id="tab-qiyam" hidden>
     <div class="hero">
@@ -2050,7 +2050,7 @@ function setTab(name){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
   for(const id of ['times','tawba','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
   khatmQuranRange=null;
-  if(name==='tawba'){const el=$('#tab-tawba');try{twShow(true);}catch(err){console.error('Tawba render failed',err);}if(el&&!el.innerHTML.trim()){el.innerHTML='<div class="tw"><h2>التوبة</h2><div class="panel"><h3>ابدأ التوبة إلى الله</h3><p>اقطع الذنب، واندم عليه، واعزم ألا تعود إليه، وردّ الحقوق إلى أصحابها إن تعلّق الذنب بحق إنسان.</p><p>أكثر من الاستغفار، وأتبع السيئة الحسنة، ولا تيأس من رحمة الله.</p><details open><summary>خطوات التوبة</summary><ol><li>الإقلاع عن الذنب فورًا.</li><li>الندم على ما فات.</li><li>العزم الصادق على عدم العودة.</li><li>ردّ الحقوق لأصحابها.</li><li>الإكثار من الاستغفار والعمل الصالح.</li></ol></details><p>قال الله تعالى: ﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾</p></div></div>';}}
+  if(name==='tawba') twShow(false);
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
 
