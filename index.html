@@ -1550,6 +1550,7 @@ function closeOpn(){ $('#opn').hidden=true; }
 let opnPending=true;
 function showOpen(force){
   if(!force&&!opnPending) return;
+  const keepPanel=force?($('#opnExtra').querySelector('[data-opn-panel]:not([hidden])')||{}).dataset?.opnPanel:null;
   try{
     const now=Date.now(), D=day(now); if(!D||!D.times){setTimeout(showOpen,900);return;}
     if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
@@ -1576,6 +1577,7 @@ function showOpen(force){
       '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
       '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
       '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>';
+    if(keepPanel){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=p.dataset.opnPanel!==keepPanel);const menu=$('#opnExtra').querySelector('.opn-menu');if(menu)menu.hidden=true;}
     const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
     if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
     $('#opn').hidden=false; opnPending=false;
