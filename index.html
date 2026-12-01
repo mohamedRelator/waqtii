@@ -559,6 +559,33 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .opn-note{font-size:15px;color:#ffe6a8;font-weight:600}
 .opn-v{font-family:'Amiri Quran','KFGQPC Uthmanic Script HAFS','Scheherazade New','Noto Naskh Arabic',serif;font-size:21px;line-height:2.1;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px dashed rgba(217,180,91,.5)}
 .opn-src{font-size:12.5px;color:#ffdf8e;margin-top:-6px}
+/* Compact, balanced opening daily summary */
+.opn{padding:10px}
+.opn-card{
+  width:min(94vw,410px);max-height:84dvh;overflow-y:auto;overscroll-behavior:contain;
+  gap:8px;padding:16px 13px 12px;border-radius:22px;
+}
+.opn-t{font-size:20px;padding-inline:34px}
+.opn-x{width:34px;height:34px;font-size:15px}
+.opn-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;direction:rtl}
+.opn-i{min-width:0;padding:7px 2px;gap:3px;border-radius:11px}
+.opn-i b{font-size:17px}.opn-i span{font-size:11px;white-space:nowrap}.opn-i small{font-size:9px;white-space:nowrap}
+.opn-note{font-size:12px;line-height:1.5;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.06)}
+.opn-v{font-size:15px;line-height:1.7;padding:6px 9px;border-radius:10px}
+.opn-src{font-size:10px;margin-top:-5px}
+.opn-ok{min-height:40px;padding:8px 16px}
+.opn-extra{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:right}
+.opn-section{min-width:0;padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.opn-section h4{margin:0 0 5px;font-size:12px;color:#ffdf8e}
+.opn-section .opn-count{font-size:10px;opacity:.8;margin-inline-start:4px}
+.opn-list{display:grid;gap:4px;font-size:11px;line-height:1.45}
+.opn-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.opn-row span:first-child{min-width:0;overflow-wrap:anywhere}
+.opn-state{white-space:nowrap;font-size:10px;color:#9ff0c3}
+.opn-state.pending{color:#ffd36b}.opn-state.missed{color:#ff9a90}
+.opn-empty{font-size:11px;opacity:.75}
+@media(max-width:360px){.opn-card{width:96vw;padding:13px 10px 10px}.opn-section{padding:7px}.opn-section h4{font-size:11px}.opn-list{font-size:10px}}
+
 .guide-btn{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 9px;font:inherit;cursor:pointer;white-space:nowrap}
 .guide-btn span{font-size:20px;color:var(--accent);line-height:1}.guide-btn small{font-size:11px}
 .guide-modal{position:fixed;inset:0;z-index:140;background:rgba(5,20,30,.62);display:grid;place-items:center;padding:12px}
@@ -869,6 +896,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <h3 class="opn-t" id="opnT">صلواتك اليوم</h3>
       <div class="opn-grid" id="opnGrid"></div>
       <div class="opn-note" id="opnNote"></div>
+      <div class="opn-extra" id="opnExtra"></div>
       <div class="opn-v" id="opnV"></div>
       <div class="opn-src" id="opnSrc"></div>
       <button class="gl-ok" id="opnOk" type="button">حسناً</button>
@@ -1463,7 +1491,16 @@ function showOpen(){
     const ic={on:'✓',bad:'✗',cur:'⏳','':'·'}, tx2={on:'صليت',bad:'فاتتك',cur:'وقتها الآن','':'لم يحن'};
     $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+NAMES[x[0]]+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
     const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
-    $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' — اقضِها وجدّد العهد مع ربك':(cur.length?'وقت '+cur[0]+' الآن، لا تؤخّرها':'ما شاء الله، محافظ على صلواتك');
+    $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur[0]+' الآن':'تابع صلواتك وحافظ عليها');
+    const taskList=(T||[]).filter(t=>!t.example);
+    const taskDone=taskList.filter(t=>t.done).length;
+    const taskRows=taskList.slice(0,3).map(t=>'<div class="opn-row"><span>'+esc(t.title)+'</span><span class="opn-state '+(t.done?'':'pending')+'">'+(t.done?'✓ تم':'لم تنجز')+'</span></div>').join('');
+    const wd=todayWd(), pd=P[todayKey()]||{}, due=(W||[]).filter(w=>w.days&&w.days.includes(wd));
+    const awDone=due.filter(w=>wDone(w,pd)).length;
+    const awRows=due.slice(0,3).map(w=>'<div class="opn-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(wDone(w,pd)?'':'pending')+'">'+(wDone(w,pd)?'✓ تم':'متبقي')+'</span></div>').join('');
+    $('#opnExtra').innerHTML=
+      '<section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+'/'+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مضافة</div>')+(taskList.length>3?'<div class="opn-empty">و '+AR(taskList.length-3)+' مهام أخرى</div>':'')+'</div></section>'+
+      '<section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+'/'+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لا توجد أوراد اليوم</div>')+(due.length>3?'<div class="opn-empty">و '+AR(due.length-3)+' أوراد أخرى</div>':'')+'</div></section>';
     const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
     if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
     $('#opn').hidden=false;
