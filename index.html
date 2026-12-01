@@ -3049,7 +3049,7 @@ let vaultThumbUrls=[];
 function releaseVaultThumbs(){vaultThumbUrls.forEach(u=>URL.revokeObjectURL(u));vaultThumbUrls=[]}
 function isLegacyVaultName(f){
   const n=(f.name||'').trim();
-  return !n || /^[a-f0-9]{18,}(?:[-_][a-f0-9]{4,})*$/i.test(n.replace(/\.[^.]+$/,''));
+  return !n || /^[a-z0-9_-]{20,}$/i.test(n.replace(/\.[^.]+$/,'')) || /^[a-f0-9]{18,}(?:[-_][a-f0-9]{4,})*$/i.test(n.replace(/\.[^.]+$/,''));
 }
 async function tidyLegacyVaultNames(files){
   const db=await fileDB();let changed=false;
@@ -3064,6 +3064,7 @@ async function tidyLegacyVaultNames(files){
   });
 }
 async function renderVaultFiles(){
+  releaseVaultThumbs();
   const el=$('#vaultPanel');let files=[],folders=[];
   try{files=await allVaultFiles();await tidyLegacyVaultNames(files);const db=await fileDB();folders=await new Promise((resolve,reject)=>{const q=db.transaction('folders','readonly').objectStore('folders').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}catch(e){el.innerHTML='<div class="vempty">مساحة حفظ الملفات غير متاحة في إصدار المتصفح الحالي.</div>';return}
   const count=$('#vaultFileCount');if(count)count.textContent=toAr(files.length)+' ملف محفوظ';
