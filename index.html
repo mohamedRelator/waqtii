@@ -679,6 +679,11 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .opn-check[aria-checked="true"]{background:#159b62;border-color:#159b62}
 .opn-check[aria-checked="true"]:after{content:"";position:absolute;left:6px;top:1px;width:7px;height:13px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .opn-check:disabled{opacity:.35;cursor:not-allowed}
+.khatm-praise{position:fixed;inset:0;z-index:120;background:rgba(7,25,34,.72);display:grid;place-items:center;padding:18px}
+.khatm-praise-card{width:min(100%,420px);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#fff8df,#e8f8ff 55%,#e9fff1);color:#183b48;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 18px 60px #0005}
+.khatm-praise-card h2{color:#147b70;margin:8px 0}.khatm-praise-card p{line-height:1.9;margin:12px 0}.khatm-praise-icon{font-size:44px}
+.time-review-label{display:block;font-weight:600;margin-top:14px;color:var(--ink)}
+#timeReviewInput{margin-top:6px;background:var(--surface)}
 </style>
 </head>
 <body>
@@ -969,6 +974,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="rd-body" id="fadlBody"></div>
   </div>
 
+  <div class="khatm-praise" id="khatmPraise" hidden role="dialog" aria-modal="true" aria-labelledby="khatmPraiseTitle"><div class="khatm-praise-card"><div class="khatm-praise-icon">📖✨</div><h2 id="khatmPraiseTitle">ما شاء الله! أسبوع من القرآن</h2><b id="khatmPraiseCount"></b><p>قال رسول الله ﷺ: «اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» — رواه مسلم.</p><p>وقال ﷺ: «خيركم من تعلم القرآن وعلمه» — رواه البخاري.</p><p>واصل ولا تستقلّ وردك؛ كل صفحة تقرؤها خطوة، وكل يوم تثابر فيه بناء لعلاقة دائمة مع كتاب الله. استعِن بالله وجدّد نيتك، واسأله القبول والثبات.</p><button class="btn primary big" id="khatmPraiseClose" type="button">الحمد لله، سأواصل</button></div></div>
   <div class="opn" id="opn" hidden role="dialog" aria-modal="true" aria-labelledby="opnT">
     <div class="opn-card">
       <button class="opn-x" id="opnX" type="button" aria-label="إغلاق">✕</button>
@@ -1961,9 +1967,11 @@ function renderTimeCard(plan,now,tom,tz){
   const leg='<ul class="tleg">'+row('var(--line)','الوقت المنقضي',total)+row(colors.prayer,'وقت الصلوات',prayer)+row(colors.done,'مهام أُنجزت',done)+row(colors.free,'وقت لم يُستثمر',waste)+'</ul>';
   const day=tom?'بكرة':'حتى الآن اليوم';
   const message=waste<=0?'<div class="twarn ok">أحسنت، استثمرت الوقت المنقضي '+day+'.</div>':'<div class="twarn '+(waste>=60?'bad':'')+'">الوقت الذي لم يُستثمر '+day+': '+dur(waste)+'. راجع يومك: هل كان راحة مقصودة، أم وقتًا مرّ دون نفع واضح؟</div>';
-  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+message+'<p class="src" style="text-align:start">الحساب يتابع الوقت من بداية يومك بعد الفجر حتى اللحظة، ويُحدّث عند إنجاز المهام. وعند نهاية اليوم يصل التقرير إلى إجمالي اليوم المنقضي.</p>';
+  const review=tom?'':((S.timeReview&&S.timeReview[key])||'');
+  el.innerHTML='<div class="tcard-main">'+svg+leg+'</div>'+message+(tom?'':'<label class="time-review-label" for="timeReviewInput">الوقت الذي لم يُستثمر راح في إيه؟ سجّل ملاحظتك لنهاية اليوم</label><textarea id="timeReviewInput" rows="2" maxlength="500" placeholder="مثلاً: تصفح طويل، تأجيل، انتظار...">'+esc(review)+'</textarea>')+'<p class="src" style="text-align:start">الحساب يتابع الوقت المنقضي من بداية يومك بعد الفجر حتى اللحظة. سجّل ملاحظتك لتراجع أين ذهب الوقت غير المستثمَر، ثم ابدأ يومك التالي بخطة أوضح.</p>';
   el.hidden=false;
 }
+$('#timeCard').addEventListener('input',e=>{if(e.target.id==='timeReviewInput'){const key=todayKey();S.timeReview=S.timeReview&&typeof S.timeReview==='object'?S.timeReview:{};S.timeReview[key]=e.target.value;saveAll();}});
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
@@ -2772,12 +2780,13 @@ function renderMonthlyKhatm(){
   $('#khatmOpen').dataset.page=String(start);$('#khatmOpen').dataset.end=String(end);
 }
 $('#khatmOpen').addEventListener('click',()=>{if(window.openMushafRange)window.openMushafRange(+$('#khatmOpen').dataset.page||1,+$('#khatmOpen').dataset.end||604);});
+$('#khatmPraiseClose').addEventListener('click',()=>$('#khatmPraise').hidden=true);
 $('#khatmDone').addEventListener('click',()=>{
   const now=new Date(), key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'), day=now.getDate();
   S.khatmDone=S.khatmDone&&typeof S.khatmDone==='object'?S.khatmDone:{};
   const a=Array.isArray(S.khatmDone[key])?S.khatmDone[key]:[];
   const wasDone=a.includes(day);S.khatmDone[key]=wasDone?a.filter(x=>x!==day):a.concat(day);
-  saveAll();renderMonthlyKhatm();if(!wasDone){const total=S.khatmDone[key].length;if(total&&total%7===0)alert('ما شاء الله! أتممت أسبوعًا من المحافظة على ورد القرآن. قال رسول الله ﷺ: «اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم. وقال ﷺ: «خيركم من تعلم القرآن وعلمه» رواه البخاري. واصل، واستعن بالله، واسأله القبول والثبات.');else toast('تقبّل الله منك، تم تسجيل ورد اليوم 🌿');}
+  saveAll();renderMonthlyKhatm();if(!wasDone){const total=S.khatmDone[key].length;S.khatmNudged=S.khatmNudged&&typeof S.khatmNudged==='object'?S.khatmNudged:{};if(total>=7&&total%7===0&&total>(S.khatmNudged[key]||0)){S.khatmNudged[key]=total;saveAll();$('#khatmPraiseCount').textContent='أتممت '+AR(total)+' يومًا من ورد القرآن';$('#khatmPraise').hidden=false;}else toast('تقبّل الله منك، تم تسجيل ورد اليوم 🌿');}
 });
 $('#awDue').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
