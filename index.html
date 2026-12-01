@@ -2696,7 +2696,7 @@ function setAw(name){
   for(const b of document.querySelectorAll('#awSub button')) b.setAttribute('aria-pressed',String(b.dataset.aw===name));
   for(const id of ['mine','adhkar','khatm']) $('#aw-'+id).hidden=id!==name;
 }
-$('#awSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAw(b.dataset.aw)});
+$('#awSub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setAw(b.dataset.aw);if(b.dataset.aw==='khatm')renderMonthlyKhatm();}});
 
 /* ---- my awrad ---- */
 const PRESETS=[
@@ -3096,7 +3096,7 @@ let fitT=null; window.addEventListener('resize',()=>{ clearTimeout(fitT); fitT=s
 async function renderQuran(){
   if(qIdx){ $('#tab-quran').innerHTML='<div class="barrow"><button class="btn" id="qBack" data-snd="back" type="button">رجوع</button><h2>فهرس السور</h2></div><div class="mxidx">'+SURA.map((s,i)=>'<button data-p="'+SP[i]+'" type="button"><b>'+toAr(i+1)+'</b>'+s+'</button>').join('')+'</div>'; return }
   if(!$('#qPage')) qShell();
-  const n=X.qp, box=$('#qPage'); $('#qGo').value=n;if(khatmQuranRange){$('#qGo').min=khatmQuranRange.start;$('#qGo').max=khatmQuranRange.end;$('#qGo').readOnly=true;$('#qNext').disabled=n>=khatmQuranRange.end;$('#qPrev').disabled=n<=khatmQuranRange.start;}else{$('#qGo').min=1;$('#qGo').max=604;$('#qGo').readOnly=false;$('#qNext').disabled=n>=604;$('#qPrev').disabled=n<=1;}
+  const n=X.qp, box=$('#qPage'); $('#qGo').value=n;if($('#qIdx'))$('#qIdx').disabled=!!khatmQuranRange;if(khatmQuranRange){$('#qGo').min=khatmQuranRange.start;$('#qGo').max=khatmQuranRange.end;$('#qGo').readOnly=true;$('#qNext').disabled=n>=khatmQuranRange.end;$('#qPrev').disabled=n<=khatmQuranRange.start;}else{$('#qGo').min=1;$('#qGo').max=604;$('#qGo').readOnly=false;$('#qNext').disabled=n>=604;$('#qPrev').disabled=n<=1;}
   box.className='mpage '+(qDir==='n'?'go-n':'go-p'); box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
   try{
     const a=await getPage(n); if(n!==X.qp) return;
