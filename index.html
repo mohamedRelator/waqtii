@@ -1819,16 +1819,24 @@ function renderRows(now,D,nx){
   const mth=METHODS[S.method]||METHODS.egypt;
   $('#calcNote').textContent='المواقيت محسوبة تلقائياً لمدينة '+D.city.name+' بطريقة '+mth.name+'. قارنها بتقويم رسمي أو بمسجدك، وعدّل الدقائق من الإعدادات لو فيه فرق.';
 }
+function taskDoneToday(t){return !!t.done&&(!t.repeatDays||!t.repeatDays.length||t.doneOn===todayKey())}
 function renderTasks(){
-  const rk={high:0,mid:1,low:2};
-  const sorted=T.map((t,i)=>({t,i})).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i).map(o=>o.t);
-  const h=sorted.map(t=>
-    '<li class="task has-start'+(t.done?' done':'')+'" data-id="'+t.id+'">'
-    +'<button class="chk" type="button" role="checkbox" aria-checked="'+!!t.done+'" aria-label="تم: '+esc(t.title)+'"></button>'
+  const rk={high:0,mid:1,low:2}, wd=todayWd();
+  const visible=T.map((t,i)=>({t,i})).filter(o=>{
+    const t=o.t;
+    if(t.repeatDays&&t.repeatDays.length)return t.repeatDays.includes(wd)&&(!t.done||t.doneOn===todayKey());
+    return true;
+  }).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i);
+  const sorted=visible.map(o=>o.t);
+  const h=sorted.map(t=>{
+    const done=taskDoneToday(t);
+    return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
+    +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+t.pri+'">'+PRI[t.pri]+'</span><span class="num">'+dur(t.hours*60)+'</span>'
     +(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
-    +(t.done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
-    +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>').join('');
+    +(done?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
+    +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
+  }).join('');
   $('#tasks').innerHTML=h;
   $('#exrow').innerHTML=T.some(t=>t.example)
     ? '<span>المهام المعلّمة «مثال» للتجربة فقط.</span><button class="linkbtn" id="clearEx" type="button">امسح الأمثلة</button>'
@@ -1952,7 +1960,7 @@ $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
-  if(e.target.closest('.chk')){ const today=todayKey(); if(t.repeatDays&&t.repeatDays.length){t.done=!(t.done&&t.doneOn===today);t.doneOn=t.done?today:null;}else{t.done=!t.done;if(t.done){t.doneOn=today;celebrate(t.title);}else delete t.doneOn;} if(t.done)celebrate(t.title); }
+  if(e.target.closest('.chk')){ const today=todayKey(); if(taskDoneToday(t)){t.done=false;delete t.doneOn;}else{t.done=true;t.doneOn=today;celebrate(t.title);} }
   else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
   else return;
   saveAll(); renderTasks(); refresh();
