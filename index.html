@@ -1486,25 +1486,28 @@ function showOpen(){
   try{
     const now=Date.now(), D=day(now); if(!D||!D.times){setTimeout(showOpen,900);return;}
     if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
-    const PD=prayerDayContext(now,D);
+    const PD=prayerDayContext(now,D), today=todayKey();
     const st=P5.map(k=>[k,prState(k,now,PD)]);
-    const ic={on:'✓',bad:'✗',cur:'⏳','':'·'}, tx2={on:'صليت',bad:'فاتتك',cur:'وقتها الآن','':'لم يحن'};
+    const ic={on:'✓',bad:'✗',cur:'◷','':'·'}, tx2={on:'صليت',bad:'فاتتك',cur:'الآن','':'لاحقًا'};
     $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+NAMES[x[0]]+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
     const miss=st.filter(x=>x[1]==='bad').length, cur=st.filter(x=>x[1]==='cur').map(x=>NAMES[x[0]]);
-    $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur[0]+' الآن':'تابع صلواتك وحافظ عليها');
-    const taskList=(T||[]).filter(t=>!t.example);
-    const taskDone=taskList.filter(t=>t.done).length;
-    const taskRows=taskList.slice(0,3).map(t=>'<div class="opn-row"><span>'+esc(t.title)+'</span><span class="opn-state '+(t.done?'':'pending')+'">'+(t.done?'✓ تم':'لم تنجز')+'</span></div>').join('');
-    const wd=todayWd(), pd=P[todayKey()]||{}, due=(W||[]).filter(w=>w.days&&w.days.includes(wd));
+    $('#opnNote').textContent=miss?'فاتتك '+AR(miss)+' صلاة — راجعها':(cur.length?'موعد '+cur.join('، ')+' الآن':'ملخص صلواتك لهذا اليوم');
+    const taskList=(T||[]).filter(t=>!t.example&&(!t.repeatDays||!t.repeatDays.length||t.repeatDays.includes(todayWd()))&&(!t.done||t.doneOn===today));
+    const taskDone=taskList.filter(t=>t.done&&t.doneOn===today).length;
+    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+'</span><span class="opn-state '+(t.done&&t.doneOn===today?'':'pending')+'">'+(t.done&&t.doneOn===today?'✓ تم':'متبقي')+'</span></div>').join('');
+    const pd=P[today]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(todayWd()));
     const awDone=due.filter(w=>wDone(w,pd)).length;
-    const awRows=due.slice(0,3).map(w=>'<div class="opn-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(wDone(w,pd)?'':'pending')+'">'+(wDone(w,pd)?'✓ تم':'متبقي')+'</span></div>').join('');
+    const awRows=due.map(w=>{
+      const n=Number(pd[w.id])||0, done=wDone(w,pd);
+      const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
+      return '<div class="opn-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></div>';
+    }).join('');
     $('#opnExtra').innerHTML=
-      '<section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+'/'+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مضافة</div>')+(taskList.length>3?'<div class="opn-empty">و '+AR(taskList.length-3)+' مهام أخرى</div>':'')+'</div></section>'+
-      '<section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+'/'+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لا توجد أوراد اليوم</div>')+(due.length>3?'<div class="opn-empty">و '+AR(due.length-3)+' أوراد أخرى</div>':'')+'</div></section>';
+      '<section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section>'+
+      '<section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section>';
     const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
     if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
-    $('#opn').hidden=false;
-    opnPending=false;
+    $('#opn').hidden=false; opnPending=false;
   }catch(e){setTimeout(showOpen,1200);}
 }
 $('#opnX').addEventListener('click',closeOpn); $('#opnOk').addEventListener('click',closeOpn);
