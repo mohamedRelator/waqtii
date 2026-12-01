@@ -547,6 +547,8 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .dsum .ok{color:#1fae6b}.dsum .bad{color:#d6453d}.dsum .cur{color:#c77700}
 .virt .prdots i.on{background:#1fae6b;border-color:#1fae6b}
 .rd .twq,.rd .twh{margin:0 0 12px}
+.summary-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.summary-btn small{font-size:11px}
+.khatm-card{display:grid;gap:11px;margin:12px 0;border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--accent) 7%,var(--surface)))}.khatm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.khatm-head h2{margin:0 0 4px;font-size:18px}.khatm-head p{margin:0}.khatm-mark{border-radius:10px;padding:6px 9px;background:var(--surface2);color:var(--accent);font-size:12px;font-weight:700;white-space:nowrap}.khatm-progress{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden}.khatm-progress-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}.khatm-stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.khatm-today{padding:12px;border-radius:12px;background:var(--surface2);line-height:1.9}.khatm-today b{color:var(--accent)}.khatm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.khatm-actions button{font-size:12px;padding-inline:8px}.khatm-card.is-done{border-color:var(--accent)}.opn-action-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;border:1px solid rgba(255,223,142,.2);border-radius:9px;background:rgba(255,255,255,.055);color:#fff;padding:8px 9px;font:inherit;font-size:12px;cursor:pointer}.opn-action-row:disabled{opacity:.55;cursor:default}.opn-action-row .opn-state{white-space:nowrap}.opn-action-row .opn-state.pending{color:#ffe09b}.opn-action-row .opn-state.missed{color:#ffaaa0}
 .opn{position:fixed;inset:0;z-index:74;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,#04120d 70%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .opn[hidden]{display:none}
 .opn-card{position:relative;width:min(92vw,360px);display:grid;gap:12px;padding:20px 16px 16px;border-radius:26px;text-align:center;color:#f4f1e6;
@@ -675,6 +677,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
   <header class="top">
     <div class="brand">ساعة صفا</div>
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small></button>
+    <button class="summary-btn" id="summaryBtn" type="button" aria-label="فتح الملخص" title="ملخص اليوم">☷ <small>الملخص</small></button>
     <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
@@ -796,6 +799,14 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     </div>
 
     <div id="aw-mine">
+      <section class="panel khatm-card" id="khatmCard" aria-labelledby="khatmTitle">
+        <div class="khatm-head"><div><h2 id="khatmTitle">ختم القرآن شهريًا</h2><p class="small" id="khatmIntro">وردك القرآني اليومي، موزّع تلقائيًا لختم القرآن خلال هذا الشهر.</p></div><span class="khatm-mark">القرآن</span></div>
+        <div class="khatm-progress"><div class="khatm-progress-fill" id="khatmProgress"></div></div>
+        <div class="khatm-stats" id="khatmStats"></div>
+        <div class="khatm-today" id="khatmToday"></div>
+        <div class="khatm-actions"><button class="btn primary" type="button" id="khatmOpen">افتح ورد اليوم في المصحف</button><button class="btn" type="button" id="khatmDone">أتممت ورد اليوم ✓</button></div>
+        <p class="small" id="khatmHint">كل يوم له جزء محدد من صفحات المصحف، وتسجيل الإنجاز محفوظ على جهازك.</p>
+      </section>
       <div class="stats" id="awStats"></div>
       <ul class="tasks" id="awDue"></ul>
 
@@ -1537,8 +1548,8 @@ $('#fadlBack').addEventListener('click',()=>{ $('#fadl').hidden=true; });
 const OPN_V=[[29,45,45],[20,14,14],[2,238,238],[23,1,2],[70,34,35],[87,14,15],[11,114,114],[4,103,103],[20,132,132]];
 function closeOpn(){ $('#opn').hidden=true; }
 let opnPending=true;
-function showOpen(){
-  if(!opnPending) return;
+function showOpen(force){
+  if(!force&&!opnPending) return;
   try{
     const now=Date.now(), D=day(now); if(!D||!D.times){setTimeout(showOpen,900);return;}
     if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
@@ -1551,15 +1562,15 @@ function showOpen(){
     const taskKey=taskDayKey(), taskWd=taskWeekday();
     const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):!t.done));
     const taskDone=taskList.filter(t=>taskDoneToday(t)).length;
-    const taskRows=taskList.map(t=>'<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>').join('');
+    const taskRows=taskList.map(t=>'<button type="button" class="opn-action-row" data-opn-task="'+esc(t.id)+'"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><span class="opn-state '+(taskDoneToday(t)?'':'pending')+'">'+(taskDoneToday(t)?'✓ تم':(t.repeatDays&&t.repeatDays.length?'متبقي اليوم':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></button>').join('');
     const pd=P[taskKey]||{}, due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
     const awDone=due.filter(w=>wDone(w,pd)).length;
     const awRows=due.map(w=>{
       const n=Number(pd[w.id])||0, done=wDone(w,pd);
       const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
-      return '<div class="opn-row"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></div>';
+      return '<button type="button" class="opn-action-row" data-opn-awrad="'+esc(w.id)+'"><span>'+esc(w.title)+'</span><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></button>';
     }).join('');
-    const prayerRows=st.map(([k,state])=>'<div class="opn-row"><span>'+esc(NAMES[k]||k)+'</span><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>').join('');
+    const prayerRows=st.map(([k,state])=>'<button type="button" class="opn-action-row" data-opn-prayer="'+k+'" data-opn-date="'+esc(PD.dateKey)+'" '+(PD.times[k]>now&&!prayedMap(PD.dateKey)[k]?'disabled':'')+'><span>'+esc(NAMES[k]||k)+'</span><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></button>').join('');
     $('#opnExtra').innerHTML=
       '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button></div>'+
       '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
@@ -1571,10 +1582,32 @@ function showOpen(){
   }catch(e){setTimeout(showOpen,1200);}
 }
 $('#opnExtra').addEventListener('click',e=>{
+  const task=e.target.closest('[data-opn-task]');
+  const aw=e.target.closest('[data-opn-awrad]');
+  const prayer=e.target.closest('[data-opn-prayer]');
   const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
+  if(task){
+    const li=Array.from($('#tasks').querySelectorAll('.task')).find(x=>x.dataset.id===task.dataset.opnTask);
+    const chk=li&&li.querySelector('.chk'); if(chk) chk.click();
+    if(!$('#opn').hidden) showOpen(true);
+    return;
+  }
+  if(aw){
+    const li=Array.from($('#awDue').querySelectorAll('.task')).find(x=>x.dataset.id===aw.dataset.opnAwrad);
+    const chk=li&&li.querySelector('.chk'); if(chk) chk.click();
+    if(!$('#opn').hidden) showOpen(true);
+    return;
+  }
+  if(prayer){
+    const b=Array.from($('#rows').querySelectorAll('.pchk')).find(x=>x.dataset.k===prayer.dataset.opnPrayer&&x.dataset.date===prayer.dataset.opnDate);
+    if(b) b.click();
+    if(!$('#opn').hidden) showOpen(true);
+    return;
+  }
   if(v){const k=v.dataset.opnView;$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=p.dataset.opnPanel!==k);$('#opnExtra').querySelector('.opn-menu').hidden=true;}
   if(b){$('#opnExtra').querySelectorAll('[data-opn-panel]').forEach(p=>p.hidden=true);$('#opnExtra').querySelector('.opn-menu').hidden=false;}
 });
+$('#summaryBtn').addEventListener('click',()=>showOpen(true));
 $('#opnX').addEventListener('click',closeOpn); $('#opnOk').addEventListener('click',closeOpn);
 $('#opn').addEventListener('click',e=>{ if(e.target.id==='opn') closeOpn(); });
 window.addEventListener('load',()=>setTimeout(showOpen,700));
@@ -2713,6 +2746,7 @@ function awRow(w,pd,off){
 }
 function daysText(w){return w.days.length===7?'كل يوم':w.days.slice().sort().map(d=>DAYN[d]).join('، ')}
 function renderAwrad(){
+  renderMonthlyKhatm();
   const pd=P[todayKey()]||{}, wd=todayWd();
   const due=W.filter(w=>w.days.includes(wd)), other=W.filter(w=>!w.days.includes(wd));
   const done=due.filter(w=>wDone(w,pd)).length;
@@ -2722,6 +2756,30 @@ function renderAwrad(){
     '<li class="task aw" data-id="'+w.id+'"><span></span><div><div class="ttitle">'+esc(w.title)+'</div><div class="tmeta"><span>'+daysText(w)+'</span>'+(w.target>0?'<span class="num">'+AR(w.target)+' مرة</span>':'')+(w.note?'<span>'+esc(w.note)+'</span>':'')+'</div></div>'
     +'<div class="awact"><button class="mini-btn" type="button" data-a="edit">تعديل</button><button class="mini-btn" type="button" data-a="del">حذف</button></div></li>').join(''):'<li class="empty" style="list-style:none">لا توجد أوراد.</li>';
 }
+function renderMonthlyKhatm(){
+  const el=$('#khatmCard'); if(!el) return;
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth()+1, day=now.getDate();
+  const days=new Date(y,m,0).getDate(), monthKey=y+'-'+String(m).padStart(2,'0');
+  S.khatmDone=S.khatmDone&&typeof S.khatmDone==='object'?S.khatmDone:{};
+  const doneDays=Array.isArray(S.khatmDone[monthKey])?S.khatmDone[monthKey]:[];
+  const start=Math.floor((day-1)*604/days)+1, end=Math.floor(day*604/days);
+  const completed=doneDays.length, pct=Math.round(completed/days*100);
+  const isDone=doneDays.includes(day);
+  $('#khatmProgress').style.width=pct+'%';
+  $('#khatmStats').innerHTML='<span>الإنجاز: <b>'+AR(completed)+' / '+AR(days)+' يوم</b></span><span>'+AR(pct)+'٪ من ختمة الشهر</span>';
+  $('#khatmToday').innerHTML='<b>ورد اليوم '+AR(day)+' من '+AR(days)+'</b><br>اقرأ من صفحة <b>'+AR(start)+'</b> إلى صفحة <b>'+AR(end)+'</b> من المصحف المدني.<br><span class="small">'+(isDone?'تم تسجيل إنجاز ورد اليوم، تقبّل الله منك.':'اقرأ الصفحات المحددة ثم سجّل إنجازك.')+'</span>';
+  $('#khatmDone').textContent=isDone?'إلغاء علامة الإنجاز':'أتممت ورد اليوم ✓';
+  el.classList.toggle('is-done',isDone);
+  $('#khatmOpen').dataset.page=String(start);
+}
+$('#khatmOpen').addEventListener('click',()=>{if(window.openMushafPage)window.openMushafPage(+$('#khatmOpen').dataset.page||1);});
+$('#khatmDone').addEventListener('click',()=>{
+  const now=new Date(), key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'), day=now.getDate();
+  S.khatmDone=S.khatmDone&&typeof S.khatmDone==='object'?S.khatmDone:{};
+  const a=Array.isArray(S.khatmDone[key])?S.khatmDone[key]:[];
+  S.khatmDone[key]=a.includes(day)?a.filter(x=>x!==day):a.concat(day);
+  saveAll(); renderMonthlyKhatm();
+});
 $('#awDue').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const w=W.find(x=>x.id===li.dataset.id); if(!w) return;
@@ -3069,6 +3127,11 @@ $('#tab-quran').addEventListener('change',e=>{ if(e.target.id==='qGo'){play('pag
 window.openMushaf=function(n){
   const p=SP[(+n||1)-1]||1;
   qIdx=false; qDir='n'; X.qp=p; saveX();
+  const b=document.querySelector('.seg [data-tab=quran]'); if(b) b.click();
+  window.scrollTo(0,0);
+};
+window.openMushafPage=function(p){
+  qIdx=false; qDir='n'; X.qp=Math.max(1,Math.min(604,Number(p)||1)); saveX();
   const b=document.querySelector('.seg [data-tab=quran]'); if(b) b.click();
   window.scrollTo(0,0);
 };
