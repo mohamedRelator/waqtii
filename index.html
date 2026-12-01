@@ -1593,7 +1593,9 @@ function renderDaySum(now,D){
   const st=P5.map(k=>[k,prState(k,now,D)]);
   const done=st.filter(x=>x[1]==='on').map(x=>NAMES[x[0]]||x[0]), missed=st.filter(x=>x[1]==='bad').map(x=>NAMES[x[0]]||x[0]), left=[], future=st.filter(x=>x[1]==='').map(x=>NAMES[x[0]]||x[0]);
   const quotes=['الصلاة صلة بينك وبين ربنا؛ كل ما تحافظ عليها، ترجع لقلبك السكينة وتفتكر إنك مش لوحدك.','كل صلاة فرصة تبدأ من جديد، وتسيب اللي شاغل قلبك وتقف بين إيدين ربنا.','الصلاة مش حمل على يومك؛ دي نور وبركة وراحة لقلبك وسط زحمة الحياة.','لما تقوم تصلي، افتكر إنك بتلبي نداء ربنا، وبتاخد خطوة تقرّبك منه.','حافظ على صلاتك في وقتها؛ دي من أعظم أبواب الثبات والطمأنينة.'];
-  const qIndex=(new Date(D.dateKey+'T00:00:00').getDate()+done.length)%quotes.length;
+  const dayPart=String(D.dateKey||'').split('-')[2], dayNum=Number(dayPart)||1;
+  const qIndex=(dayNum+done.length)%quotes.length;
+  const quote=quotes[qIndex]||quotes[0];
   const allDone=done.length===5;
   if(allDone){
     el.innerHTML='<div class="prayer-complete"><b>🌟 ما شاء الله! أتممت صلوات اليوم</b><p>الحمد لله الذي أعانك على ذكره وشكره وحسن عبادته. نسأل الله أن يتقبّل منك ويثبت قلبك.</p><p>﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾</p></div>';
@@ -1602,7 +1604,7 @@ function renderDaySum(now,D){
      +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
      +(missed.length?'<div class="ds bad">✗ فاتت الصلاة: '+missed.join('، ')+'</div>':'')
      +(future.length?'<div class="ds cur">🕒 لسه موعدها ما جاش: '+future.join('، ')+'</div>':'')
-     +'<div class="prayer-encourage">'+quotes[qIndex]+'</div><small>علّم على كل صلاة بعد ما تصليها، وربنا يتقبل منك.</small></div>';
+     +'<div class="prayer-encourage">'+quote+'</div><small>علّم على كل صلاة بعد ما تصليها، وربنا يتقبل منك.</small></div>';
   }
 }
 function nagBlocked(){ return !$('#opn').hidden||!$('#nag').hidden||!$('#virt').hidden||!$('#glory').hidden; }
