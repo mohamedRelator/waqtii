@@ -3141,17 +3141,19 @@ function khDateDiff(a,b){
   return Math.floor((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000);
 }
 function khState(){
-  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:'',done:{},weekly:[]};
+  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:'',startConfirmed:false,done:{},weekly:[]};
   S.khatma.done=S.khatma.done||{}; S.khatma.weekly=S.khatma.weekly||[];
   if(typeof S.khatma.start!=='string') S.khatma.start='';
+  if(typeof S.khatma.startConfirmed!=='boolean') S.khatma.startConfirmed=false;
   return S.khatma;
 }
-function khHasStart(k){
-  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(k&&k.start||''));
+function khValidDateKey(value){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));
   if(!m)return false;
   const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
   return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d;
 }
+function khHasStart(k){return !!(k&&k.startConfirmed===true&&khValidDateKey(k.start));}
 function khRenderDayPicker(){
   const now=todayKey(), p=now.split('-').map(Number), last=khMonthDays(now), grid=$('#khPickerGrid');
   const chosen=$('#khStartDate').value, items=[];
@@ -3191,8 +3193,9 @@ function renderKhatma(){
   if(!khHasStart(k)){
     $('#khProgressText').textContent='اختار تاريخ بداية الختمة أولًا';
     $('#khPercent').textContent='٠٪'; $('#khProgressBar').style.width='0%';
-    $('#khStartDate').value='';
-    $('#khChooseDayText').textContent='اختر يوم البداية';
+    const savedDate=khValidDateKey(k.start)?k.start:'';
+    $('#khStartDate').value=savedDate;
+    $('#khChooseDayText').textContent=savedDate?new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long'}).format(new Date(savedDate+'T12:00:00')):'اختر يوم البداية';
     $('#khTodayTitle').textContent='ابدأ ختمتك بتحديد يوم البداية';
     $('#khTodayRange').textContent='اختار اليوم من «إعداد الختمة»، ثم اضغط «حفظ البداية» لتقسيم القرآن على الأيام.';
     $('#khOpenToday').disabled=true;
@@ -3267,12 +3270,13 @@ $('#khSaveStart').addEventListener('click',()=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('اختار يوم البداية الأول');return;}
   const chosen=v.split('-').map(Number);
   if(chosen[0]!==p[0]||chosen[1]!==p[1]||chosen[2]<p[2]||chosen[2]>khMonthDays(today)){toast('اختار يومًا من الأيام المتبقية في الشهر');return;}
-  const k=khState(), hadStart=khHasStart(k);
+  const k=khState(), hadStoredDate=khValidDateKey(k.start);
   if(v!==k.start){
-    if(hadStart&&!window.confirm('تغيير بداية الختمة سيبدأ جدولًا جديدًا ويعيد عدّاد الإنجاز. هل تريد المتابعة؟'))return;
+    if(hadStoredDate&&!window.confirm('تغيير بداية الختمة سيبدأ جدولًا جديدًا ويعيد عدّاد الإنجاز. هل تريد المتابعة؟'))return;
     k.start=v;
-    if(hadStart){k.done={};k.weekly=[];}
+    if(hadStoredDate){k.done={};k.weekly=[];}
   }
+  k.startConfirmed=true;
   saveAll();$('#khDayPicker').hidden=true;renderKhatma();toast('تم حفظ بداية الختمة');
 });
 $('#khCheerClose').addEventListener('click',()=>{$('#khCheer').hidden=true});
