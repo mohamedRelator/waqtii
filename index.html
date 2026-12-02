@@ -2021,23 +2021,26 @@ function renderTimeCard(plan,now,tom,tz){
   const el=$('#timeCard'), MIN=60000;
   const total=Math.max(0,Math.round((plan.dayEnd-plan.dayStart)/MIN));
   if(tom){
-    let prayerTotal=0;
+    let prayerTotal=0,plannedTotal=0;
     for(const it of plan.items){
-      if(it.type!=='prayer')continue;
-      prayerTotal+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
+      if(it.type==='prayer'){
+        prayerTotal+=Math.max(0,Math.min(it.end,plan.dayEnd)-Math.max(it.from,plan.dayStart))/MIN;
+      }else if(it.type==='task'){
+        plannedTotal+=Math.max(0,(it.end-it.start)/MIN);
+      }
     }
+    for(const u of plan.unplaced||[]) plannedTotal+=Math.max(0,+u.rem||0);
     const available=Math.max(0,Math.round(total-prayerTotal));
+    const planned=Math.max(0,Math.round(plannedTotal));
+    const unplanned=Math.max(0,available-planned);
     el.innerHTML=
-      '<div class="time-title">محاسبة وقت بكرة</div>'+
-      '<p class="time-explain">ده توزيع وقت الغد المتوقع؛ اليوم لسه ما بدأش، لذلك مفيش وقت مستغل أو ضائع محسوب لحد الآن.</p>'+
+      '<div class="time-title">تخطيط وقت بكرة</div>'+
+      '<p class="time-explain">بكرة لسه ما بدأش؛ دي نظرة على وقتك المتاح والمهام اللي خططت لها.</p>'+
       '<div class="time-stats">'+
         '<div class="time-stat"><span>إجمالي وقتك المتاح</span><b>'+dur(available)+'</b></div>'+
-        '<div class="time-stat"><span>الوقت المستغل</span><b>'+dur(0)+'</b></div>'+
-        '<div class="time-stat waste"><span>الوقت الضائع</span><b>'+dur(0)+'</b></div>'+
-        '<div class="time-stat future"><span>الوقت المتبقي</span><b>'+dur(available)+'</b></div>'+
-      '</div>'+
-      '<div class="twarn ok">كل الوقت المتاح ما زال أمامك لتخطط له.</div>'+
-      '<p class="time-foot">سيبدأ احتساب الوقت المستغل والضائع مع بداية يوم الغد.</p>';
+        '<div class="time-stat"><span>الوقت المخطط</span><b>'+dur(planned)+'</b></div>'+
+        '<div class="time-stat future"><span>الوقت غير المخطط</span><b>'+dur(unplanned)+'</b></div>'+
+      '</div>';
     el.hidden=false;return;
   }
   if(total<=0){el.hidden=true;return;}
