@@ -744,6 +744,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 /* Improve the selected numeral only; keep the native option list intact. */
 .duration-unit select{height:52px;min-height:52px;line-height:normal;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;direction:ltr;padding:0 12px;vertical-align:middle}
+.jihad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.jihad-toolbar h3{margin:0;font-size:17px}.jihad-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.jihad-day{display:grid;place-items:center;min-height:38px;border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:12px;border:1px solid var(--line)}.jihad-day.done{background:color-mix(in srgb,var(--lo) 18%,var(--surface));border-color:var(--lo);color:var(--lo);font-weight:700}.jihad-day.missed{background:color-mix(in srgb,var(--hi) 12%,var(--surface));border-color:var(--hi);color:var(--hi)}.jihad-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:800}.jihad-day.future{opacity:.45}.jihad-question{font-weight:600;font-size:16px;margin:12px 0 4px}.jihad-answer{display:flex;gap:8px;flex-wrap:wrap}.jihad-answer .btn{flex:1}.jihad-form[hidden]{display:none!important}
 .jihad-hero{padding:18px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid var(--line);margin:12px 0}
 .jihad-hero h2{margin:3px 0 5px;color:var(--ink)}.jihad-hero p{margin:0;color:var(--ink2);font-size:13.5px}.jihad-kicker{font-size:12px;color:var(--accent);font-weight:700}
 .jihad-form h3{margin:0;font-size:17px}.jihad-reminder{display:flex;gap:8px;align-items:center;font-size:14px}.jihad-reminder input{width:18px;height:18px;accent-color:var(--accent)}
@@ -785,7 +786,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <button type="button" data-tab="tawba" aria-pressed="false">التوبة</button>
     <button type="button" data-tab="qiyam" aria-pressed="false">قيام الليل</button>
     <button type="button" data-tab="plan" aria-pressed="false">خطة اليوم</button>
-    <button type="button" data-tab="jihad" aria-pressed="false">جهاد النفس</button>
+    <button type="button" data-tab="jihad" aria-pressed="false">تحديات</button>
     <button type="button" data-tab="aw" aria-pressed="false">الأوراد</button>
     <button type="button" data-tab="quran" aria-pressed="false">المصحف</button>
     <button type="button" data-tab="vault" aria-pressed="false">الخزنة</button>
@@ -935,17 +936,16 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
   </section>
 
   <section id="tab-jihad" hidden>
-    <div class="jihad-hero"><div class="jihad-kicker">خطوة صغيرة كل يوم</div><h2>جهاد النفس</h2><p>ابدأ بهدف واضح، وتابع يومك بهدوء. التعثر لا يمحو ما سبق من محاولاتك.</p></div>
-    <form class="panel jihad-form" id="jihadForm" autocomplete="off">
+    <div class="jihad-hero"><div class="jihad-kicker">خطوة كل يوم</div><h2>تحديات</h2><p>ابدأ تحديًا وتابع التزامك يومًا بيوم.</p></div>
+    <div class="jihad-toolbar"><h3>تحدياتك</h3><button class="mini-btn go" id="jihadNewBtn" type="button">＋ تحدٍ جديد</button></div>
+    <form class="panel jihad-form" id="jihadForm" autocomplete="off" hidden>
       <h3>ابدأ تحديًا جديدًا</h3>
-      <div class="field"><label for="jihadTitle">اسم العادة أو التحدي</label><input id="jihadTitle" type="text" maxlength="100" required placeholder="مثال: تعلّم الإنجليزي أو التوقف عن عادة"></div>
-      <div class="two"><div class="field"><label for="jihadMode">نوع التحدي</label><select id="jihadMode"><option value="build">بناء عادة جديدة</option><option value="quit">التوقف عن عادة</option></select></div><div class="field"><label for="jihadDays">المدة بالأيام</label><input id="jihadDays" type="number" min="1" max="365" value="30" required></div></div>
-      <div class="two"><div class="field"><label for="jihadMetric">طريقة قياس التقدم</label><select id="jihadMetric"><option value="check">إنجاز يومي</option><option value="minutes">مدة بالدقائق</option><option value="count">عدد مرات</option></select></div><div class="field"><label for="jihadTarget">الهدف اليومي (اختياري)</label><input id="jihadTarget" type="number" min="1" max="1440" placeholder="مثال: 30"></div></div>
-      <div class="field"><label for="jihadUnit">وحدة القياس</label><input id="jihadUnit" type="text" maxlength="24" placeholder="مثال: دقيقة أو صفحة أو مرة"></div>
-      <fieldset class="field"><legend>مواعيد التذكير اليومية</legend><label class="jihad-reminder"><input id="jihadReminders" type="checkbox" checked> تفعيل التذكيرات</label><div class="two"><div class="field"><label for="jihadMorning">بداية اليوم</label><input id="jihadMorning" type="time" value="08:00"></div><div class="field"><label for="jihadEvening">مراجعة آخر اليوم</label><input id="jihadEvening" type="time" value="22:00"></div></div><small class="hint">تصل التنبيهات على الهاتف في نسخة أندرويد، حسب سماح إعدادات الإشعارات.</small></fieldset>
+      <div class="field"><label for="jihadMode">نوع العادة</label><select id="jihadMode"><option value="build">بناء عادة</option><option value="quit">التوقف عن عادة</option></select></div>
+      <div class="field"><label for="jihadTitle">اسم العادة</label><input id="jihadTitle" type="text" maxlength="100" required placeholder="مثال: تعلم اللغة الإنجليزية"></div>
+      <div class="field"><label for="jihadDays">مدة التحدي بالأيام</label><input id="jihadDays" type="number" min="1" max="365" value="30" required inputmode="numeric"></div>
       <button class="btn primary big" type="submit">ابدأ التحدي</button><div class="msg" id="jihadFormMsg" role="status"></div>
     </form>
-    <h2>تحدياتك الحالية</h2><div id="jihadChallenges"></div><div id="jihadDetail"></div>
+    <div id="jihadChallenges"></div><div id="jihadDetail"></div>
   </section>
   <section id="tab-aw" hidden>
     <div class="seg2" id="awSub">
@@ -2643,21 +2643,7 @@ try{var jr=localStorage.getItem(JIHAD_KEY);if(jr){var jp=JSON.parse(jr);if(jp&&A
 try{var kfs=Number(localStorage.getItem('waqti.kh.reader.font'));if(kfs>=16&&kfs<=36)khReaderFont=kfs;}catch(e){}
 function jihadSave(){try{localStorage.setItem(JIHAD_KEY,JSON.stringify(JIHAD_STATE));}catch(e){toast('مساحة التخزين ممتلئة؛ حاول تفريغ بعض المساحة.');}if(typeof syncNative==='function')syncNative();}
 function jihadAddAlarms(list,now){
-  try{(JIHAD_STATE.challenges||[]).forEach(function(c){
-    if(c.archived||!c.reminders||!c.reminders.enabled)return;
-    var p=String(c.startDate||'').split('-').map(Number);if(p.length!==3||!p[0])return;
-    var st=new Date(p[0],p[1]-1,p[2],0,0,0,0),today=new Date(new Date(now).getFullYear(),new Date(now).getMonth(),new Date(now).getDate(),0,0,0,0);
-    var days=Math.max(1,Math.min(365,+c.days||30)),elapsed=Math.max(0,Math.floor((today-st)/86400000));
-    var m=String(c.reminders.morning||'08:00').split(':').map(Number),v=String(c.reminders.evening||'22:00').split(':').map(Number);
-    for(var i=0;i<days-elapsed;i++){
-      var offset=elapsed+i;if(offset>=days)break;
-      var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+offset,0,0,0,0);
-      var am=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),m[0]||0,m[1]||0).getTime();
-      var pm=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),v[0]||0,v[1]||0).getTime();
-      if(am>now+60000)list.push({at:am,kind:'habit',title:'بداية يومك · '+c.title,text:'ابدأ خطوتك اليوم في تحدي «'+c.title+'». افتح رزمن وسجّل تقدمك.'});
-      if(pm>now+60000)list.push({at:pm,kind:'habit',title:'راجع يومك · '+c.title,text:'خصص دقائق لمراجعة تحدي «'+c.title+'» وسجّل ما أنجزته اليوم.'});
-    }
-  });}catch(e){}
+ try{(JIHAD_STATE.challenges||[]).forEach(function(c){if(c.archived||!c.reminders||!c.reminders.enabled)return;var p=String(c.startDate||'').split('-').map(Number);if(p.length!==3||!p[0])return;var st=new Date(p[0],p[1]-1,p[2]),today=new Date(new Date(now).getFullYear(),new Date(now).getMonth(),new Date(now).getDate()),days=Math.max(1,Math.min(365,+c.days||30)),elapsed=Math.max(0,Math.floor((today-st)/86400000));for(var i=elapsed;i<days;i++){var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i,21,45,0,0),key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');if(c.logs&&c.logs[key])continue;if(dt.getTime()>now+60000)list.push({at:dt.getTime(),kind:'habit',title:'متابعة تحديك اليومي',text:'هل أتممت تحدي «'+c.title+'» النهارده؟ افتح رزمن وسجّل إجابتك.'});}});}catch(e){}
 }
 function jihadDateKey(offset){
   var p=String(todayKey()).split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]+(offset||0)));
@@ -2665,53 +2651,25 @@ function jihadDateKey(offset){
 }
 function jihadSuccess(c,l){return !!l&&(c.mode==='quit'?l.status==='resisted':l.status==='done');}
 function jihadStreak(c){var n=0;for(var i=0;i<365;i++){if(!jihadSuccess(c,c.logs&&c.logs[jihadDateKey(-i)]))break;n++;}return n;}
-function jihadMetricOptions(mode){
-  var m=$('#jihadMetric'),t=$('#jihadTarget'),u=$('#jihadUnit');if(!m)return;
-  m.innerHTML=mode==='quit'?'<option value="status">قدرت أتجاوز اليوم أم لا</option>':'<option value="check">إنجاز يومي</option><option value="minutes">مدة بالدقائق</option><option value="count">عدد مرات</option>';
-  t.disabled=mode==='quit';if(mode==='quit'){t.value='';u.value='';u.placeholder='اختياري';}else{u.placeholder=m.value==='minutes'?'دقيقة':'صفحة أو مرة';}
-}
+function jihadDayKey(c,offset){var p=String(c.startDate||todayKey()).split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]+offset);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted');}
+function jihadStreak(c){var n=0;for(var i=0;i<365;i++){if(!jihadSuccess(c,c.logs&&c.logs[jihadDateKey({startDate:todayKey()},-i)]))break;n++;}return n;}
 function renderJihad(){
-  var active=JIHAD_STATE.challenges.filter(function(c){return !c.archived;}),list=$('#jihadChallenges'),detail=$('#jihadDetail');if(!list||!detail)return;
-  if(!jihadSelectedId||!active.some(function(c){return c.id===jihadSelectedId;}))jihadSelectedId=active.length?active[0].id:'';
-  list.innerHTML=active.length?active.map(function(c){
-    var elapsed=Math.max(1,Math.min(+c.days||30,Math.floor((Date.now()-new Date(c.startDate+'T00:00:00').getTime())/86400000)+1));
-    var done=Object.keys(c.logs||{}).filter(function(k){return jihadSuccess(c,c.logs[k]);}).length,pct=Math.min(100,Math.round(done/Math.max(1,+c.days||30)*100));
-    return '<article class="jihad-card '+(c.id===jihadSelectedId?'selected':'')+'"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><button class="mini-btn" type="button" data-jihad-select="'+c.id+'">'+(c.id===jihadSelectedId?'محدد':'متابعة')+'</button></div><div class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+toAr(c.days)+' يوم · '+toAr(elapsed)+' يوم منذ البداية</div><div class="jihad-progress"><i style="width:'+pct+'%"></i></div><div class="jihad-meta">'+toAr(done)+' يوم بتقدم مسجل · '+toAr(jihadStreak(c))+' يوم متتالي</div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+c.id+'">إنهاء/أرشفة التحدي</button></div></article>';
-  }).join(''):'<div class="empty">لسه ما بدأتش أي تحدي. اكتب هدفك واختار طريقة المتابعة، وابدأ بأول خطوة.</div>';
-  var c=active.find(function(x){return x.id===jihadSelectedId;});if(!c){detail.innerHTML='';return;}
-  var key=todayKey(),l=(c.logs||{})[key]||{},status=l.status==='done'||l.status==='resisted'?'تم تسجيل تقدم اليوم ✓':l.status==='slip'?'سجّلت تعثرًا اليوم. التعثر لا يلغي تقدمك السابق؛ راجع السبب وابدأ من جديد.':l.status==='partial'?'سجّلت تقدمًا جزئيًا اليوم.':'لسه ما سجلتش نتيجة اليوم. خذ دقيقة وراجع يومك.';
-  var actions=c.mode==='quit'
-   ?'<div class="jihad-actions"><button class="btn primary" type="button" data-jihad-action="resisted">قدرت أتجاوز اليوم ✓</button><button class="btn" type="button" data-jihad-action="slip">حصلت انتكاسة</button></div><div class="field"><label for="jihadTrigger">إيه اللي حفّز الرغبة أو صعّب عليك اليوم؟ (اختياري)</label><input id="jihadTrigger" maxlength="300" value="'+esc(l.trigger||'')+'" placeholder="مثال: ضغط، ملل، سهر، استخدام الهاتف"></div><div class="field"><label for="jihadUrge">شدة الرغبة اليوم</label><select id="jihadUrge"><option value="">لم أحدد</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'" '+(+l.urge===n?'selected':'')+'>'+toAr(n)+' من ٥</option>';}).join('')+'</select></div><div class="field"><label for="jihadHelped">إيه اللي ساعدك أو ممكن يساعدك المرة الجاية؟</label><input id="jihadHelped" maxlength="300" value="'+esc(l.helped||'')+'" placeholder="مثال: الخروج للمشي أو إبعاد الهاتف"></div>'
-   :c.metric==='check'?'<div class="jihad-actions"><button class="btn primary" type="button" data-jihad-action="done">أنجزت عادة اليوم ✓</button></div>'
-   :'<div class="field"><label for="jihadValue">ما مقدار ما أنجزته اليوم؟ '+(c.unit?'('+esc(c.unit)+')':'')+'</label><input id="jihadValue" type="number" min="0" max="100000" inputmode="decimal" value="'+(l.value==null?'':esc(l.value))+'" placeholder="اكتب الرقم"></div><button class="btn primary" type="button" data-jihad-action="value">حفظ تقدم اليوم</button><small class="hint">'+(c.target?'الهدف اليومي: '+toAr(c.target)+' '+esc(c.unit||''):'سجّل الكمية التي أنجزتها، حتى لو كانت قليلة.')+'</small>';
-  var hist='';for(var i=0;i<7;i++){var dk=jihadDateKey(-i),dl=c.logs&&c.logs[dk],lab=i===0?'اليوم':i===1?'أمس':dk,val=!dl?'لم يُسجل':dl.status==='done'?'أنجزت':dl.status==='resisted'?'تجاوزت اليوم':dl.status==='slip'?'تعثر':dl.status==='partial'?'تقدم جزئي':'—';hist+='<div class="jihad-history-row"><span>'+lab+'</span><span>'+val+(dl&&dl.value!=null?' · '+toAr(dl.value)+' '+esc(c.unit||''):'')+'</span></div>';}
-  var day=Math.max(1,Math.min(+c.days||30,Math.floor((Date.now()-new Date(c.startDate+'T00:00:00').getTime())/86400000)+1)),pct=Math.min(100,Math.round(Object.keys(c.logs||{}).filter(function(k){return jihadSuccess(c,c.logs[k]);}).length/(+c.days||30)*100));
-  detail.innerHTML='<div class="panel jihad-detail"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><span class="jihad-meta">'+(c.mode==='quit'?'توقف':'بناء')+'</span></div><div class="jihad-meta">اليوم '+toAr(day)+' من '+toAr(c.days)+' · '+toAr(jihadStreak(c))+' يوم متتالي</div><div class="jihad-progress"><i style="width:'+pct+'%"></i></div><h3>متابعة اليوم</h3><div class="jihad-status '+(l.status==='slip'?'warn':'good')+'">'+status+'</div><div class="jihad-checkin">'+actions+'<div class="field"><label for="jihadNote">مذكرتك اليوم (اختياري)</label><textarea id="jihadNote" rows="3" maxlength="2000" placeholder="اكتب اللي حسيته، الصعوبات، أو أي ملاحظة...">'+esc(l.note||'')+'</textarea></div><button class="btn" type="button" data-jihad-action="note">حفظ المذكرة</button></div><h3>آخر ٧ أيام</h3><div class="jihad-history">'+hist+'</div></div>';
+ var active=JIHAD_STATE.challenges.filter(function(c){return !c.archived;}),list=$('#jihadChallenges'),detail=$('#jihadDetail'),form=$('#jihadForm');
+ if(!list||!detail)return;if(!jihadSelectedId||!active.some(function(c){return c.id===jihadSelectedId;}))jihadSelectedId=active.length?active[0].id:'';
+ if(form)form.hidden=!!active.length;
+ list.innerHTML=active.length?active.map(function(c){var done=Object.keys(c.logs||{}).filter(function(k){return jihadSuccess(c,c.logs[k]);}).length,pct=Math.min(100,Math.round(done/Math.max(1,+c.days||30)*100));return '<article class="jihad-card '+(c.id===jihadSelectedId?'selected':'')+'"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><button class="mini-btn" type="button" data-jihad-select="'+c.id+'">متابعة</button></div><div class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+toAr(c.days)+' يوم</div><div class="jihad-progress"><i style="width:'+pct+'%"></i></div><div class="jihad-meta">'+toAr(done)+' من '+toAr(c.days)+' يوم مكتمل</div></article>';}).join(''):'<div class="empty">ابدأ أول تحدٍ من زر «تحدٍ جديد».</div>';
+ var c=active.find(function(x){return x.id===jihadSelectedId;});if(!c){detail.innerHTML='';return;}
+ var days=Math.max(1,Math.min(365,+c.days||30)),start=new Date(c.startDate+'T00:00:00'),elapsed=Math.max(1,Math.min(days,Math.floor((Date.now()-start.getTime())/86400000)+1)),offset=Math.max(0,elapsed-1),key=todayKey(),l=(c.logs||{})[key]||{},grid='';
+ for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=c.logs&&c.logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===offset?'today':i>offset?'future':'';grid+='<div class="jihad-day '+cls+'"> '+toAr(i+1)+' </div>';}
+ var msg=l.status==='done'||l.status==='resisted'?'أتممت التحدي النهارده ✓':l.status==='missed'?'سجلت إنك ما أتممتش التحدي النهارده.':'لسه ما سجلتش نتيجة النهارده.';
+ detail.innerHTML='<div class="panel jihad-detail"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><span class="jihad-meta">اليوم '+toAr(elapsed)+' من '+toAr(days)+'</span></div><div class="jihad-progress"><i style="width:'+Math.round(elapsed/days*100)+'%"></i></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">هل أتممت تحدي «'+esc(c.title)+'» النهارده؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes">أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no">لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+c.id+'">إنهاء التحدي</button></div></div>';
 }
 (function(){
- var root=$('#tab-jihad'),form=$('#jihadForm');if(!root||!form)return;
- $('#jihadMode').addEventListener('change',function(){jihadMetricOptions(this.value);});
- $('#jihadMetric').addEventListener('change',function(){var u=$('#jihadUnit');u.placeholder=this.value==='minutes'?'دقيقة':'صفحة أو مرة';});
- form.addEventListener('submit',function(e){
-  e.preventDefault();var title=$('#jihadTitle').value.trim(),mode=$('#jihadMode').value,days=Math.max(1,Math.min(365,+$('#jihadDays').value||30)),metric=$('#jihadMetric').value;
-  if(!title){$('#jihadFormMsg').textContent='اكتب اسم التحدي أولاً';return;}if(mode==='quit')metric='status';
-  var c={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title,mode:mode,days:days,metric:metric,target:Math.max(0,+$('#jihadTarget').value||0),unit:$('#jihadUnit').value.trim(),startDate:todayKey(),reminders:{enabled:$('#jihadReminders').checked,morning:$('#jihadMorning').value||'08:00',evening:$('#jihadEvening').value||'22:00'},logs:{},archived:false,created:Date.now()};
-  JIHAD_STATE.challenges.unshift(c);jihadSelectedId=c.id;jihadSave();form.reset();$('#jihadDays').value='30';$('#jihadMorning').value='08:00';$('#jihadEvening').value='22:00';$('#jihadReminders').checked=true;jihadMetricOptions('build');$('#jihadFormMsg').textContent='بدأ التحدي. خطوة واحدة كل يوم.';renderJihad();
- });
- root.addEventListener('click',function(e){
-  var b=e.target.closest('[data-jihad-select],[data-jihad-archive],[data-jihad-action]');if(!b)return;
-  if(b.dataset.jihadSelect){jihadSelectedId=b.dataset.jihadSelect;renderJihad();return;}
-  if(b.dataset.jihadArchive){var oldc=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(oldc){oldc.archived=true;jihadSave();renderJihad();}return;}
-  var c=JIHAD_STATE.challenges.find(function(x){return x.id===jihadSelectedId&&!x.archived;});if(!c)return;
-  var key=todayKey(),logs=c.logs||(c.logs={}),l=logs[key]||{},a=b.dataset.jihadAction;
-  if(a==='done'){l.status='done';}
-  else if(a==='resisted'||a==='slip'){l.status=a;l.trigger=$('#jihadTrigger').value.trim();l.urge=$('#jihadUrge').value;l.helped=$('#jihadHelped').value.trim();}
-  else if(a==='value'){var v=Number($('#jihadValue').value);if(!Number.isFinite(v)||v<0){toast('اكتب قيمة صحيحة');return;}l.value=v;l.status=(c.target>0?v>=c.target:v>0)?'done':'partial';}
-  if($('#jihadNote'))l.note=$('#jihadNote').value.trim();
-  if(c.mode==='quit'){if($('#jihadTrigger'))l.trigger=$('#jihadTrigger').value.trim();if($('#jihadUrge'))l.urge=$('#jihadUrge').value;if($('#jihadHelped'))l.helped=$('#jihadHelped').value.trim();}
-  l.updated=Date.now();logs[key]=l;jihadSave();renderJihad();
-  toast(a==='slip'?'التعثر لا يلغي تقدمك. ابدأ من جديد.':a==='note'?'تم حفظ المذكرة.':'ربنا يثبتك. تم تسجيل اليوم.');
- });
+ var root=$('#tab-jihad'),form=$('#jihadForm'),newBtn=$('#jihadNewBtn');if(!root||!form)return;
+ if(newBtn)newBtn.addEventListener('click',function(){form.hidden=false;$('#jihadTitle').focus();});
+ form.addEventListener('submit',function(e){e.preventDefault();var title=$('#jihadTitle').value.trim(),mode=$('#jihadMode').value,days=Math.max(1,Math.min(365,+$('#jihadDays').value||30));if(!title){$('#jihadFormMsg').textContent='اكتب اسم العادة أولاً';return;}var c={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title,mode:mode,days:days,metric:'check',target:0,unit:'',startDate:todayKey(),reminders:{enabled:true,evening:'21:45'},logs:{},archived:false,created:Date.now()};JIHAD_STATE.challenges.unshift(c);jihadSelectedId=c.id;jihadSave();form.reset();$('#jihadDays').value='30';form.hidden=true;renderJihad();toast('بدأ التحدي. ربنا يثبتك.');});
+ root.addEventListener('click',function(e){var b=e.target.closest('[data-jihad-select],[data-jihad-archive],[data-jihad-action]');if(!b)return;if(b.dataset.jihadSelect){jihadSelectedId=b.dataset.jihadSelect;renderJihad();return;}if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old){old.archived=true;jihadSave();renderJihad();}return;}var c=JIHAD_STATE.challenges.find(function(x){return x.id===jihadSelectedId&&!x.archived;});if(!c)return;var logs=c.logs||(c.logs={}),l=logs[todayKey()]||{},act=b.dataset.jihadAction;if(act==='yes')l.status=c.mode==='quit'?'resisted':'done';else if(act==='no')l.status='missed';else return;l.updated=Date.now();logs[todayKey()]=l;jihadSave();renderJihad();toast(act==='yes'?'عاش! تم تسجيل إنجاز اليوم.':'تم تسجيل اليوم. بكرة فرصة جديدة.');});
 })();
 
 function syncNative(){
