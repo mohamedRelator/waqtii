@@ -2069,7 +2069,7 @@ function renderPlan(now,D){
   const todayKey=taskDayKey();
   const todayTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?t.repeatDays.includes(wd):t.createdOn===todayKey
-  )&&!taskDoneToday(t)&&t.failedOn!==todayKey).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
+  )&&!taskDoneToday(t)&&t.failedOn!==todayKey&&!(t.failedDates||[]).includes(todayKey)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
   const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:todayTasks});
   const tomorrowTasks=T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)&&!taskDoneToday(t)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
   const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:tomorrowTasks}):today;
@@ -3053,12 +3053,12 @@ function endTimer(markDone,timedOut){
           if(!t.doneDates.includes(key))t.doneDates.push(key);
           t.doneMinuteDates=t.doneMinuteDates||{};t.doneMinuteDates[key]=elapsed;
           celebrate(t.title);
-        }else if(timedOut){t.failedDates=Array.isArray(t.failedDates)?t.failedDates:[];if(!t.failedDates.includes(key))t.failedDates.push(key);}
+        }else if(timedOut||M.fin){t.failedDates=Array.isArray(t.failedDates)?t.failedDates:[];if(!t.failedDates.includes(key))t.failedDates.push(key);}
       }else{
         const before=taskRemainingMinutes(t);
         t.remainingMinutes=Math.max(0,before-elapsed);
         if(markDone){t.done=true;t.doneOn=key;t.doneMinutes=elapsed;t.remainingMinutes=0;celebrate(t.title);}
-        else if(timedOut){t.remainingMinutes=0;t.failedOn=key;}
+        else if(timedOut||M.fin){t.remainingMinutes=0;t.failedOn=key;}
       }
     }
   }
@@ -3088,7 +3088,7 @@ function updateTimer(now){
 }
 $('#tmrMain').addEventListener('click',()=>{
   if(!M) return;
-  if(M.fin){ endTimer(true); return; }
+  if(M.fin){ if(M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else endTimer(false,true); return; }
   if(M.paused){ M.endAt=Date.now()+M.left; M.paused=false; }
   else { M.left=Math.max(0,M.endAt-Date.now()); M.paused=true; }
   saveAll(); updateTimer(Date.now());
@@ -3108,6 +3108,7 @@ $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now(
 
 for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
 if(M&&!M.dayKey)M.dayKey=taskDayKey();
+if(M&&M.fin&&!M.graceEndsAt)M.graceEndsAt=(M.endAt||Date.now())+5*60000;
 renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
