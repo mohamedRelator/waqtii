@@ -20,7 +20,7 @@ import android.os.Looper;
 
 /** Plays the alarm sound (the chosen adhan file, or the phone's alarm tone) and shows the notification. */
 public class AlarmService extends Service {
-    static final String CHANNEL = "waqti_alarm_silent";
+    static final String CHANNEL = "waqti_alarm_red_v2";
     static final String ACTION_STOP = "app.waqti.amana.STOP";
     private static final int NOTIF_ID = 77;
     static volatile boolean running = false;
@@ -79,10 +79,10 @@ public class AlarmService extends Service {
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setPriority(Notification.PRIORITY_MAX)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setColor(0xFFD6453D)
+                .setColor(0xFFD50000)
+                .setColorized(true)
                 .setShowWhen(true)
                 .setContentIntent(openPi)
-                .setFullScreenIntent(openPi, true)
                 .addAction(stopAction)
                 .setOngoing(true)
                 .build();
