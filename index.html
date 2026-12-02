@@ -2591,7 +2591,7 @@ function syncNative(){
       for(const k of P5) t[k]+=S.off[k]*60000;
       if(S.qiyam.on){
         const at=t.fajr-S.qiyam.lead*60000;
-        if(at>now) list.push({at:at,kind:'qiyam',title:'حان وقت قيام الليل',text:'الفجر '+fmtTime(t.fajr,c.tz)+' · قم وتوضأ وابدأ قيامك'});
+        if(at>now) list.push({at:at,kind:'qiyam',tone:'adhan',adhanAsset:'adhan/a03.mp3',title:'حان وقت قيام الليل',text:'الفجر '+fmtTime(t.fajr,c.tz)+' · قم وتوضأ وابدأ قيامك'});
       }
       for(const k of P5){
         if(!S.alerts[k]) continue;
