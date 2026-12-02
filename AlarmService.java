@@ -50,7 +50,7 @@ public class AlarmService extends Service {
         String title = intent != null ? intent.getStringExtra("title") : null;
         String text = intent != null ? intent.getStringExtra("text") : null;
         if (kind == null) kind = "prayer";
-        if (title == null || title.isEmpty()) title = "ساعة صفا";
+        if (title == null || title.isEmpty()) title = "رزمن";
         if (text == null) text = "";
 
         createChannel();
@@ -75,7 +75,7 @@ public class AlarmService extends Service {
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setSubText("ساعة صفا · تذكير الصلاة")
+                .setSubText("رزمن · تذكير الصلاة")
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setPriority(Notification.PRIORITY_MAX)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
