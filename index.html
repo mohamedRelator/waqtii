@@ -744,7 +744,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 /* Improve the selected numeral only; keep the native option list intact. */
 .duration-unit select{height:52px;min-height:52px;line-height:normal;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;direction:ltr;color:var(--ink);-webkit-text-fill-color:var(--ink);background-color:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:0 3px;vertical-align:middle;-webkit-appearance:menulist;appearance:menulist}.duration-unit select option{color:#17233b;background:#fff;font-weight:700}
-.jihad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.jihad-toolbar h3{margin:0;font-size:17px}.jihad-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.jihad-day{display:grid;place-items:center;min-height:38px;border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:12px;border:1px solid var(--line)}.jihad-day.done{background:color-mix(in srgb,var(--lo) 18%,var(--surface));border-color:var(--lo);color:var(--lo);font-weight:700}.jihad-day.missed{background:color-mix(in srgb,var(--hi) 12%,var(--surface));border-color:var(--hi);color:var(--hi)}.jihad-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:800}.jihad-day.future{opacity:.45}.jihad-question{font-weight:600;font-size:16px;margin:12px 0 4px}.jihad-answer{display:flex;gap:8px;flex-wrap:wrap}.jihad-answer .btn{flex:1}.jihad-form[hidden]{display:none!important}.jihad-card-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;border:0;background:transparent;text-align:start;cursor:pointer}.jihad-card-toggle b{font-size:17px}.jihad-card-title{display:grid;gap:2px;text-align:start}.jihad-card-body{padding-top:8px;border-top:1px solid var(--line);margin-top:10px}
+.jihad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.jihad-toolbar h3{margin:0;font-size:17px}.jihad-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.jihad-day{display:grid;place-items:center;min-height:38px;border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:12px;border:1px solid var(--line);font:inherit;font-size:12px;cursor:pointer;padding:0}.jihad-day:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.jihad-day.selected{box-shadow:0 0 0 2px var(--accent)}.jihad-day.done{background:color-mix(in srgb,var(--lo) 18%,var(--surface));border-color:var(--lo);color:var(--lo);font-weight:700}.jihad-day.missed{background:color-mix(in srgb,var(--hi) 12%,var(--surface));border-color:var(--hi);color:var(--hi)}.jihad-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:800}.jihad-day.future{opacity:.45}.jihad-question{font-weight:600;font-size:16px;margin:12px 0 4px}.jihad-answer{display:flex;gap:8px;flex-wrap:wrap}.jihad-answer .btn{flex:1}.jihad-form[hidden]{display:none!important}.jihad-card-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;border:0;background:transparent;text-align:start;cursor:pointer}.jihad-card-toggle b{font-size:17px}.jihad-card-title{display:grid;gap:2px;text-align:start}.jihad-card-body{padding-top:8px;border-top:1px solid var(--line);margin-top:10px}
 .jihad-hero{padding:18px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid var(--line);margin:12px 0}
 .jihad-hero h2{margin:3px 0 5px;color:var(--ink)}.jihad-hero p{margin:0;color:var(--ink2);font-size:13.5px}.jihad-kicker{font-size:12px;color:var(--accent);font-weight:700}
 .jihad-form h3{margin:0;font-size:17px}.jihad-reminder{display:flex;gap:8px;align-items:center;font-size:14px}.jihad-reminder input{width:18px;height:18px;accent-color:var(--accent)}
@@ -920,7 +920,8 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
         <small class="small">اترك الأيام بدون تحديد لو المهمة لمرة واحدة. المتكرر يظهر في أيامه ولا يُرحّل.</small>
       </fieldset>
       <div class="formrow">
-        <button class="btn primary" type="submit">أضف للخطة</button>
+        <button class="btn primary" id="taskSubmit" type="submit">أضف للخطة</button>
+        <button class="btn" id="taskCancelEdit" type="button" hidden>إلغاء التعديل</button>
         <span class="msg" id="formMsg" role="status"></span>
       </div>
     </form>
@@ -2150,22 +2151,22 @@ function taskCanConfirm(t){
  return taskQueueElapsedMinutes(Date.now())>=taskDoneMinutesForDay()+taskRemainingMinutes(t);
 }
 function renderTasks(){
-  const rk={high:0,mid:1,low:2}, wd=taskWeekday(), key=taskDayKey();
+  const rk={high:0,mid:1,low:2}, today=taskDayKey(), key=planDay===1?addTaskDate(today,1):today, wd=weekdayForTaskKey(key);
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
     const t=o.t;
-    if(t.example)return true;
+    if(t.example)return planDay===0;
     if(t.repeatDays&&t.repeatDays.length)return t.repeatDays.includes(wd);
     return t.createdOn===key;
   }).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i);
   const sorted=visible.map(o=>o.t);
   const h=sorted.map(t=>{
-    const done=taskDoneToday(t), failed=t.failedOn===key||(t.failedDates||[]).includes(key);
+    const done=taskDoneForKey(t,key), failed=t.failedOn===key||(t.failedDates||[]).includes(key);
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" '+(failed?'disabled':'')+' aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
     +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +((done||t.failedOn===key||(t.failedDates||[]).includes(key))?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'المؤقت جارٍ':'مؤقت (اختياري)')+'</button>')
-    +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
+    +'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
   $('#exrow').innerHTML=T.some(t=>t.example)
@@ -2328,6 +2329,7 @@ $('#rows').addEventListener('click',e=>{
 });
 
 /* planner form */
+let editingTaskId=null;
 const durationHours=$('#tDurationHours'), durationMinutes=$('#tDurationMinutes');
 durationHours.innerHTML=Array.from({length:16},(_,i)=>'<option value="'+i+'">'+i+'</option>').join('');
 durationMinutes.innerHTML=Array.from({length:60},(_,i)=>'<option value="'+i+'">'+String(i).padStart(2,'0')+'</option>').join('');
@@ -2341,13 +2343,17 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!(totalMinutes>=15&&totalMinutes<=900)){msg.textContent='المدة من 15 دقيقة إلى 15 ساعة';return}
   const hours=totalMinutes/60;
   msg.textContent='';
-  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
-  T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:taskDayKey(),createdAt:Date.now(),pri:$('input[name=pri]:checked').value});
+  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),viewKey=planDay===1?addTaskDate(taskDayKey(),1):taskDayKey(),pri=$('input[name=pri]:checked').value;
+  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
+  else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
   $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
+$('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
+  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
+  if(planDay===1&&e.target.closest('.chk')){toast('تقدر تسجل إنجاز المهمة لما ييجي يومها.');return;}
   if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
   if(e.target.closest('.chk')){
     const today=taskDayKey();
@@ -2658,7 +2664,7 @@ if(NAT){
 /* The planner opens on today by default. */
 let planDay=0;
 $('#dayChips').innerHTML=[[0,'اليوم'],[1,'بكرة']].map(([v,l])=>'<label class="chip"><input type="radio" name="planday" value="'+v+'"'+(v===planDay?' checked':'')+'><span>'+l+'</span></label>').join('');
-$('#dayChips').addEventListener('change',e=>{planDay=+e.target.value;refresh()});
+$('#dayChips').addEventListener('change',e=>{planDay=+e.target.value;editingTaskId=null;$('#taskForm').reset();durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;renderTasks();refresh()});
 
 /* install prompt (web version only) */
 {
@@ -2685,8 +2691,8 @@ let syncT=null;
 function syncSoon(){ if(!NAT) return; clearTimeout(syncT); syncT=setTimeout(syncNative,500); }
 
 /* ================= جهاد النفس: isolated, versioned local data ================= */
-var JIHAD_KEY='waqti.jihad.v1',JIHAD_STATE={challenges:[]},jihadSelectedId='',jihadFormOpen=false,khReaderFont=22;
-function jihadNum(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+var JIHAD_KEY='waqti.jihad.v1',JIHAD_STATE={challenges:[]},jihadSelectedId='',jihadActiveDayKey='',jihadFormOpen=false,khReaderFont=22;
+function jihadNum(n){var v=Number(n);if(!Number.isFinite(v))v=0;return String(Math.trunc(v)).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
 try{var jr=localStorage.getItem(JIHAD_KEY);if(jr){var jp=JSON.parse(jr);if(jp&&Array.isArray(jp.challenges))JIHAD_STATE=jp;}}catch(e){}
 try{var kfs=Number(localStorage.getItem('waqti.kh.reader.font'));if(kfs>=16&&kfs<=36)khReaderFont=kfs;}catch(e){}
 function jihadSave(){try{localStorage.setItem(JIHAD_KEY,JSON.stringify(JIHAD_STATE));}catch(e){toast('مساحة التخزين ممتلئة؛ حاول تفريغ بعض المساحة.');}if(typeof syncNative==='function')syncNative();}
@@ -2719,8 +2725,10 @@ function jihadDateKey(offset){
 function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted');}
 function jihadDayOrdinal(key){
  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||''));
- return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN;
+ if(!m)return NaN;var y=+m[1],mo=+m[2],d=+m[3],v=Date.UTC(y,mo-1,d),dt=new Date(v);
+ return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d?v:NaN;
 }
+function jihadOrdinalInRange(c,key){var a=jihadDayOrdinal(c.startDate||todayKey()),b=jihadDayOrdinal(key),days=Math.max(1,Math.min(365,Number(c.days)||30));return Number.isFinite(a)&&Number.isFinite(b)&&b>=a&&b<a+days*86400000;}
 function jihadStreak(c){
  var n=0;for(var i=0;i<365;i++){var k=jihadDayKey(c,-i);if(!jihadSuccess(c,c.logs&&c.logs[k]))break;n++;}return n;
 }
@@ -2739,11 +2747,14 @@ function renderJihad(){
  list.innerHTML=active.map(function(c){
   var days=Math.max(1,Math.min(365,Number(c.days)||30)),todayOrd=jihadDayOrdinal(todayKey()),startOrd=jihadDayOrdinal(c.startDate||todayKey());
   if(!Number.isFinite(startOrd))startOrd=todayOrd;
-  var elapsed=Math.max(1,Math.min(days,Math.floor((todayOrd-startOrd)/86400000)+1)),expanded=c.id===jihadSelectedId,logs=c.logs||{},done=Object.keys(logs).filter(function(k){return jihadSuccess(c,logs[k]);}).length,key=todayKey(),log=logs[key]||'',grid='';
-  for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===elapsed-1?'today':i>=elapsed?'future':'';grid+='<div class="jihad-day '+cls+'">'+jihadNum(i+1)+'</div>';}
-  var msg=log.status==='done'||log.status==='resisted'?'أتممت التحدي النهارده ✓':log.status==='missed'?'سجلت إنك ما أتممتش التحدي النهارده.':'لسه ما سجلتش نتيجة النهارده.';
+  var elapsedRaw=Math.floor((todayOrd-startOrd)/86400000)+1,elapsed=Math.max(1,Math.min(days,Number.isFinite(elapsedRaw)?elapsedRaw:1)),expanded=c.id===jihadSelectedId,logs=c.logs||{},done=Object.keys(logs).filter(function(k){return jihadSuccess(c,logs[k]);}).length,key=todayKey();
+  if(expanded&&(!jihadActiveDayKey||jihadOrdinalInRange(c,jihadActiveDayKey)===false))jihadActiveDayKey=key;
+  var selectedKey=expanded?jihadActiveDayKey:key,selectedLog=logs[selectedKey]||{},selectedIndex=Math.floor((jihadDayOrdinal(selectedKey)-startOrd)/86400000),grid='';
+  for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===elapsed-1?'today':i>=elapsed?'future':'',mark=dl?(jihadSuccess(c,dl)?'✓':'×'):'؟';grid+='<button class="jihad-day '+cls+(dk===selectedKey?' selected':'')+'" type="button" data-jihad-day="'+dk+'" data-jihad-id="'+esc(c.id)+'" aria-label="اليوم '+jihadNum(i+1)+'، '+(dl?(jihadSuccess(c,dl)?'مكتمل':'لم يكتمل'):'لم يُسجل')+'">'+mark+'</button>';}
+  var selectedDateLabel='اليوم '+jihadNum(Number.isFinite(selectedIndex)?selectedIndex+1:elapsed)+' · '+selectedKey;
+  var msg=selectedLog.status==='done'||selectedLog.status==='resisted'?'أتممت التحدي في هذا اليوم ✓':selectedLog.status==='missed'?'سجلت إنك ما أتممتش التحدي في هذا اليوم.':'لم تسجل نتيجة هذا اليوم بعد.';
   return '<article class="jihad-card '+(expanded?'selected':'')+'"><button class="jihad-card-toggle" type="button" data-jihad-select="'+esc(c.id)+'" aria-expanded="'+expanded+'"><span class="jihad-card-title"><b>'+esc(c.title)+'</b><span class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+jihadNum(days)+' يوم</span></span><span class="mini-btn">'+(expanded?'إخفاء التفاصيل':'متابعة')+'</span></button>'+
-   (expanded?'<div class="jihad-card-body"><div class="jihad-card-head"><b>اليوم '+jihadNum(elapsed)+' من '+jihadNum(days)+'</b><span class="jihad-meta">'+jihadNum(done)+' يوم مكتمل</span></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">هل أتممت تحدي «'+esc(c.title)+'» النهارده؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes" data-jihad-id="'+esc(c.id)+'">أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no" data-jihad-id="'+esc(c.id)+'">لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+esc(c.id)+'">إنهاء التحدي</button></div></div>':'')+'</article>';
+   (expanded?'<div class="jihad-card-body"><div class="jihad-card-head"><b>اليوم '+jihadNum(elapsed)+' من '+jihadNum(days)+'</b><span class="jihad-meta">'+jihadNum(done)+' يوم مكتمل</span></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">'+esc(selectedDateLabel)+' · هل أتممت تحدي «'+esc(c.title)+'»؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes" data-jihad-id="'+esc(c.id)+'">أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no" data-jihad-id="'+esc(c.id)+'">لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+esc(c.id)+'">إنهاء التحدي</button></div></div>':'')+'</article>';
  }).join('');
 }
 (function(){
@@ -2758,9 +2769,10 @@ function renderJihad(){
  root.addEventListener('click',function(e){
   var b=e.target.closest('[data-jihad-select],[data-jihad-archive],[data-jihad-action]');if(!b)return;
   if(b.dataset.jihadSelect){jihadSelectedId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;renderJihad();return;}
-  if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old){old.archived=true;jihadSave();renderJihad();}return;}
+  if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old&&window.confirm('هل أنت متأكد أنك تريد إنهاء التحدي؟')){old.archived=true;jihadSelectedId='';jihadActiveDayKey='';jihadSave();renderJihad();}return;}
   var c=JIHAD_STATE.challenges.find(function(x){return x.id===(b.dataset.jihadId||jihadSelectedId)&&!x.archived;});if(!c)return;
-  var logs=c.logs||(c.logs={}),key=todayKey(),log=logs[key]||{},act=b.dataset.jihadAction;
+  if(b.dataset.jihadDay){if(!jihadOrdinalInRange(c,b.dataset.jihadDay)){toast('هذا اليوم خارج مدة التحدي.');return;}jihadSelectedId=c.id;jihadActiveDayKey=b.dataset.jihadDay;renderJihad();return;}
+  var logs=c.logs||(c.logs={}),key=jihadActiveDayKey||todayKey(),log=logs[key]||{},act=b.dataset.jihadAction;
   if(act==='yes')log.status=c.mode==='quit'?'resisted':'done';else if(act==='no')log.status='missed';else return;
   log.updated=Date.now();logs[key]=log;jihadSave();renderJihad();toast(act==='yes'?'عاش! تم تسجيل إنجاز اليوم.':'تم تسجيل اليوم. بكرة فرصة جديدة.');
  });
@@ -2835,7 +2847,10 @@ function todayParts(){return ymd(cityOf().tz,Date.now())}
 function todayKey(){const p=todayParts();return p.y+'-'+p.m+'-'+p.d}
 function todayWd(){const p=todayParts();return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()}
 function taskDayKey(now=Date.now()){const D=day(now);if(!D||!D.times)return todayKey();return prayerDayContext(now,D).dateKey}
-function taskWeekday(now=Date.now()){const p=taskDayKey(now).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()}
+function addTaskDate(key,offset){const p=String(key).split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]+offset));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+function weekdayForTaskKey(key){const p=String(key).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay();}
+function taskWeekday(now=Date.now()){return weekdayForTaskKey(taskDayKey(now));}
+function taskDoneForKey(t,key){return t.repeatDays&&t.repeatDays.length?(Array.isArray(t.doneDates)?t.doneDates.includes(key):t.doneOn===key):(!!t.done&&(!t.doneOn||t.doneOn===key));}
 function pday(){const k=taskDayKey();return P[k]||(P[k]={})}
 let toastT=null;
 function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},1800)}
@@ -3641,13 +3656,10 @@ function localPage(n){
 }
 async function getPage(n){
   if(mem[n]) return mem[n];
-  const L=localPage(n); if(L) return mem[n]=L;
-  try{const r=localStorage.getItem('waqti.qp.'+n); if(r) return mem[n]=JSON.parse(r)}catch(e){}
-  const res=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani');
-  const j=await res.json();
-  const a=j.data.ayahs.map(x=>({s:x.surah.number,n:x.numberInSurah,t:x.text,j:x.juz}));
-  mem[n]=a; try{localStorage.setItem('waqti.qp.'+n,JSON.stringify(a))}catch(e){}
-  return a;
+  n=Math.max(1,Math.min(604,Math.floor(Number(n)||1)));
+  const L=localPage(n); if(Array.isArray(L)&&L.length&&L.every(x=>x&&Number.isInteger(x.s)&&Number.isInteger(x.n)&&typeof x.t==='string'&&x.t.length)) return mem[n]=L;
+  try{const r=localStorage.getItem('waqti.qp.'+n); if(r){const cached=JSON.parse(r);if(Array.isArray(cached)&&cached.length&&cached.every(x=>x&&Number.isInteger(x.s)&&Number.isInteger(x.n)&&typeof x.t==='string'&&x.t.length))return mem[n]=cached;}}catch(e){}
+  throw new Error('QURAN_LOCAL_PAGE_UNAVAILABLE_'+n);
 }
 let qDir='n', qIdx=false;
 function qShell(){
@@ -3698,8 +3710,11 @@ async function renderKhatmaReaderPage(){
   $('#khPrev').disabled=$('#khPrev2').disabled=n<=state.start;
   $('#khNext').disabled=$('#khNext2').disabled=n>=state.end;
   box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
+  let a;
+  try{a=await getPage(n);}catch(e){if(token!==khReader.token||n!==khReader.page)return;box.innerHTML='<div class="msg">تعذّر فتح صفحة المصحف من البيانات المضمّنة. أغلق القارئ وافتحه مرة أخرى، وإذا استمرت المشكلة أرسل لنا رقم الصفحة ('+toAr(n)+').<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';return;}
+  if(token!==khReader.token||n!==khReader.page)return;
   try{
-    const a=await getPage(n); if(token!==khReader.token||n!==khReader.page)return;
+    if(!Array.isArray(a)||!a.length)throw new Error('EMPTY_MUSHAF_PAGE');
     let h='';
     for(const y of a){
       let t=y.t;
