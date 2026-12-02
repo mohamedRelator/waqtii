@@ -926,11 +926,12 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       </div>
     </form>
     <p class="hint">تقدر تسجل إنجاز المهمة بعد مرور مدتها من غير ما تشغّل المؤقت؛ تشغيل المؤقت اختياري.</p>
+    <h2>مهامك</h2>
+    <div class="chips daychips" id="dayChips"></div>
     <ul class="tasks" id="tasks"></ul>
     <div class="exrow" id="exrow"></div>
 
     <h2>جدولك حول الصلوات</h2>
-    <div class="chips daychips" id="dayChips"></div>
     <div class="tcard" id="timeCard" hidden></div>
     <div class="stats" id="stats"></div>
     <ol class="tl-list" id="timeline"></ol>
@@ -2165,7 +2166,7 @@ function renderTasks(){
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" '+(failed?'disabled':'')+' aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
     +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
-    +((done||t.failedOn===key||(t.failedDates||[]).includes(key))?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'المؤقت جارٍ':'مؤقت (اختياري)')+'</button>')
+    +((done||t.failedOn===key||(t.failedDates||[]).includes(key)||planDay===1)?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'المؤقت جارٍ':'مؤقت (اختياري)')+'</button>')
     +'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
@@ -2354,7 +2355,7 @@ $('#tasks').addEventListener('click',e=>{
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
   if(planDay===1&&e.target.closest('.chk')){toast('تقدر تسجل إنجاز المهمة لما ييجي يومها.');return;}
-  if(e.target.closest('.start')){ if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
+  if(e.target.closest('.start')){ if(planDay===1){toast('المؤقت يبدأ في يوم المهمة.');return;} if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
   if(e.target.closest('.chk')){
     const today=taskDayKey();
     if(taskDoneToday(t)){
