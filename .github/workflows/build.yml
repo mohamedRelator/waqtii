@@ -45,6 +45,48 @@ jobs:
           Path("/tmp/razman-inline.js").write_text((chr(10) + ";" + chr(10)).join(scripts), encoding="utf-8")
           PY
           node --check /tmp/razman-inline.js
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          source = Path("app/src/main/assets/quran.js").read_text(encoding="utf-8")
+          match = re.search(r'window\\.QURAN=(\\[[\\s\\S]*\\]);\\s*
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waqti-amana-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+, source)
+          if not match:
+              raise SystemExit("Embedded Quran dataset was not found")
+          quran = json.loads(match.group(1))
+          pg_match = re.search(r'const PG=\\[([\\s\\S]*?)\\];', html)
+          pj_match = re.search(r'const PJ=\\[([\\s\\S]*?)\\];', html)
+          if not pg_match or not pj_match:
+              raise SystemExit("Mushaf page index is missing")
+          pg = json.loads("[" + pg_match.group(1) + "]")
+          pj = json.loads("[" + pj_match.group(1) + "]")
+          if len(quran) != 114 or len(pg) != 604 or len(pj) != 604:
+              raise SystemExit("Quran dataset or 604-page index has an invalid length")
+          for page in range(1, 605):
+              encoded = pg[page - 1]
+              surah, ayah = encoded // 1000, encoded % 1000
+              end = pg[page] if page < 604 else 115000
+              count = 0
+              while surah * 1000 + ayah < end and surah <= 114:
+                  ayahs = quran[surah - 1][1]
+                  if ayah > len(ayahs):
+                      surah, ayah = surah + 1, 1
+                      continue
+                  if not ayahs[ayah - 1]:
+                      raise SystemExit(f"Empty Quran text on page {page}")
+                  count += 1
+                  ayah += 1
+              if count == 0:
+                  raise SystemExit(f"Quran page {page} is empty")
+          print("Validated 114 surahs and all 604 offline mushaf pages") 
+          PY
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
