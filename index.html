@@ -3140,13 +3140,24 @@ function renderDashboard(now,D,nx){
     focus.push({title:'وردك التالي: '+w.title,detail:w.target>0?'أنجزت '+AR(Math.min(n,w.target))+' من '+AR(w.target)+' مرة.':'لم تسجل إتمام هذا الورد اليوم.',button:'افتح الأوراد',go:'aw'});
   }
   if(taskPending.length){
-    const t=taskPending[0];
-    focus.push({title:'مهمتك التالية: '+t.title,detail:'المتبقي '+dur(taskRemainingMinutes(t))+' · الأولوية '+(PRI[t.pri]||'متوسطة')+'.',button:'افتح خطة اليوم',go:'plan'});
+    const t=taskPending[0],sameTimer=!!(M&&String(M.id)===String(t.id)),otherTimer=!!(M&&String(M.id)!==String(t.id));
+    focus.push({title:'مهمتك التالية: '+t.title,detail:'المتبقي '+dur(taskRemainingMinutes(t))+' · الأولوية '+(PRI[t.pri]||'متوسطة')+'.',button:sameTimer?'تابع المؤقت':(otherTimer?'راجع الخطة':'ابدأ المهمة'),go:otherTimer?'plan':null,action:otherTimer?null:'start-task',taskId:t.id});
   }
-  $('#homeFocus').innerHTML=focus.length?focus.slice(0,4).map(x=>'<div class="home-focus-item"><div><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></div><button class="mini-btn go" type="button" '+(x.go?'data-home-go="'+x.go+'"':'data-home-action="'+x.action+'"')+'>'+x.button+'</button></div>').join(''):'<div class="home-empty">ما شاء الله، لا توجد التزامات مسجلة غير منجزة من الأقسام التي تتابعها الآن. راجع موعد الصلاة القادمة أو خطط لما تبقى من يومك.</div>';
+  $('#homeFocus').innerHTML=focus.length?focus.slice(0,4).map(x=>{
+    const attrs=x.go?'data-home-go="'+x.go+'"':(x.action==='start-task'?'data-home-action="start-task" data-home-task-id="'+esc(x.taskId)+'':'data-home-action="'+x.action+'"');
+    return '<div class="home-focus-item"><div><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></div><button class="mini-btn go" type="button" '+attrs+'>'+x.button+'</button></div>';
+  }).join(''):'<div class="home-empty">ما شاء الله، لا توجد التزامات مسجلة غير منجزة من الأقسام التي تتابعها الآن. راجع موعد الصلاة القادمة أو خطط لما تبقى من يومك.</div>';
 }
 $('#tab-summary').addEventListener('click',e=>{
   const b=e.target.closest('[data-home-go],[data-home-action]');if(!b)return;
+  if(b.dataset.homeAction==='start-task'){
+    const t=T.find(x=>String(x.id)===b.dataset.homeTaskId);if(!t)return;
+    if(M&&String(M.id)===String(t.id)){tmrHid=false;updateTimer(Date.now());}
+    else if(M){setTab('plan');toast('هناك مؤقت لمهمة أخرى جارٍ؛ تابع المؤقت الحالي أولًا.');}
+    else startTimer(t.id);
+    const now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));
+    window.scrollTo(0,0);return;
+  }
   if(b.dataset.homeAction==='read-khatma'){
     setTab('aw');setAw('khatma');
     const k=khState(),n=khDateDiff(k.start,todayKey())+1;
@@ -3712,7 +3723,7 @@ function renderVaultNotes(){
    +(noteFolder?'<div class="vrow"><button class="btn primary big" id="noteNew" type="button">＋ إنشاء مذكرة</button></div><div class="vrow subfolder-tools" id="noteFolderTools" hidden><input id="noteFolderName" maxlength="50" placeholder="اسم المجلد الفرعي"><button class="btn folder-create" id="noteFolderAdd" type="button">إنشاء مجلد</button></div>':'<div class="vrow"><input id="noteFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn primary" id="noteFolderAdd" type="button">＋ إنشاء مجلد</button></div>')
    +folders.map(f=>'<div class="folder-row"><button class="vf" data-note-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>فتح المجلد ←</small></button><button class="folder-delete" data-note-folder-del="'+f.id+'" type="button">'+(noteDelFolder===f.id?'تأكيد الحذف':'حذف')+'</button></div>').join('')
    +'<div id="noteEditor" class="note-editor" '+(noteEdit===null?'hidden':'')+'><input id="noteTitle" maxlength="100" placeholder="عنوان المذكرة أو البوست"><textarea id="noteBody" rows="7" maxlength="20000" placeholder="اكتب هنا واحفظ كتابتك..."></textarea><div class="formrow"><button class="btn primary" id="noteSave" type="button">حفظ المذكرة</button><button class="btn" id="noteCancel" type="button">إلغاء</button></div></div>'
-   +(notes.length?'<div class="note-list">'+notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>'<article class="note-card"><button class="note-open" data-note-open="'+n.id+'" type="button"><b>'+esc(n.title||'مذكرة بدون عنوان')+'</b><small>'+new Date(n.updated).toLocaleString('ar-EG')+'</small><span>'+esc(n.body.slice(0,150))+'</span></button><div class="note-actions"><button class="mini-btn" data-note-edit="'+n.id+'" type="button">تعديل</button><button class="mini-btn" data-note-del="'+n.id+'" type="button">حذف</button></div></article>').join('')+'</div>':'<div class="vempty">'+(noteFolder?'لا توجد مذكرات في هذا المجلد حتى الآن.':'لا توجد مذكرات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
+   +(notes.length?'<div class="note-list">'+notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>'<article class="note-card"><button class="note-open" data-note-open="'+n.id+'" type="button"><b>'+esc(n.title||'مذكرة بدون عنوان')+'</b><small>'+new Date(n.updated).toLocaleString('ar-EG')+'</small><span>'+esc(n.body.slice(0,150))+'</span></button><div class="note-actions"><button class="mini-btn" data-note-task="'+n.id+'" type="button">حوّل لمهمة</button><button class="mini-btn" data-note-edit="'+n.id+'" type="button">تعديل</button><button class="mini-btn" data-note-del="'+n.id+'" type="button">حذف</button></div></article>').join('')+'</div>':'<div class="vempty">'+(noteFolder?'لا توجد مذكرات في هذا المجلد حتى الآن.':'لا توجد مذكرات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
   if(noteEdit!==null){const n=VN.find(x=>x.id===noteEdit);$('#noteTitle').value=n?n.title:'';$('#noteBody').value=n?n.body:''}
 }
 let vaultThumbUrls=[];
@@ -3796,7 +3807,14 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('#noteNew')){noteEdit='new';renderVaultNotes();$('#noteTitle').focus()}
   else if(g('#noteCancel')){noteEdit=null;renderVaultNotes()}
   else if(g('#noteSave')){const title=$('#noteTitle').value.trim(),body=$('#noteBody').value.trim();if(!body){toast('اكتب محتوى المذكرة الأول');return}const now=Date.now();if(noteEdit&&noteEdit!=='new'){const n=VN.find(x=>x.id===noteEdit);if(n){n.title=title;n.body=body;n.updated=now}}else VN.unshift({id:uid(),title,body,created:now,updated:now,parentId:noteFolder||null});saveVN();noteEdit=null;renderVaultNotes();toast('اتحفظت المذكرة')}
-  else if(g('[data-note-edit]')){noteEdit=g('[data-note-edit]').dataset.noteEdit;renderVaultNotes()}
+  else if(g('[data-note-task]')){
+     const n=VN.find(x=>x.id===g('[data-note-task]').dataset.noteTask);if(!n)return;
+     $('#tTitle').value=(n.title||n.body||'').trim().replace(/\s+/g,' ').slice(0,80);
+     $('#tHours').value='1';$('input[name=pri][value=mid]').checked=true;
+     setTab('plan');$('#formMsg').textContent='راجع اسم المهمة ومدتها وأولويتها، ثم أضفها للخطة.';
+     $('#taskForm').scrollIntoView({behavior:'smooth',block:'center'});$('#tTitle').focus();
+   }
+   else if(g('[data-note-edit]')){noteEdit=g('[data-note-edit]').dataset.noteEdit;renderVaultNotes()}
   else if(g('[data-note-del]')){VN=VN.filter(x=>x.id!==g('[data-note-del]').dataset.noteDel);saveVN();renderVaultNotes()}
   else if(g('[data-note-open]')){const n=VN.find(x=>x.id===g('[data-note-open]').dataset.noteOpen);if(n){noteEdit=n.id;renderVaultNotes();$('#noteEditor').hidden=false}}
   else if(g('#fileBack')){fileFolder=null;renderVaultFiles()}
