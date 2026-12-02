@@ -616,7 +616,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 @keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
 @media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
-.summary-btn{min-height:38px;padding:6px 11px;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.summary-btn{min-height:38px;padding:6px 11px;margin-inline:6px;justify-self:end;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .opn-row{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(58px,auto);align-items:center;gap:8px}.opn-row>button{grid-column:2;grid-row:1}.opn-row .opn-state{grid-column:3;grid-row:1;justify-self:end}
 .opn-check{flex:0 0 34px;width:34px;height:30px;border:1px solid rgba(255,223,142,.45);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer}
 .opn-check[aria-pressed="true"]{background:#159b62;border-color:#159b62;color:#fff}
@@ -840,6 +840,19 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div class="panel qpanel">
       <div class="qrow"><span>منبه القيام</span><button class="sw" id="qOn" type="button" role="switch" aria-checked="true" aria-label="منبه القيام"></button></div>
       <div class="field"><label for="qLead">قبل الفجر بـ</label><select id="qLead"></select></div>
+      <details class="sound-subsettings qiyam-sound-settings">
+        <summary>اختيار صوت منبه قيام الليل</summary>
+        <fieldset class="field sound-choice">
+          <div class="radios" id="qiyamToneRadios"></div>
+          <div class="mu" id="qiyamMuList" role="radiogroup" aria-label="صوت منبه قيام الليل"></div>
+          <div class="formrow">
+            <label class="btn" for="qiyamAdhanFile">اختيار نغمة من الهاتف</label>
+            <input id="qiyamAdhanFile" type="file" accept="audio/*" hidden>
+            <button class="btn" id="qiyamAdhanTest" type="button">جرّب الصوت</button>
+          </div>
+          <p class="hint" id="qiyamAdhanInfo"></p>
+        </fieldset>
+      </details>
       <div class="callout">تنبيه الصفحة يعمل والصفحة مفتوحة فقط. لتصحى فعلاً والموبايل مقفول، اضبط منبه الموبايل على <b class="num" id="qPhone">—</b>.</div>
       <button class="btn primary big" id="qStart" type="button">ابدأ القيام الآن</button>
     </div>
@@ -953,7 +966,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
         <label>تاريخ بداية الختمة</label>
         <input type="hidden" id="khStartDate">
         <div class="kh-setting-row"><button type="button" class="btn kh-choose-day" id="khChooseDay"><span aria-hidden="true">▦</span><span id="khChooseDayText">اختر يوم البداية</span><span aria-hidden="true">⌄</span></button><button type="button" class="btn primary" id="khSaveStart">حفظ البداية</button></div>
-        <div class="kh-day-picker" id="khDayPicker" hidden><div class="kh-picker-title">اختار يومًا من الأيام المتبقية في الشهر</div><div class="kh-picker-grid" id="khPickerGrid"></div><small id="khPickerHint">سيبدأ توزيع الورد من اليوم الذي تختاره حتى آخر يوم في الشهر.</small></div>
+        <div class="kh-day-picker" id="khDayPicker" hidden><div class="kh-picker-title">اختار يومًا من اليوم وحتى آخر يوم في الشهر</div><div class="kh-picker-grid" id="khPickerGrid"></div><small id="khPickerHint">سيبدأ توزيع الورد من اليوم الذي تختاره حتى آخر يوم في الشهر.</small></div>
         <small>يُقسَّم القرآن تلقائيًا على الأيام من تاريخ البداية المختار حتى آخر يوم في الشهر.</small>
       </div>
       <div class="kh-week" id="khWeek" hidden></div>
@@ -1851,6 +1864,7 @@ let S=Object.assign({},DEF,saved&&saved.S);
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
+S.qiyamTone=S.qiyamTone||'adhan'; S.qiyamAdhanId=S.qiyamAdhanId||'adhan/a03.mp3';
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
 S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
 S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||''; if(!S.nagAdhan3DefaultApplied){S.nagTone='adhan';S.nagAdhanId='adhan/a03.mp3';S.nagAdhan3DefaultApplied=true;}
@@ -2456,9 +2470,9 @@ $('#guideModal').addEventListener('click',e=>{if(e.target.id==='guideModal')$('#
 
 /* Independent sound profiles: pre-prayer alert and missed-prayer reminder. */
 const ADHANS=Array.isArray(window.ADHANS)?window.ADHANS:[];
-let muAudio={prayer:null,nag:null};
-function soundField(kind){ return kind==='nag' ? {tone:'nagTone',id:'nagAdhanId'} : {tone:'preTone',id:'preAdhanId'}; }
-function soundTitle(kind){ return kind==='nag'?'تنبيه الصلاة الفائتة':'التنبيه قبل الصلاة'; }
+let muAudio={prayer:null,nag:null,qiyam:null};
+function soundField(kind){ return kind==='nag' ? {tone:'nagTone',id:'nagAdhanId'} : (kind==='qiyam'?{tone:'qiyamTone',id:'qiyamAdhanId'}:{tone:'preTone',id:'preAdhanId'}); }
+function soundTitle(kind){ return kind==='nag'?'تنبيه الصلاة الفائتة':(kind==='qiyam'?'منبه قيام الليل':'التنبيه قبل الصلاة'); }
 function stopMu(kind){
   const a=muAudio[kind];
   if(a){try{a.pause();a.currentTime=0}catch(e){}}
@@ -2466,7 +2480,7 @@ function stopMu(kind){
   const list=$('#'+kind+'MuList');
   if(list) list.querySelectorAll('[data-a="play"]').forEach(b=>{b.textContent='استمع';b.setAttribute('aria-pressed','false');});
 }
-function stopAllMu(){ stopMu('prayer'); stopMu('nag'); }
+function stopAllMu(){ stopMu('prayer'); stopMu('nag'); stopMu('qiyam'); }
 /* Stop previews only when another interactive control is activated.
    Empty/background taps must not stop playback. The preview button itself
    is handled by its own toggle logic below. */
@@ -2495,7 +2509,7 @@ function setSound(kind,tone,id){
   if(NAT){ try{NAT.setAdhanAsset(kind,id||'',id?(ADHANS.find(a=>a.f===id)||{}).n||'':'')}catch(e){} }
   saveAll(); renderMu(kind); syncTone(kind); syncSoon();
 }
-['prayer','nag'].forEach(kind=>{
+['prayer','nag','qiyam'].forEach(kind=>{
   const radios=[['chime','بيب / جرس تنبيه الهاتف'],['adhan','أذان أو نغمة أختارها']];
   $('#'+kind+'ToneRadios').innerHTML=radios.map(([v,l])=>'<label class="chip"><input type="radio" name="'+kind+'Tone" value="'+v+'"><span>'+l+'</span></label>').join('');
   $('#'+kind+'ToneRadios').addEventListener('change',e=>{
@@ -2525,7 +2539,7 @@ function setSound(kind,tone,id){
       const raw=await file.arrayBuffer(), db=await idb();
       await new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put({name:file.name,data:raw},'adhan-'+kind);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
       const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind; window['customSound_'+kind]={name:file.name,data:raw};
-      saveAll(); syncTone(kind); toast('تم حفظ النغمة لهذا التنبيه');
+      saveAll(); syncTone(kind); syncSoon(); toast('تم حفظ النغمة لهذا التنبيه');
     }catch(err){toast('تعذّر حفظ ملف الصوت');}
     e.target.value='';
   });
@@ -2545,10 +2559,10 @@ window.onAdhanPicked=(kind,name)=>{
   if(NAT){try{NAT.setAdhanAsset(kind,'','')}catch(e){}}
   saveAll(); syncTone(kind); toast('تم حفظ نغمة '+soundTitle(kind)+': '+name); syncSoon();
 };
-['prayer','nag'].forEach(async kind=>{const v=await idbGet(kind);if(v&&v.data){window['customSound_'+kind]=v;syncTone(kind);}});
+['prayer','nag','qiyam'].forEach(async kind=>{const v=await idbGet(kind);if(v&&v.data){window['customSound_'+kind]=v;syncTone(kind);}});
 if(NAT){
-  try{['prayer','nag'].forEach(kind=>{const n=NAT.getAdhanName(kind);if(n)$('#'+kind+'AdhanInfo').textContent='النغمة المخصصة: '+n;});}catch(e){}
-  ['prayer','nag'].forEach(kind=>{
+  try{['prayer','nag','qiyam'].forEach(kind=>{const n=NAT.getAdhanName(kind);if(n)$('#'+kind+'AdhanInfo').textContent='النغمة المخصصة: '+n;});}catch(e){}
+  ['prayer','nag','qiyam'].forEach(kind=>{
     document.querySelector('label[for="'+kind+'AdhanFile"]').addEventListener('click',e=>{e.preventDefault();NAT.pickAdhan(kind);});
   });
 }
@@ -2590,8 +2604,8 @@ function syncNative(){
       if(!t) continue;
       for(const k of P5) t[k]+=S.off[k]*60000;
       if(S.qiyam.on){
-        const at=t.fajr-S.qiyam.lead*60000;
-        if(at>now) list.push({at:at,kind:'qiyam',tone:'adhan',adhanAsset:'adhan/a03.mp3',title:'حان وقت قيام الليل',text:'الفجر '+fmtTime(t.fajr,c.tz)+' · قم وتوضأ وابدأ قيامك'});
+        const at=t.fajr-S.qiyam.lead*60000, qTone=S.qiyamTone||'adhan', qId=S.qiyamAdhanId||'';
+        if(at>now) list.push({at:at,kind:'qiyam',tone:qTone,adhanAsset:qId.startsWith('custom:')?'':qId,title:'حان وقت قيام الليل',text:'الفجر '+fmtTime(t.fajr,c.tz)+' · قم وتوضأ وابدأ قيامك'});
       }
       for(const k of P5){
         if(!S.alerts[k]) continue;
@@ -2602,7 +2616,7 @@ function syncNative(){
     NAG_SYNC(list,now,c,mth,base);
     if(M&&!M.paused&&!M.fin&&M.endAt>now) list.push({at:M.endAt,kind:'timer',title:'انتهى وقت: '+M.title,text:'أحسنت، أتممت جلستك'});
     list.sort((a,b)=>a.at-b.at);
-    for(const a of list){const k=a.kind==='nag'?'nag':(a.kind==='prayer'?'prayer':'');if(k){const f=soundField(k);a.tone=S[f.tone]||'chime';a.adhanAsset=(S[f.id]||'').startsWith('custom:')?'':(S[f.id]||'');}}
+    for(const a of list){const k=['nag','prayer','qiyam'].includes(a.kind)?a.kind:'';if(k){const f=soundField(k);a.tone=S[f.tone]||'chime';a.adhanAsset=(S[f.id]||'').startsWith('custom:')?'':(S[f.id]||'');}}
      NAT.setAlarms(JSON.stringify({alarms:list}));
   }catch(e){}
 }
@@ -2918,7 +2932,7 @@ function khState(){
 function khRenderDayPicker(){
   const now=todayKey(), p=now.split('-').map(Number), last=khMonthDays(now), grid=$('#khPickerGrid');
   const chosen=$('#khStartDate').value, items=[];
-  for(let d=p[2]+1;d<=last;d++){
+  for(let d=p[2];d<=last;d++){
     const key=p[0]+'-'+String(p[1]).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const date=new Date(Date.UTC(p[0],p[1]-1,d));
     const weekday=new Intl.DateTimeFormat('ar-EG',{weekday:'short',timeZone:'UTC'}).format(date);
@@ -3006,7 +3020,7 @@ $('#khSaveStart').addEventListener('click',()=>{
   const v=$('#khStartDate').value, today=todayKey(), p=today.split('-').map(Number);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('اختار يوم البداية الأول');return;}
   const chosen=v.split('-').map(Number);
-  if(chosen[0]!==p[0]||chosen[1]!==p[1]||chosen[2]<=p[2]||chosen[2]>khMonthDays(today)){toast('اختار يومًا من الأيام المتبقية في الشهر');return;}
+  if(chosen[0]!==p[0]||chosen[1]!==p[1]||chosen[2]<p[2]||chosen[2]>khMonthDays(today)){toast('اختار يومًا من الأيام المتبقية في الشهر');return;}
   const k=khState();
   if(v!==k.start){
     if(!window.confirm('تغيير بداية الختمة سيبدأ جدولًا جديدًا ويعيد عدّاد الإنجاز. هل تريد المتابعة؟'))return;
