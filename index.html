@@ -3144,7 +3144,7 @@ function renderDashboard(now,D,nx){
     focus.push({title:'مهمتك التالية: '+t.title,detail:'المتبقي '+dur(taskRemainingMinutes(t))+' · الأولوية '+(PRI[t.pri]||'متوسطة')+'.',button:sameTimer?'تابع المؤقت':(otherTimer?'راجع الخطة':'ابدأ المهمة'),go:otherTimer?'plan':null,action:otherTimer?null:'start-task',taskId:t.id});
   }
   $('#homeFocus').innerHTML=focus.length?focus.slice(0,4).map(x=>{
-    const attrs=x.go?'data-home-go="'+x.go+'"':(x.action==='start-task'?'data-home-action="start-task" data-home-task-id="'+esc(x.taskId)+'':'data-home-action="'+x.action+'"');
+    const attrs=x.go?'data-home-go="'+x.go+'"':(x.action==='start-task'?'data-home-action="start-task" data-home-task-id="'+esc(x.taskId)+'"':'data-home-action="'+x.action+'"');
     return '<div class="home-focus-item"><div><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></div><button class="mini-btn go" type="button" '+attrs+'>'+x.button+'</button></div>';
   }).join(''):'<div class="home-empty">ما شاء الله، لا توجد التزامات مسجلة غير منجزة من الأقسام التي تتابعها الآن. راجع موعد الصلاة القادمة أو خطط لما تبقى من يومك.</div>';
 }
