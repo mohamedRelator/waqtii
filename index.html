@@ -1615,11 +1615,11 @@ function renderOpenSummary(){
   $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
   const miss=st.filter(x=>x[1]==='bad').length;
   $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
-  const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?(t.repeatDays.includes(taskWd)&&!(t.failedDates||[]).includes(taskKey)):(t.createdOn===taskKey&&t.failedOn!==taskKey)));
+  const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):t.createdOn===taskKey));
   const taskDone=taskList.filter(taskDoneToday).length;
   const taskRows=taskList.map(t=>{
-    const done=taskDoneToday(t);
-    return '<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':(t.createdOn&&t.createdOn!==taskKey?' · مُرحّل من '+esc(t.createdOn):''))+'</span><button type="button" class="opn-check" data-opn-task="'+esc(t.id)+'" aria-pressed="'+done+'" aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(t.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':'pending')+'">'+(done?'✓ تم':dur(taskRemainingMinutes(t))+' متبقي')+'</span></div>';
+    const done=taskDoneToday(t), failed=t.failedOn===taskKey||(t.failedDates||[]).includes(taskKey);
+    return '<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':'')+'</span><button type="button" class="opn-check" data-opn-task="'+esc(t.id)+'" aria-pressed="'+done+'" '+(failed?'disabled':'')+' aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(t.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':(failed?'missed':'pending'))+'">'+(done?'✓ تم':(failed?'لم يتم الإنجاز':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>';
   }).join('');
   const pd=P[taskKey]||(P[taskKey]={}), due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
   const awDone=due.filter(w=>wDone(w,pd)).length;
