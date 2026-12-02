@@ -737,6 +737,10 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 @media(min-width:560px){.home-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.home-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:360px){.home-prayer{padding:14px}.home-prayer-name{font-size:23px}.home-prayer-time{font-size:28px}.home-focus-item{grid-template-columns:1fr}.home-focus-item .mini-btn{justify-self:start}}
 
+
+.duration-pickers{display:flex;gap:8px;align-items:stretch}
+.duration-unit{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;color:var(--ink2);font-size:12px}
+.duration-unit select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
 </style>
 </head>
 <body>
@@ -881,8 +885,11 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       </div>
       <div class="two">
         <div class="field">
-          <label for="tHours">كم ساعة؟</label>
-          <input id="tHours" type="number" min="0.25" max="12" step="0.25" value="1" inputmode="decimal">
+          <label>كم المدة؟</label>
+          <div class="duration-pickers">
+            <label class="duration-unit"><span>ساعات</span><select id="tDurationHours" aria-label="عدد الساعات"></select></label>
+            <label class="duration-unit"><span>دقائق</span><select id="tDurationMinutes" aria-label="عدد الدقائق"></select></label>
+          </div>
         </div>
         <fieldset class="field">
           <legend>الأولوية</legend>
@@ -2259,17 +2266,22 @@ $('#rows').addEventListener('click',e=>{
 });
 
 /* planner form */
+const durationHours=$('#tDurationHours'), durationMinutes=$('#tDurationMinutes');
+durationHours.innerHTML=Array.from({length:13},(_,i)=>'<option value="'+i+'">'+i+'</option>').join('');
+durationMinutes.innerHTML=Array.from({length:60},(_,i)=>'<option value="'+i+'">'+String(i).padStart(2,'0')+'</option>').join('');
+durationHours.value='1'; durationMinutes.value='0';
 $('#priChips').innerHTML=[['high','عالية'],['mid','متوسطة'],['low','منخفضة']].map(([v,l])=>'<label class="chip"><input type="radio" name="pri" value="'+v+'"'+(v==='mid'?' checked':'')+'><span>'+l+'</span></label>').join('');
 $('#taskForm').addEventListener('submit',e=>{
   e.preventDefault();
   const title=$('#tTitle').value.trim(), msg=$('#formMsg');
-  const hours=parseFloat($('#tHours').value);
+  const totalMinutes=(Number(durationHours.value)||0)*60+(Number(durationMinutes.value)||0);
   if(!title){msg.textContent='اكتب اسم المهمة أولاً';return}
-  if(!(hours>=0.25&&hours<=12)){msg.textContent='الساعات بين ربع ساعة و12 ساعة';return}
+  if(!(totalMinutes>=15&&totalMinutes<=720)){msg.textContent='المدة من 15 دقيقة إلى 12 ساعة';return}
+  const hours=totalMinutes/60;
   msg.textContent='';
   const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
   T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:taskDayKey(),pri:$('input[name=pri]:checked').value});
-  $('#tTitle').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
+  $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
