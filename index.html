@@ -3120,7 +3120,7 @@ function renderDashboard(now,D,nx){
   const due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(wd));
   const pd=pday(),awDone=due.filter(w=>wDone(w,pd)).length;
   const awPending=due.filter(w=>!wDone(w,pd));
-  const k=khState(),khDay=khDateDiff(k.start,key)+1,khValid=khDay>=1&&khDay<=khTotalDays(k.start);
+  const khKey=todayKey(),k=khState(),khDay=khDateDiff(k.start,khKey)+1,khValid=khDay>=1&&khDay<=khTotalDays(k.start);
   const khDone=khValid&&!!k.done[String(khDay)],khPages=khValid?khRange(khDay):null;
   const q=qiyamTarget(now,D);
   const stat=(label,value,note,go)=>'<button class="home-stat" type="button" data-home-go="'+go+'"><span class="home-stat-label">'+label+'</span><b class="home-stat-value">'+value+'</b><span class="home-stat-note">'+note+'</span></button>';
@@ -3147,7 +3147,7 @@ $('#tab-summary').addEventListener('click',e=>{
   const b=e.target.closest('[data-home-go],[data-home-action]');if(!b)return;
   if(b.dataset.homeAction==='read-khatma'){
     setTab('aw');setAw('khatma');
-    const k=khState(),n=khDateDiff(k.start,taskDayKey())+1;
+    const k=khState(),n=khDateDiff(k.start,todayKey())+1;
     if(n>=1&&n<=khTotalDays(k.start)){const r=khRange(n);if(typeof window.openKhatmaReader==='function')window.openKhatmaReader(r.start,r.end,n);}
     else toast('لا يوجد ورد محدد لليوم');
     window.scrollTo(0,0);return;
