@@ -3153,7 +3153,8 @@ $('#tab-summary').addEventListener('click',e=>{
     window.scrollTo(0,0);return;
   }
   const go=b.dataset.homeGo;
-  if(go==='adhkar'){setTab('aw');setAw('adhkar');}
+  if(go==='aw'){setTab('aw');setAw('mine');}
+  else if(go==='adhkar'){setTab('aw');setAw('adhkar');}
   else if(go==='khatma'){setTab('aw');setAw('khatma');}
   else if(go==='vault-notes'){setTab('vault');vaultSection='notes';vOpen=null;noteFolder=null;noteEdit=null;renderVault();}
   else if(go)setTab(go);
