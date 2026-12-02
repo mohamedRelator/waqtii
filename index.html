@@ -2260,7 +2260,7 @@ function renderPlan(now,D){
   const tomorrowKey=nextDate.getUTCFullYear()+'-'+String(nextDate.getUTCMonth()+1).padStart(2,'0')+'-'+String(nextDate.getUTCDate()).padStart(2,'0');
   const tomorrowTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?(t.repeatDays.includes(tomorrowWd)&&!(t.doneDates||[]).includes(tomorrowKey)):t.createdOn===tomorrowKey
-  )).filter(t=>!taskDoneToday(t)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
+  )).filter(t=>!(t.repeatDays&&t.repeatDays.length?(t.doneDates||[]).includes(tomorrowKey):(t.done&&(!t.doneOn||t.doneOn===tomorrowKey)))).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
   const tomorrow=buildPlan({times:nextTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(nextDay),tasks:tomorrowTasks});
   const plan=tom?tomorrow:today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
@@ -2717,7 +2717,7 @@ function jihadDateKey(offset){
 }
 function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted');}
 function jihadDayOrdinal(key){
- var m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(key||''));
+ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||''));
  return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN;
 }
 function jihadStreak(c){
