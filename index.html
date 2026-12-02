@@ -1615,7 +1615,7 @@ function renderOpenSummary(){
   $('#opnGrid').innerHTML=st.map(x=>'<div class="opn-i '+(x[1]||'nx')+'"><b>'+ic[x[1]]+'</b><span>'+(NAMES[x[0]]||x[0])+'</span><small>'+tx2[x[1]]+'</small></div>').join('');
   const miss=st.filter(x=>x[1]==='bad').length;
   $('#opnNote').textContent=miss?'فاتت الصلاة: '+AR(miss)+' صلاة غير مؤكدة':'ملخص صلواتك لهذا اليوم';
-  const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(taskWd):(!t.done||t.doneOn===taskKey)));
+  const taskList=(T||[]).filter(t=>!t.example&&((t.repeatDays&&t.repeatDays.length)?(t.repeatDays.includes(taskWd)&&!(t.failedDates||[]).includes(taskKey)):(t.createdOn===taskKey&&t.failedOn!==taskKey)));
   const taskDone=taskList.filter(taskDoneToday).length;
   const taskRows=taskList.map(t=>{
     const done=taskDoneToday(t);
