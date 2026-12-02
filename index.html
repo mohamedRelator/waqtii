@@ -3793,7 +3793,7 @@ async function renderKhatmaReaderPage(){
       h+=esc(t)+' <span class="an">﴿'+toAr(y.n)+'﴾</span> ';
     }
     box.innerHTML='<div id="khText">'+h+'</div><div class="pn">'+toAr(n)+'</div>'+(n===state.end?'<div class="callout" style="margin-top:14px;text-align:center">تم انتهاء وردك اليوم، تقبّل الله منك.</div>':'');
-    box.style.setProperty('--qfs',khReaderFont+'px');
+    box.style.setProperty('--kh-reader-font',khReaderFont+'px');
     box.scrollTop=0;
     const next=n<state.end?n+1:0; if(next)getPage(next).catch(()=>{});
   }catch(e){
@@ -3814,7 +3814,7 @@ window.openKhatmaReader=function(start,end,dayNo){
 };
 function closeKhatmaReader(){khReader.token++;$('#khReader').hidden=true;}
 $('#khReaderClose').addEventListener('click',closeKhatmaReader);
-$('#khFontDown').addEventListener('click',()=>{khReaderFont=Math.max(16,khReaderFont-2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--qfs',khReaderFont+'px');});
+$('#khFontDown').addEventListener('click',()=>{khReaderFont=Math.max(16,khReaderFont-2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--kh-reader-font',khReaderFont+'px');});
 $('#khFontUp').addEventListener('click',()=>{khReaderFont=Math.min(36,khReaderFont+2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--kh-reader-font',khReaderFont+'px');});
 $('#khPrev').addEventListener('click',()=>khReaderMove(-1));
 $('#khPrev2').addEventListener('click',()=>khReaderMove(-1));
