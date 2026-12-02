@@ -56,7 +56,7 @@ button:not(:disabled):active{
 .num{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 
 .top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px;padding-inline-start:92px}
-.brand{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--accent);line-height:1.1}
+.brand{display:flex;align-items:center;justify-content:flex-start;line-height:1}.brand-mark{display:block;width:58px;height:58px;object-fit:contain;border-radius:14px;flex:0 0 auto}
 .dates{font-size:12.5px;color:var(--ink2);text-align:end;line-height:1.5}
 
 .install{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:16px}
@@ -616,7 +616,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .prayer-complete b{display:block;color:var(--lo);font-size:16px}.prayer-complete p{margin:4px 0 0;color:var(--ink2);font-size:13px}
 @keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
-@media(max-width:430px){.top{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:7px}.top .dates{grid-column:1/-1;text-align:start}.guide-btn small{display:none}}
+@media(max-width:430px){.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;margin-bottom:14px;padding:0}.top .brand{grid-column:1/-1;justify-content:center}.top .brand-mark{width:76px;height:76px}.top .guide-btn,.top .help-btn,.top .summary-btn{min-width:0;width:100%;min-height:40px;margin:0;padding:6px 5px;justify-self:stretch;white-space:nowrap;font-size:12px}.top .guide-btn{display:flex;justify-content:center;gap:4px}.top .guide-btn small{display:none}.top .dates{grid-column:1/-1;text-align:center}.top .summary-btn{font-size:11.5px}}
 .summary-btn{min-height:38px;padding:6px 11px;margin-inline:6px;justify-self:end;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .opn-row{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(58px,auto);align-items:center;gap:8px}.opn-row>button{grid-column:2;grid-row:1}.opn-row .opn-state{grid-column:3;grid-row:1;justify-self:end}
 .opn-check{flex:0 0 34px;width:34px;height:30px;border:1px solid rgba(255,223,142,.45);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer}
@@ -744,7 +744,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
-    <div class="brand"><svg class="brand-mark" viewBox="0 0 108 108" width="38" height="38" aria-hidden="true"><rect x="1" y="1" width="106" height="106" rx="25" fill="#0B1735"/><path d="M17 79h22V67h17V54h17V41h18v13H83v13H66v12H17z" fill="#F2B84B"/><circle cx="42" cy="27" r="7" fill="#FFF4D9"/><path d="M38 36l12 3 10 12-7 6-9-9-8 14-9-4 10-20z" fill="#FFF4D9"/><path d="M38 53l-9 13-9 1 2 7 13-2 12-15z" fill="#FFF4D9"/><path d="M48 39l14-8 8 2-3 7-11 5z" fill="#FFF4D9"/></svg><span>رزمن</span></div>
+    <div class="brand"><img class="brand-mark" src="razman-logo.jpg" alt="رزمن"></div>
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small></button>
     <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
     <button class="summary-btn" id="summaryBtn" type="button">ملخص سريع</button>

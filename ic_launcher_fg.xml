@@ -1,23 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- A determined figure climbing a rising set of steps: the Razman mark. -->
-    <path
-        android:fillColor="#F2B84B"
-        android:pathData="M12,82 L34,82 L34,69 L52,69 L52,56 L70,56 L70,43 L94,43 L94,56 L83,56 L83,69 L65,69 L65,82 L12,82 Z" />
-    <path
-        android:fillColor="#FFF4D9"
-        android:pathData="M39,23 A7,7 0 1 0 53,23 A7,7 0 1 0 39,23 Z" />
-    <path
-        android:fillColor="#FFF4D9"
-        android:pathData="M43,33 L54,36 L64,48 L57,55 L48,45 L40,59 L31,54 L41,35 Z" />
-    <path
-        android:fillColor="#FFF4D9"
-        android:pathData="M40,52 L30,66 L19,68 L21,76 L35,73 L48,57 Z" />
-    <path
-        android:fillColor="#FFF4D9"
-        android:pathData="M53,37 L68,29 L77,32 L73,40 L61,45 Z" />
-</vector>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/razman_logo"
+    android:inset="18%" />

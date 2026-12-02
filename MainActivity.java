@@ -73,11 +73,11 @@ public class MainActivity extends Activity {
             setTurnScreenOn(true);
         }
 
-        getWindow().setStatusBarColor(Color.rgb(9, 42, 47));
-        getWindow().setNavigationBarColor(Color.rgb(9, 42, 47));
+        getWindow().setStatusBarColor(Color.rgb(11, 23, 53));
+        getWindow().setNavigationBarColor(Color.rgb(11, 23, 53));
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(9, 42, 47));
+        root.setBackgroundColor(Color.rgb(11, 23, 53));
 
         web = new WebView(this);
         web.setVisibility(View.INVISIBLE);
@@ -153,7 +153,7 @@ public class MainActivity extends Activity {
         FrameLayout screen = new FrameLayout(this);
         GradientDrawable background = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(8, 35, 42), Color.rgb(13, 86, 82), Color.rgb(10, 52, 58)});
+                new int[]{Color.rgb(7, 17, 43), Color.rgb(11, 23, 53), Color.rgb(20, 39, 78)});
         screen.setBackground(background);
 
         LinearLayout content = new LinearLayout(this);
@@ -162,20 +162,15 @@ public class MainActivity extends Activity {
         content.setPadding(dp(28), dp(24), dp(28), dp(24));
 
         FrameLayout logoFrame = new FrameLayout(this);
-        GradientDrawable logoBg = new GradientDrawable();
-        logoBg.setColor(Color.WHITE);
-        logoBg.setCornerRadius(dp(30));
-        logoBg.setStroke(dp(1), Color.argb(55, 255, 255, 255));
-        logoFrame.setBackground(logoBg);
-        logoFrame.setElevation(dp(10));
+        logoFrame.setBackgroundColor(Color.TRANSPARENT);
 
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.mipmap.ic_launcher);
+        logo.setImageResource(R.drawable.razman_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(dp(92), dp(92), Gravity.CENTER);
+        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(dp(124), dp(124), Gravity.CENTER);
         logoFrame.addView(logo, logoParams);
 
-        LinearLayout.LayoutParams logoFrameParams = new LinearLayout.LayoutParams(dp(124), dp(124));
+        LinearLayout.LayoutParams logoFrameParams = new LinearLayout.LayoutParams(dp(144), dp(144));
         logoFrameParams.bottomMargin = dp(26);
         content.addView(logoFrame, logoFrameParams);
 
