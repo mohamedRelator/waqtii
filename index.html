@@ -2646,14 +2646,16 @@ function jihadAddAlarms(list,now){
   try{(JIHAD_STATE.challenges||[]).forEach(function(c){
     if(c.archived||!c.reminders||!c.reminders.enabled)return;
     var p=String(c.startDate||'').split('-').map(Number);if(p.length!==3||!p[0])return;
-    var st=new Date(p[0],p[1]-1,p[2],0,0,0,0),days=Math.max(1,Math.min(365,+c.days||30));
+    var st=new Date(p[0],p[1]-1,p[2],0,0,0,0),today=new Date(new Date(now).getFullYear(),new Date(now).getMonth(),new Date(now).getDate(),0,0,0,0);
+    var days=Math.max(1,Math.min(365,+c.days||30)),elapsed=Math.max(0,Math.floor((today-st)/86400000));
     var m=String(c.reminders.morning||'08:00').split(':').map(Number),v=String(c.reminders.evening||'22:00').split(':').map(Number);
-    for(var d=0;d<Math.min(30,days);d++){
-      var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+d,0,0,0,0);
-      var a=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),m[0]||0,m[1]||0).getTime();
-      var b=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),v[0]||0,v[1]||0).getTime();
-      if(a>now+60000)list.push({at:a,kind:'habit',title:'بداية يومك · '+c.title,text:'ابدأ خطوتك اليوم في تحدي «'+c.title+'». افتح رزمن وسجّل تقدمك.'});
-      if(b>now+60000)list.push({at:b,kind:'habit',title:'راجع يومك · '+c.title,text:'خصص دقائق لمراجعة تحدي «'+c.title+'» وسجّل ما أنجزته اليوم.'});
+    for(var i=0;i<30;i++){
+      var offset=elapsed+i;if(offset>=days)break;
+      var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+offset,0,0,0,0);
+      var am=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),m[0]||0,m[1]||0).getTime();
+      var pm=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),v[0]||0,v[1]||0).getTime();
+      if(am>now+60000)list.push({at:am,kind:'habit',title:'بداية يومك · '+c.title,text:'ابدأ خطوتك اليوم في تحدي «'+c.title+'». افتح رزمن وسجّل تقدمك.'});
+      if(pm>now+60000)list.push({at:pm,kind:'habit',title:'راجع يومك · '+c.title,text:'خصص دقائق لمراجعة تحدي «'+c.title+'» وسجّل ما أنجزته اليوم.'});
     }
   });}catch(e){}
 }
@@ -2661,7 +2663,7 @@ function jihadDateKey(offset){
   var p=String(todayKey()).split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]+(offset||0)));
   return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 }
-function jihadSuccess(c,l){return !!l&&(c.mode==='quit'?l.status==='resisted':(l.status==='done'||l.status==='partial'));}
+function jihadSuccess(c,l){return !!l&&(c.mode==='quit'?l.status==='resisted':l.status==='done');}
 function jihadStreak(c){var n=0;for(var i=0;i<365;i++){if(!jihadSuccess(c,c.logs&&c.logs[jihadDateKey(-i)]))break;n++;}return n;}
 function jihadMetricOptions(mode){
   var m=$('#jihadMetric'),t=$('#jihadTarget'),u=$('#jihadUnit');if(!m)return;
@@ -2704,7 +2706,7 @@ function renderJihad(){
   var key=todayKey(),logs=c.logs||(c.logs={}),l=logs[key]||{},a=b.dataset.jihadAction;
   if(a==='done'){l.status='done';}
   else if(a==='resisted'||a==='slip'){l.status=a;l.trigger=$('#jihadTrigger').value.trim();l.urge=$('#jihadUrge').value;l.helped=$('#jihadHelped').value.trim();}
-  else if(a==='value'){var v=Number($('#jihadValue').value);if(!Number.isFinite(v)||v<0){toast('اكتب قيمة صحيحة');return;}l.value=v;l.status=c.target>0&&v<c.target?'partial':'done';}
+  else if(a==='value'){var v=Number($('#jihadValue').value);if(!Number.isFinite(v)||v<0){toast('اكتب قيمة صحيحة');return;}l.value=v;l.status=(c.target>0?v>=c.target:v>0)?'done':'partial';}
   if($('#jihadNote'))l.note=$('#jihadNote').value.trim();
   if(c.mode==='quit'){if($('#jihadTrigger'))l.trigger=$('#jihadTrigger').value.trim();if($('#jihadUrge'))l.urge=$('#jihadUrge').value;if($('#jihadHelped'))l.helped=$('#jihadHelped').value.trim();}
   l.updated=Date.now();logs[key]=l;jihadSave();renderJihad();
