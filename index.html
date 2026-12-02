@@ -3265,6 +3265,8 @@ window.celebrateSound=function(text){
 document.addEventListener('click',e=>{
   const el=e.target.closest('button,a,label,select,input[type=radio],input[type=checkbox],[data-snd]'); if(!el) return;
   if(el.id==='sdBtn'&&!X.snd) return;
+  if(el.id==='qNext'||el.id==='qPrev'){play('page');return;}
+  if(['khNext','khPrev','khNext2','khPrev2','qGo'].includes(el.id)) return;
   play(kindOf(el));
 },true);
 
