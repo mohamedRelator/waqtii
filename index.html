@@ -1864,7 +1864,7 @@ let S=Object.assign({},DEF,saved&&saved.S);
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
-S.qiyamTone=S.qiyamTone||'adhan'; S.qiyamAdhanId=S.qiyamAdhanId||'adhan/a03.mp3';
+S.qiyamTone=S.qiyamTone||'adhan'; if(typeof S.qiyamAdhanId!=='string') S.qiyamAdhanId='adhan/a03.mp3';
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
 S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
 S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||''; if(!S.nagAdhan3DefaultApplied){S.nagTone='adhan';S.nagAdhanId='adhan/a03.mp3';S.nagAdhan3DefaultApplied=true;}
