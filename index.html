@@ -590,7 +590,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .opn-section h4{margin:0 0 5px;font-size:12px;color:#ffdf8e}
 .opn-section .opn-count{font-size:10px;opacity:.8;margin-inline-start:4px}
 .opn-list{display:grid;gap:4px;font-size:11px;line-height:1.45}
-.opn-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.opn-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
 .opn-row span:first-child{min-width:0;overflow-wrap:anywhere}
 .opn-state{white-space:nowrap;font-size:10px;color:#9ff0c3}
 .opn-state.pending{color:#ffd36b}.opn-state.missed{color:#ff9a90}
