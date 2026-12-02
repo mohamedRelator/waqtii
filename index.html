@@ -3785,6 +3785,8 @@ async function getKhatmaPage(n){
   try{localStorage.setItem('waqti.qp.'+n,JSON.stringify(page))}catch(e){}
   return page;
 }
+let khReaderFont=22;
+try{const kfs=Number(localStorage.getItem('waqti.kh.reader.font'));if(kfs>=16&&kfs<=36)khReaderFont=kfs;}catch(e){}
 let khReader={start:1,end:1,page:1,day:1,token:0};
 async function renderKhatmaReaderPage(){
   const state=khReader, token=++state.token, n=state.page, box=$('#khPage');
