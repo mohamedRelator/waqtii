@@ -744,7 +744,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 /* Improve the selected numeral only; keep the native option list intact. */
 .duration-unit select{height:52px;min-height:52px;line-height:normal;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;direction:ltr;color:var(--ink);-webkit-text-fill-color:var(--ink);background-color:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:0 3px;vertical-align:middle;-webkit-appearance:menulist;appearance:menulist}.duration-unit select option{color:#17233b;background:#fff;font-weight:700}
-.jihad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.jihad-toolbar h3{margin:0;font-size:17px}.jihad-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.jihad-day{display:grid;place-items:center;min-height:38px;border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:12px;border:1px solid var(--line);font:inherit;font-size:12px;cursor:pointer;padding:0}.jihad-day:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.jihad-day.selected{box-shadow:0 0 0 2px var(--accent)}.jihad-day.done{background:color-mix(in srgb,var(--lo) 18%,var(--surface));border-color:var(--lo);color:var(--lo);font-weight:700}.jihad-day.missed{background:color-mix(in srgb,var(--hi) 12%,var(--surface));border-color:var(--hi);color:var(--hi)}.jihad-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:800}.jihad-day.future{opacity:.45}.jihad-question{font-weight:600;font-size:16px;margin:12px 0 4px}.jihad-answer{display:flex;gap:8px;flex-wrap:wrap}.jihad-answer .btn{flex:1}.jihad-form[hidden]{display:none!important}.jihad-card-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;border:0;background:transparent;text-align:start;cursor:pointer}.jihad-card-toggle b{font-size:17px}.jihad-card-title{display:grid;gap:2px;text-align:start}.jihad-card-body{padding-top:8px;border-top:1px solid var(--line);margin-top:10px}
+.jihad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.jihad-toolbar h3{margin:0;font-size:17px}.jihad-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.jihad-day{display:grid;place-items:center;min-height:38px;border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:12px;border:1px solid var(--line);font:inherit;font-size:12px;cursor:pointer;padding:0}.jihad-day:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.jihad-day.selected{box-shadow:0 0 0 2px var(--accent)}.jihad-day.done{background:color-mix(in srgb,var(--lo) 18%,var(--surface));border-color:var(--lo);color:var(--lo);font-weight:700}.jihad-day.missed{background:color-mix(in srgb,var(--hi) 12%,var(--surface));border-color:var(--hi);color:var(--hi)}.jihad-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:800}.jihad-day.future{opacity:.45}.jihad-day.pending{background:#fff0d6;border-color:#e69a22;color:#a85b00;font-weight:800}.jihad-day.today:not(.done):not(.missed):not(.pending){font-weight:800}.jihad-question{font-weight:600;font-size:16px;margin:12px 0 4px}.jihad-answer{display:flex;gap:8px;flex-wrap:wrap}.jihad-answer .btn{flex:1}.jihad-form[hidden]{display:none!important}.jihad-card-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;border:0;background:transparent;text-align:start;cursor:pointer}.jihad-card-toggle b{font-size:17px}.jihad-card-title{display:grid;gap:2px;text-align:start}.jihad-card-body{padding-top:8px;border-top:1px solid var(--line);margin-top:10px}
 .jihad-hero{padding:18px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid var(--line);margin:12px 0}
 .jihad-hero h2{margin:3px 0 5px;color:var(--ink)}.jihad-hero p{margin:0;color:var(--ink2);font-size:13.5px}.jihad-kicker{font-size:12px;color:var(--accent);font-weight:700}
 .jihad-form h3{margin:0;font-size:17px}.jihad-reminder{display:flex;gap:8px;align-items:center;font-size:14px}.jihad-reminder input{width:18px;height:18px;accent-color:var(--accent)}
@@ -2725,6 +2725,21 @@ function jihadDateKey(offset){
   return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 }
 function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted');}
+function jihadCutoffMs(key){
+ var m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(key||''));if(!m)return NaN;
+ var p=String(S.sleep||'22:30').split(':'),h=Number(p[0]),mi=Number(p[1]),city=cityOf();
+ if(!Number.isFinite(h)||!Number.isFinite(mi))return NaN;
+ var at=localToMs(city.tz,+m[1],+m[2],+m[3],h,mi);
+ if(h<4)at+=86400000;
+ return at-15*60000;
+}
+function jihadCanRecord(c,key,now){
+ var d=jihadDayOrdinal(key),t=jihadDayOrdinal(todayKey());
+ if(!Number.isFinite(d)||!Number.isFinite(t)||!jihadOrdinalInRange(c,key))return false;
+ if(d<t)return true;
+ if(d>t)return false;
+ var cutoff=jihadCutoffMs(key);return Number.isFinite(cutoff)&&now>=cutoff;
+}
 function jihadDayOrdinal(key){
  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||''));
  if(!m)return NaN;var y=+m[1],mo=+m[2],d=+m[3],v=Date.UTC(y,mo-1,d),dt=new Date(v);
@@ -2753,11 +2768,17 @@ function renderJihad(){
   var elapsedRaw=Math.floor((todayOrd-startOrd)/86400000)+1,elapsed=Math.max(1,Math.min(days,Number.isFinite(elapsedRaw)?elapsedRaw:1)),expanded=c.id===jihadSelectedId,logs=c.logs||{},done=Object.keys(logs).filter(function(k){return jihadSuccess(c,logs[k]);}).length,key=todayKey();
   if(expanded&&(!jihadActiveDayKey||jihadOrdinalInRange(c,jihadActiveDayKey)===false))jihadActiveDayKey=jihadDefaultDayKey(c);
   var selectedKey=expanded?jihadActiveDayKey:key,selectedLog=logs[selectedKey]||{},selectedIndex=Math.floor((jihadDayOrdinal(selectedKey)-startOrd)/86400000),grid='';
-  for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===elapsed-1?'today':i>=elapsed?'future':'',mark=dl?(jihadSuccess(c,dl)?'✓':'×'):'؟';grid+='<button class="jihad-day '+cls+(dk===selectedKey?' selected':'')+'" type="button" data-jihad-day="'+dk+'" data-jihad-id="'+esc(c.id)+'" aria-label="اليوم '+jihadNum(i+1)+'، '+(dl?(jihadSuccess(c,dl)?'مكتمل':'لم يكتمل'):'لم يُسجل')+'">'+jihadNum(i+1)+' '+mark+'</button>';}
+  for(var i=0;i<days;i++){
+   var dk=jihadDayKey(c,i),dl=logs[dk],hasLog=!!dl&&!!dl.status,canRecord=jihadCanRecord(c,dk,Date.now()),isToday=dk===todayKey();
+   var pending=!hasLog&&canRecord,cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':pending?'pending':isToday?'today':jihadDayOrdinal(dk)>todayOrd?'future':'';
+   var mark=hasLog?(jihadSuccess(c,dl)?'✓':'×'):pending?'؟':'';
+   var aria=hasLog?(jihadSuccess(c,dl)?'مكتمل':'لم يكتمل'):pending?'بانتظار تسجيل النتيجة':'لم يحن موعد التسجيل';
+   grid+='<button class="jihad-day '+cls+(dk===selectedKey?' selected':'')+'" type="button" data-jihad-day="'+dk+'" data-jihad-id="'+esc(c.id)+'" aria-label="اليوم '+jihadNum(i+1)+'، '+aria+'">'+jihadNum(i+1)+(mark?' '+mark:'')+'</button>';
+  }
   var selectedDateLabel='اليوم '+jihadNum(Number.isFinite(selectedIndex)?selectedIndex+1:elapsed)+' · '+selectedKey;
-  var msg=selectedLog.status==='done'||selectedLog.status==='resisted'?'أتممت التحدي في هذا اليوم ✓':selectedLog.status==='missed'?'سجلت إنك ما أتممتش التحدي في هذا اليوم.':'لم تسجل نتيجة هذا اليوم بعد.';
+  var selectedCanRecord=jihadCanRecord(c,selectedKey,Date.now()),msg=selectedLog.status==='done'||selectedLog.status==='resisted'?'أتممت التحدي في هذا اليوم ✓':selectedLog.status==='missed'?'سجلت إنك ما أتممتش التحدي في هذا اليوم.':selectedCanRecord?'لم تسجل نتيجة هذا اليوم بعد.':'تقدر تسجل أتممت أو لم أتمم قبل موعد نومك بربع ساعة.';
   return '<article class="jihad-card '+(expanded?'selected':'')+'"><button class="jihad-card-toggle" type="button" data-jihad-select="'+esc(c.id)+'" aria-expanded="'+expanded+'"><span class="jihad-card-title"><b>'+esc(c.title)+'</b><span class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+jihadNum(days)+' يوم</span></span><span class="mini-btn">'+(expanded?'إخفاء التفاصيل':'متابعة')+'</span></button>'+
-   (expanded?'<div class="jihad-card-body"><div class="jihad-card-head"><b>اليوم '+jihadNum(elapsed)+' من '+jihadNum(days)+'</b><span class="jihad-meta">'+jihadNum(done)+' يوم مكتمل</span></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">'+esc(selectedDateLabel)+' · هل أتممت تحدي «'+esc(c.title)+'»؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes" data-jihad-id="'+esc(c.id)+'">أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no" data-jihad-id="'+esc(c.id)+'">لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+esc(c.id)+'">إنهاء التحدي</button></div></div>':'')+'</article>';
+   (expanded?'<div class="jihad-card-body"><div class="jihad-card-head"><b>اليوم '+jihadNum(elapsed)+' من '+jihadNum(days)+'</b><span class="jihad-meta">'+jihadNum(done)+' يوم مكتمل</span></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">'+esc(selectedDateLabel)+' · هل أتممت تحدي «'+esc(c.title)+'»؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes" data-jihad-id="'+esc(c.id)+'" '+(selectedCanRecord?'':'disabled')+'>أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no" data-jihad-id="'+esc(c.id)+'" '+(selectedCanRecord?'':'disabled')+'>لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+esc(c.id)+'">إنهاء التحدي</button></div></div>':'')+'</article>';
  }).join('');
 }
 (function(){
@@ -2776,9 +2797,13 @@ function renderJihad(){
   var c=JIHAD_STATE.challenges.find(function(x){return x.id===(b.dataset.jihadId||jihadSelectedId)&&!x.archived;});if(!c)return;
   if(b.dataset.jihadDay){if(!jihadOrdinalInRange(c,b.dataset.jihadDay)){toast('هذا اليوم خارج مدة التحدي.');return;}jihadSelectedId=c.id;jihadActiveDayKey=b.dataset.jihadDay;renderJihad();return;}
   var logs=c.logs||(c.logs={}),key=jihadActiveDayKey||todayKey(),log=logs[key]||{},act=b.dataset.jihadAction;
-  if(act==='yes')log.status=c.mode==='quit'?'resisted':'done';else if(act==='no')log.status='missed';else return;
+  if(act!=='yes'&&act!=='no')return;
+  if(!jihadCanRecord(c,key,Date.now())){toast('تقدر تسجل نتيجة اليوم قبل موعد نومك بربع ساعة فقط.');return;}
+  if(act==='yes')log.status=c.mode==='quit'?'resisted':'done';else log.status='missed';
   log.updated=Date.now();logs[key]=log;jihadSave();renderJihad();toast(act==='yes'?'عاش! تم تسجيل الإنجاز.':'تم تسجيل النتيجة.');
  });
+  window.setInterval(function(){if(!document.hidden)renderJihad();},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)renderJihad();});
 })();
 function syncNative(){
   if(!NAT) return;
