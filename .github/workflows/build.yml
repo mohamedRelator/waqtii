@@ -22,13 +22,14 @@ jobs:
           mv *.java app/src/main/java/app/waqti/amana/
           mv index.html app/src/main/assets/
           mv razman-logo.jpg app/src/main/assets/
-          cp app/src/main/assets/razman-logo.jpg app/src/main/res/drawable-nodpi/razman_logo.jpg
+          mv razman-logo.png app/src/main/assets/
+          cp app/src/main/assets/razman-logo.png app/src/main/res/drawable-nodpi/razman_logo.png
           mv quran.js app/src/main/assets/
           if [ -f adhkar.js ]; then mv adhkar.js app/src/main/assets/; fi
           mv AndroidManifest.xml app/src/main/
           mv app-build.gradle app/build.gradle
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
-          mv ic_launcher_fg.xml ic_stat.xml app/src/main/res/drawable/
+          mv ic_launcher_fg.xml ic_launcher_mono.xml ic_stat.xml app/src/main/res/drawable/
           mv colors.xml app/src/main/res/values/
           mkdir -p app/src/main/assets/sounds
           if [ -f "adhan/نبيه للصلاة.mp3" ]; then cp "adhan/نبيه للصلاة.mp3" nag.mp3; fi
