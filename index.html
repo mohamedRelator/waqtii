@@ -926,7 +926,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       </div>
     </form>
     <p class="hint">تقدر تسجل إنجاز المهمة بعد مرور مدتها من غير ما تشغّل المؤقت؛ تشغيل المؤقت اختياري.</p>
-    <h2>مهامك</h2>
+    <h2 id="taskListHeading">مهام اليوم</h2>
     <div class="chips daychips" id="dayChips"></div>
     <ul class="tasks" id="tasks"></ul>
     <div class="exrow" id="exrow"></div>
@@ -2153,6 +2153,7 @@ function taskCanConfirm(t){
 }
 function renderTasks(){
   const rk={high:0,mid:1,low:2}, today=taskDayKey(), key=planDay===1?addTaskDate(today,1):today, wd=weekdayForTaskKey(key);
+  $('#taskListHeading').textContent=planDay===1?'مهام بكرة':'مهام اليوم';
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
     const t=o.t;
     if(t.example)return planDay===0;
