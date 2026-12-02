@@ -21,7 +21,7 @@ import android.os.Looper;
 /** Plays the alarm sound (the chosen adhan file, or the phone's alarm tone) and shows the notification. */
 public class AlarmService extends Service {
     static final String CHANNEL = "waqti_alarm_red_v2";
-    static final String HABIT_CHANNEL = "waqti_habit_reminders_v1";
+    static final String HABIT_CHANNEL = "waqti_challenge_reminders_v2";
     private static final int HABIT_NOTIF_ID = 78;
     static final String ACTION_STOP = "app.waqti.amana.STOP";
     private static final int NOTIF_ID = 77;
@@ -80,7 +80,7 @@ public class AlarmService extends Service {
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setSubText(habitReminder ? "رزمن · جهاد النفس" : "رزمن · تذكير الصلاة")
+                .setSubText(habitReminder ? "رزمن · تحديات" : "رزمن · تذكير الصلاة")
                 .setCategory(habitReminder ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_ALARM)
                 .setPriority(habitReminder ? Notification.PRIORITY_DEFAULT : Notification.PRIORITY_MAX)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -213,7 +213,7 @@ public class AlarmService extends Service {
         }
         if (nm.getNotificationChannel(HABIT_CHANNEL) == null) {
             NotificationChannel habit = new NotificationChannel(
-                    HABIT_CHANNEL, "تذكيرات جهاد النفس", NotificationManager.IMPORTANCE_DEFAULT);
+                    HABIT_CHANNEL, "تذكيرات التحديات", NotificationManager.IMPORTANCE_DEFAULT);
             habit.setSound(null, null);
             habit.enableVibration(false);
             habit.setVibrationPattern(new long[]{0});
