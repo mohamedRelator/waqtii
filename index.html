@@ -2649,7 +2649,7 @@ function jihadAddAlarms(list,now){
     var st=new Date(p[0],p[1]-1,p[2],0,0,0,0),today=new Date(new Date(now).getFullYear(),new Date(now).getMonth(),new Date(now).getDate(),0,0,0,0);
     var days=Math.max(1,Math.min(365,+c.days||30)),elapsed=Math.max(0,Math.floor((today-st)/86400000));
     var m=String(c.reminders.morning||'08:00').split(':').map(Number),v=String(c.reminders.evening||'22:00').split(':').map(Number);
-    for(var i=0;i<30;i++){
+    for(var i=0;i<days-elapsed;i++){
       var offset=elapsed+i;if(offset>=days)break;
       var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+offset,0,0,0,0);
       var am=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),m[0]||0,m[1]||0).getTime();
