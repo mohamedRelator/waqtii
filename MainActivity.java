@@ -329,7 +329,7 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
-        String suffix = "nag".equals(pendingAdhanKind) ? "nag" : "prayer";
+        String suffix = "nag".equals(pendingAdhanKind) ? "nag" : ("qiyam".equals(pendingAdhanKind) ? "qiyam" : "prayer");
         AlarmScheduler.prefs(this).edit()
                 .putString("adhanUri_" + suffix, uri.toString())
                 .putString("adhanName_" + suffix, name)
@@ -399,7 +399,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAdhanAsset(String kind, String path, String name) {
             try {
-                String suffix = "nag".equals(kind) ? "nag" : "prayer";
+                String suffix = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
                 SharedPreferences.Editor editor = AlarmScheduler.prefs(MainActivity.this).edit()
                         .putString("adhanAsset_" + suffix, path == null ? "" : path)
                         .putString("adhanAssetName_" + suffix, name == null ? "" : name);
@@ -426,7 +426,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void pickAdhan(String kind) {
-            pendingAdhanKind = "nag".equals(kind) ? "nag" : "prayer";
+            pendingAdhanKind = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
