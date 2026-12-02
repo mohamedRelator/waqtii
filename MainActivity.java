@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
     private static String cleanAction(Intent in) {
         if (in == null) return "";
         String a = in.getStringExtra("action");
-        if ("qiyam".equals(a) || "prayer".equals(a) || "timer".equals(a) || "nag".equals(a)) return a;
+        if ("qiyam".equals(a) || "prayer".equals(a) || "timer".equals(a) || "nag".equals(a) || "habit".equals(a)) return a;
         return "";
     }
 
