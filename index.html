@@ -6,30 +6,31 @@
 <title>رزمن</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d9488">
+<meta name="theme-color" content="#0B1735">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;600;700&display=swap">
 <style>
 /* Layout: one phone-first column. A sun-arc hero for the next prayer, the day's prayers as hairline rows with bell switches, then a planner whose timeline flows around the prayer blocks. */
 :root{
-  --bg:#eef8f5; --surface:#ffffff; --surface2:#dcf1ec; --ink:#12302e; --ink2:#4a6b69; --line:#c9e4dd;
-  --accent:#0d9488; --on-accent:#ffffff; --sun:#f08a1c;
-  --hi:#d64545; --mid:#c77700; --lo:#16915f;
-  --c1:#7c5cff; --c2:#ff7a59; --c3:#1fa3d9; --c4:#f2b134;
+  /* Razman identity: midnight navy, warm gold, and calm ivory. */
+  --bg:#f6f4ee; --surface:#ffffff; --surface2:#eeeae0; --ink:#17233b; --ink2:#667085; --line:#ded9cc;
+  --accent:#b88732; --on-accent:#111b31; --sun:#d9a441;
+  --hi:#d64545; --mid:#b7791f; --lo:#23845b;
+  --c1:#7866b5; --c2:#c87958; --c3:#477da0; --c4:#c49a45;
   --font-ui:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
   --font-display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0e1a2c; --surface:#16273f; --surface2:#203757; --ink:#ebf5f8; --ink2:#a9c3d6; --line:#2b4b6b;
-    --accent:#38d9c0; --on-accent:#04231f; --sun:#ffc45e; --hi:#ff8a7a; --mid:#ffb454; --lo:#7ee8a8;
-    --c1:#a994ff; --c2:#ff9a7a; --c3:#5ccaff; --c4:#ffd166;
+    --bg:#0b1735; --surface:#142448; --surface2:#1d3157; --ink:#f5f0e4; --ink2:#b7c2d6; --line:#344665;
+    --accent:#f2b84b; --on-accent:#111b31; --sun:#ffd27a; --hi:#ff8a7a; --mid:#ffc46b; --lo:#8bd9b4;
+    --c1:#b6a5f0; --c2:#f0a184; --c3:#83c6e8; --c4:#ffd98f;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0e1a2c; --surface:#16273f; --surface2:#203757; --ink:#ebf5f8; --ink2:#a9c3d6; --line:#2b4b6b;
-  --accent:#38d9c0; --on-accent:#04231f; --sun:#ffc45e; --hi:#ff8a7a; --mid:#ffb454; --lo:#7ee8a8;
-  --c1:#a994ff; --c2:#ff9a7a; --c3:#5ccaff; --c4:#ffd166;
+  --bg:#0b1735; --surface:#142448; --surface2:#1d3157; --ink:#f5f0e4; --ink2:#b7c2d6; --line:#344665;
+  --accent:#f2b84b; --on-accent:#111b31; --sun:#ffd27a; --hi:#ff8a7a; --mid:#ffc46b; --lo:#8bd9b4;
+  --c1:#b6a5f0; --c2:#f0a184; --c3:#83c6e8; --c4:#ffd98f;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
