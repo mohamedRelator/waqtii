@@ -3764,6 +3764,27 @@ async function renderQuran(){
     if(n<604) getPage(n+1).catch(()=>{});
   }catch(e){ box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. تأكد من الإنترنت (الصفحات تُحفظ بعد أول فتح لتعمل بدون اتصال).<br><br><button class="btn" id="qRetry" type="button">إعادة المحاولة</button></div>'; }
 }
+async function getKhatmaPage(n){
+  n=Math.max(1,Math.min(604,Math.floor(Number(n)||1)));
+  if(mem[n]) return mem[n];
+  const local=localPage(n);
+  if(Array.isArray(local)&&local.length) return mem[n]=local;
+  try{
+    const cached=localStorage.getItem('waqti.qp.'+n);
+    if(cached){
+      const parsed=JSON.parse(cached);
+      if(Array.isArray(parsed)&&parsed.length) return mem[n]=parsed;
+    }
+  }catch(e){}
+  const response=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani');
+  if(!response.ok) throw new Error('QURAN_PAGE_HTTP_'+response.status);
+  const json=await response.json();
+  if(!json||!json.data||!Array.isArray(json.data.ayahs)||!json.data.ayahs.length) throw new Error('QURAN_PAGE_EMPTY_'+n);
+  const page=json.data.ayahs.map(x=>({s:x.surah.number,n:x.numberInSurah,t:x.text,j:x.juz}));
+  mem[n]=page;
+  try{localStorage.setItem('waqti.qp.'+n,JSON.stringify(page))}catch(e){}
+  return page;
+}
 let khReader={start:1,end:1,page:1,day:1,token:0};
 async function renderKhatmaReaderPage(){
   const state=khReader, token=++state.token, n=state.page, box=$('#khPage');
@@ -3775,31 +3796,23 @@ async function renderKhatmaReaderPage(){
   box.className='kh-reader-page mpage';
   box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
   try{
-    const a=await getPage(n);
-    if(token!==khReader.token||n!==khReader.page)return;
-    if(!Array.isArray(a)||!a.length)throw new Error('EMPTY_MUSHAF_PAGE_'+n);
+    const a=await getKhatmaPage(n); if(token!==khReader.token||n!==khReader.page)return;
     let h='';
     for(const y of a){
-      if(!y||!Number.isInteger(y.s)||y.s<1||y.s>114||!Number.isInteger(y.n)||typeof y.t!=='string'||!y.t)throw new Error('INVALID_AYAH_RECORD_'+n);
       let t=y.t;
       if(y.n===1){
         h+='<div class="msura">سورة '+SURA[y.s-1]+'</div>';
-        if(y.s!==1&&y.s!==9){
-          t=t.split(' ').slice(4).join(' ');
-          h+='<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-        }
+        if(y.s!==1&&y.s!==9){t=t.split(' ').slice(4).join(' ');h+='<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';}
       }
       h+=esc(t)+' <span class="an">﴿'+toAr(y.n)+'﴾</span> ';
     }
-    box.innerHTML='<div id="khQuranText">'+h+'</div><div class="pn">'+toAr(n)+'</div>'+(n===state.end?'<div class="callout" style="margin-top:14px;text-align:center">تم انتهاء وردك اليوم، تقبّل الله منك.</div>':'');
-    box.style.setProperty('--qfs',khReaderFont+'px');
+    box.innerHTML='<div id="khText">'+h+'</div><div class="pn">'+toAr(n)+'</div>'+(n===state.end?'<div class="callout" style="margin-top:14px;text-align:center">تم انتهاء وردك اليوم، تقبّل الله منك.</div>':'');
+    box.style.setProperty('--kh-reader-font',khReaderFont+'px');
     box.scrollTop=0;
-    const next=n<state.end?n+1:0;
-    if(next)getPage(next).catch(()=>{});
+    const next=n<state.end?n+1:0; if(next)getKhatmaPage(next).catch(()=>{});
   }catch(e){
-    if(token!==khReader.token||n!==khReader.page)return;
     console.error('Khatma reader page error',e);
-    box.innerHTML='<div class="msg">تعذّر عرض صفحة الورد رقم '+toAr(n)+'. اضغط إعادة المحاولة.<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';
+    box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. حاول مرة أخرى عند توفر الاتصال.<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';
   }
 }
 function khReaderMove(delta){
@@ -3815,7 +3828,7 @@ window.openKhatmaReader=function(start,end,dayNo){
 };
 function closeKhatmaReader(){khReader.token++;$('#khReader').hidden=true;}
 $('#khReaderClose').addEventListener('click',closeKhatmaReader);
-$('#khFontDown').addEventListener('click',()=>{khReaderFont=Math.max(16,khReaderFont-2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--qfs',khReaderFont+'px');});
+$('#khFontDown').addEventListener('click',()=>{khReaderFont=Math.max(16,khReaderFont-2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--kh-reader-font',khReaderFont+'px');});
 $('#khFontUp').addEventListener('click',()=>{khReaderFont=Math.min(36,khReaderFont+2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--kh-reader-font',khReaderFont+'px');});
 $('#khPrev').addEventListener('click',()=>khReaderMove(-1));
 $('#khPrev2').addEventListener('click',()=>khReaderMove(-1));
