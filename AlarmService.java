@@ -21,6 +21,8 @@ import android.os.Looper;
 /** Plays the alarm sound (the chosen adhan file, or the phone's alarm tone) and shows the notification. */
 public class AlarmService extends Service {
     static final String CHANNEL = "waqti_alarm_red_v2";
+    static final String HABIT_CHANNEL = "waqti_habit_reminders_v1";
+    private static final int HABIT_NOTIF_ID = 78;
     static final String ACTION_STOP = "app.waqti.amana.STOP";
     private static final int NOTIF_ID = 77;
     static volatile boolean running = false;
@@ -54,6 +56,9 @@ public class AlarmService extends Service {
         if (text == null) text = "";
 
         createChannel();
+        boolean habitReminder = "habit".equals(kind);
+        int notificationId = habitReminder ? HABIT_NOTIF_ID : NOTIF_ID;
+        String notificationChannel = habitReminder ? HABIT_CHANNEL : CHANNEL;
 
         Intent open = new Intent(this, MainActivity.class);
         open.putExtra("action", kind);
@@ -69,28 +74,41 @@ public class AlarmService extends Service {
         Notification.Action stopAction = new Notification.Action.Builder(
                 Icon.createWithResource(this, R.drawable.ic_stat), "إيقاف", stopPi).build();
 
-        Notification n = new Notification.Builder(this, CHANNEL)
+        Notification n = new Notification.Builder(this, notificationChannel)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setLargeIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setSubText("رزمن · تذكير الصلاة")
-                .setCategory(Notification.CATEGORY_ALARM)
-                .setPriority(Notification.PRIORITY_MAX)
+                .setSubText(habitReminder ? "رزمن · جهاد النفس" : "رزمن · تذكير الصلاة")
+                .setCategory(habitReminder ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_ALARM)
+                .setPriority(habitReminder ? Notification.PRIORITY_DEFAULT : Notification.PRIORITY_MAX)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setColor(0xFFD50000)
                 .setColorized(true)
                 .setShowWhen(true)
                 .setContentIntent(openPi)
                 .addAction(stopAction)
-                .setOngoing(true)
+                .setOngoing(!habitReminder)
+                .setAutoCancel(habitReminder)
                 .build();
 
         if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            startForeground(notificationId, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
-            startForeground(NOTIF_ID, n);
+            startForeground(notificationId, n);
+        }
+
+        if (habitReminder) {
+            // Briefly promote the reminder to a foreground notification, then leave it
+            // as a normal dismissible notification without playing an alarm sound.
+            handler.postDelayed(() -> {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+                NotificationManager manager = getSystemService(NotificationManager.class);
+                if (manager != null) manager.notify(HABIT_NOTIF_ID, n);
+                stopSelf();
+            }, 1000L);
+            return START_NOT_STICKY;
         }
 
         play(kind);
@@ -183,14 +201,24 @@ public class AlarmService extends Service {
 
     private void createChannel() {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(
-                CHANNEL, "تنبيهات الصلاة والقيام", NotificationManager.IMPORTANCE_HIGH);
-        ch.setSound(null, null);
-        ch.enableVibration(false);
-        ch.setVibrationPattern(new long[]{0});
-        ch.setBypassDnd(false);
-        nm.createNotificationChannel(ch);
+        if (nm == null) return;
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL, "تنبيهات الصلاة والقيام", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setVibrationPattern(new long[]{0});
+            ch.setBypassDnd(false);
+            nm.createNotificationChannel(ch);
+        }
+        if (nm.getNotificationChannel(HABIT_CHANNEL) == null) {
+            NotificationChannel habit = new NotificationChannel(
+                    HABIT_CHANNEL, "تذكيرات جهاد النفس", NotificationManager.IMPORTANCE_DEFAULT);
+            habit.setSound(null, null);
+            habit.enableVibration(false);
+            habit.setVibrationPattern(new long[]{0});
+            nm.createNotificationChannel(habit);
+        }
     }
 
     @Override
