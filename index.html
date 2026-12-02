@@ -2644,18 +2644,14 @@ try{var kfs=Number(localStorage.getItem('waqti.kh.reader.font'));if(kfs>=16&&kfs
 function jihadSave(){try{localStorage.setItem(JIHAD_KEY,JSON.stringify(JIHAD_STATE));}catch(e){toast('مساحة التخزين ممتلئة؛ حاول تفريغ بعض المساحة.');}if(typeof syncNative==='function')syncNative();}
 function jihadAddAlarms(list,now){
  try{
-  var due=[];
+  var byDate={};
   (JIHAD_STATE.challenges||[]).forEach(function(c){
    if(c.archived||!c.reminders||!c.reminders.enabled)return;
    var p=String(c.startDate||'').split('-').map(Number);if(p.length!==3||!p[0])return;
    var st=new Date(p[0],p[1]-1,p[2]),today=new Date(new Date(now).getFullYear(),new Date(now).getMonth(),new Date(now).getDate()),days=Math.max(1,Math.min(365,+c.days||30)),elapsed=Math.max(0,Math.floor((today-st)/86400000));
-   if(elapsed>=days)return;
-   var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+elapsed,21,45,0,0),key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
-   if(dt.getTime()<=now+60000)return;
-   if(c.logs&&c.logs[key])return;
-   due.push(c.title);
+   for(var i=elapsed;i<days;i++){var dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i,21,45,0,0),key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),log=c.logs&&c.logs[key];if(log)continue;if(dt.getTime()<=now+60000)continue;if(!byDate[key])byDate[key]={at:dt.getTime(),names:[]};byDate[key].names.push(c.title);}
   });
-  if(due.length){var names=due.slice(0,4).map(function(x){return '«'+x+'»';}).join('، '),more=due.length>4?'، وتحديات أخرى':'';var at=new Date(now);at.setHours(21,45,0,0);list.push({at:at.getTime(),kind:'habit',title:'موعد متابعة تحدياتك',text:'هل أتممت '+names+more+' النهارده؟ افتح رزمن وسجّل نتيجة كل تحدٍ.'});}
+  Object.keys(byDate).forEach(function(key){var item=byDate[key],names=item.names.slice(0,4).map(function(x){return '«'+x+'»';}).join('، '),more=item.names.length>4?'، وتحديات أخرى':'';list.push({at:item.at,kind:'habit',title:'موعد متابعة تحدياتك',text:'هل أتممت '+names+more+' النهارده؟ افتح رزمن وسجّل نتيجة كل تحدٍ.'});});
  }catch(e){}
 }
 function jihadDateKey(offset){
