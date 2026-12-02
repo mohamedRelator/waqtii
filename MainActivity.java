@@ -2,6 +2,7 @@ package app.waqti.amana;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.webkit.RenderProcessGoneDetail;
 import android.content.Intent;
 import android.content.ContentValues;
@@ -32,6 +33,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.JsResult;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -107,6 +109,18 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("ساعة صفا")
+                        .setMessage(message)
+                        .setPositiveButton("موافق", (dialog, which) -> result.confirm())
+                        .setNegativeButton("إلغاء", (dialog, which) -> result.cancel())
+                        .setOnCancelListener(dialog -> result.cancel())
+                        .show();
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback,
                     FileChooserParams fileChooserParams) {
