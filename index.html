@@ -3809,6 +3809,7 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('#noteSave')){const title=$('#noteTitle').value.trim(),body=$('#noteBody').value.trim();if(!body){toast('اكتب محتوى المذكرة الأول');return}const now=Date.now();if(noteEdit&&noteEdit!=='new'){const n=VN.find(x=>x.id===noteEdit);if(n){n.title=title;n.body=body;n.updated=now}}else VN.unshift({id:uid(),title,body,created:now,updated:now,parentId:noteFolder||null});saveVN();noteEdit=null;renderVaultNotes();toast('اتحفظت المذكرة')}
   else if(g('[data-note-task]')){
      const n=VN.find(x=>x.id===g('[data-note-task]').dataset.noteTask);if(!n)return;
+     if($('#tTitle').value.trim()){toast('عندك مهمة غير محفوظة في نموذج الخطة؛ أضفها أو امسح اسمها قبل تحويل الفكرة.');return;}
      $('#tTitle').value=(n.title||n.body||'').trim().replace(/\s+/g,' ').slice(0,80);
      setTab('plan');$('#formMsg').textContent='تم نقل الفكرة إلى اسم المهمة. راجع المدة والأولوية والتكرار قبل إضافتها للخطة.';
      $('#taskForm').scrollIntoView({behavior:'smooth',block:'center'});$('#tTitle').focus();
