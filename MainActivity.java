@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("ساعة صفا")
+                        .setTitle("رزمن")
                         .setMessage(message)
                         .setPositiveButton("موافق", (dialog, which) -> result.confirm())
                         .setNegativeButton("إلغاء", (dialog, which) -> result.cancel())
@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
         content.addView(logoFrame, logoFrameParams);
 
         TextView appName = new TextView(this);
-        appName.setText("ساعة صفا");
+        appName.setText("رزمن");
         appName.setTextColor(Color.WHITE);
         appName.setTextSize(32);
         appName.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
