@@ -2750,7 +2750,7 @@ function renderJihad(){
   var elapsedRaw=Math.floor((todayOrd-startOrd)/86400000)+1,elapsed=Math.max(1,Math.min(days,Number.isFinite(elapsedRaw)?elapsedRaw:1)),expanded=c.id===jihadSelectedId,logs=c.logs||{},done=Object.keys(logs).filter(function(k){return jihadSuccess(c,logs[k]);}).length,key=todayKey();
   if(expanded&&(!jihadActiveDayKey||jihadOrdinalInRange(c,jihadActiveDayKey)===false))jihadActiveDayKey=key;
   var selectedKey=expanded?jihadActiveDayKey:key,selectedLog=logs[selectedKey]||{},selectedIndex=Math.floor((jihadDayOrdinal(selectedKey)-startOrd)/86400000),grid='';
-  for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===elapsed-1?'today':i>=elapsed?'future':'',mark=dl?(jihadSuccess(c,dl)?'✓':'×'):'؟';grid+='<button class="jihad-day '+cls+(dk===selectedKey?' selected':'')+'" type="button" data-jihad-day="'+dk+'" data-jihad-id="'+esc(c.id)+'" aria-label="اليوم '+jihadNum(i+1)+'، '+(dl?(jihadSuccess(c,dl)?'مكتمل':'لم يكتمل'):'لم يُسجل')+'">'+mark+'</button>';}
+  for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===elapsed-1?'today':i>=elapsed?'future':'',mark=dl?(jihadSuccess(c,dl)?'✓':'×'):'؟';grid+='<button class="jihad-day '+cls+(dk===selectedKey?' selected':'')+'" type="button" data-jihad-day="'+dk+'" data-jihad-id="'+esc(c.id)+'" aria-label="اليوم '+jihadNum(i+1)+'، '+(dl?(jihadSuccess(c,dl)?'مكتمل':'لم يكتمل'):'لم يُسجل')+'">'+jihadNum(i+1)+' '+mark+'</button>';}
   var selectedDateLabel='اليوم '+jihadNum(Number.isFinite(selectedIndex)?selectedIndex+1:elapsed)+' · '+selectedKey;
   var msg=selectedLog.status==='done'||selectedLog.status==='resisted'?'أتممت التحدي في هذا اليوم ✓':selectedLog.status==='missed'?'سجلت إنك ما أتممتش التحدي في هذا اليوم.':'لم تسجل نتيجة هذا اليوم بعد.';
   return '<article class="jihad-card '+(expanded?'selected':'')+'"><button class="jihad-card-toggle" type="button" data-jihad-select="'+esc(c.id)+'" aria-expanded="'+expanded+'"><span class="jihad-card-title"><b>'+esc(c.title)+'</b><span class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+jihadNum(days)+' يوم</span></span><span class="mini-btn">'+(expanded?'إخفاء التفاصيل':'متابعة')+'</span></button>'+
@@ -2768,13 +2768,13 @@ function renderJihad(){
  });
  root.addEventListener('click',function(e){
   var b=e.target.closest('[data-jihad-select],[data-jihad-day],[data-jihad-archive],[data-jihad-action]');if(!b)return;
-  if(b.dataset.jihadSelect){jihadSelectedId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;renderJihad();return;}
+  if(b.dataset.jihadSelect){var nextId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;if(nextId!==jihadSelectedId)jihadActiveDayKey=todayKey();jihadSelectedId=nextId;renderJihad();return;}
   if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old&&window.confirm('هل أنت متأكد أنك تريد إنهاء التحدي؟')){old.archived=true;jihadSelectedId='';jihadActiveDayKey='';jihadSave();renderJihad();}return;}
   var c=JIHAD_STATE.challenges.find(function(x){return x.id===(b.dataset.jihadId||jihadSelectedId)&&!x.archived;});if(!c)return;
   if(b.dataset.jihadDay){if(!jihadOrdinalInRange(c,b.dataset.jihadDay)){toast('هذا اليوم خارج مدة التحدي.');return;}jihadSelectedId=c.id;jihadActiveDayKey=b.dataset.jihadDay;renderJihad();return;}
   var logs=c.logs||(c.logs={}),key=jihadActiveDayKey||todayKey(),log=logs[key]||{},act=b.dataset.jihadAction;
   if(act==='yes')log.status=c.mode==='quit'?'resisted':'done';else if(act==='no')log.status='missed';else return;
-  log.updated=Date.now();logs[key]=log;jihadSave();renderJihad();toast(act==='yes'?'عاش! تم تسجيل إنجاز اليوم.':'تم تسجيل اليوم. بكرة فرصة جديدة.');
+  log.updated=Date.now();logs[key]=log;jihadSave();renderJihad();toast(act==='yes'?'عاش! تم تسجيل الإنجاز.':'تم تسجيل النتيجة.');
  });
 })();
 function syncNative(){
