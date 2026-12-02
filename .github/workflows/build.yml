@@ -1,4 +1,5 @@
 name: Build APK
+# Build trigger refresh
 on:
   push:
   workflow_dispatch:
