@@ -743,7 +743,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .duration-unit select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
 
 /* Improve the selected numeral only; keep the native option list intact. */
-.duration-unit select{height:52px;min-height:52px;line-height:normal;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;direction:ltr;color:var(--ink);-webkit-text-fill-color:var(--ink);background-color:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:0 8px;vertical-align:middle;-webkit-appearance:menulist;appearance:menulist}.duration-unit select option{color:#17233b;background:#fff;font-weight:700}
+.duration-unit select{height:52px;min-height:52px;line-height:normal;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;direction:ltr;color:var(--ink);-webkit-text-fill-color:var(--ink);background-color:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:0 3px;vertical-align:middle;-webkit-appearance:menulist;appearance:menulist}.duration-unit select option{color:#17233b;background:#fff;font-weight:700}
 .jihad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.jihad-toolbar h3{margin:0;font-size:17px}.jihad-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.jihad-day{display:grid;place-items:center;min-height:38px;border-radius:9px;background:var(--surface2);color:var(--ink2);font-size:12px;border:1px solid var(--line)}.jihad-day.done{background:color-mix(in srgb,var(--lo) 18%,var(--surface));border-color:var(--lo);color:var(--lo);font-weight:700}.jihad-day.missed{background:color-mix(in srgb,var(--hi) 12%,var(--surface));border-color:var(--hi);color:var(--hi)}.jihad-day.today{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:800}.jihad-day.future{opacity:.45}.jihad-question{font-weight:600;font-size:16px;margin:12px 0 4px}.jihad-answer{display:flex;gap:8px;flex-wrap:wrap}.jihad-answer .btn{flex:1}.jihad-form[hidden]{display:none!important}
 .jihad-hero{padding:18px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid var(--line);margin:12px 0}
 .jihad-hero h2{margin:3px 0 5px;color:var(--ink)}.jihad-hero p{margin:0;color:var(--ink2);font-size:13.5px}.jihad-kicker{font-size:12px;color:var(--accent);font-weight:700}
@@ -2296,7 +2296,7 @@ $('#rows').addEventListener('click',e=>{
 
 /* planner form */
 const durationHours=$('#tDurationHours'), durationMinutes=$('#tDurationMinutes');
-durationHours.innerHTML=Array.from({length:13},(_,i)=>'<option value="'+i+'">'+i+'</option>').join('');
+durationHours.innerHTML=Array.from({length:16},(_,i)=>'<option value="'+i+'">'+i+'</option>').join('');
 durationMinutes.innerHTML=Array.from({length:60},(_,i)=>'<option value="'+i+'">'+String(i).padStart(2,'0')+'</option>').join('');
 durationHours.value='1'; durationMinutes.value='0';
 $('#priChips').innerHTML=[['high','عالية'],['mid','متوسطة'],['low','منخفضة']].map(([v,l])=>'<label class="chip"><input type="radio" name="pri" value="'+v+'"'+(v==='mid'?' checked':'')+'><span>'+l+'</span></label>').join('');
@@ -2305,7 +2305,7 @@ $('#taskForm').addEventListener('submit',e=>{
   const title=$('#tTitle').value.trim(), msg=$('#formMsg');
   const totalMinutes=(Number(durationHours.value)||0)*60+(Number(durationMinutes.value)||0);
   if(!title){msg.textContent='اكتب اسم المهمة أولاً';return}
-  if(!(totalMinutes>=15&&totalMinutes<=720)){msg.textContent='المدة من 15 دقيقة إلى 12 ساعة';return}
+  if(!(totalMinutes>=15&&totalMinutes<=900)){msg.textContent='المدة من 15 دقيقة إلى 15 ساعة';return}
   const hours=totalMinutes/60;
   msg.textContent='';
   const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
@@ -2675,14 +2675,15 @@ function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted'
 function jihadStreak(c){var n=0;for(var i=0;i<365;i++){if(!jihadSuccess(c,c.logs&&c.logs[jihadDateKey({startDate:todayKey()},-i)]))break;n++;}return n;}
 function renderJihad(){
  var active=JIHAD_STATE.challenges.filter(function(c){return !c.archived;}),list=$('#jihadChallenges'),detail=$('#jihadDetail'),form=$('#jihadForm');
- if(!list||!detail)return;if(!jihadSelectedId||!active.some(function(c){return c.id===jihadSelectedId;}))jihadSelectedId=active.length?active[0].id:'';
+ if(!list||!detail)return;
+ if(!jihadSelectedId||!active.some(function(c){return c.id===jihadSelectedId;}))jihadSelectedId=active.length?active[0].id:'';
  if(form)form.hidden=!!active.length;
- list.innerHTML=active.length?active.map(function(c){var done=Object.keys(c.logs||{}).filter(function(k){return jihadSuccess(c,c.logs[k]);}).length,pct=Math.min(100,Math.round(done/Math.max(1,+c.days||30)*100));return '<article class="jihad-card '+(c.id===jihadSelectedId?'selected':'')+'"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><button class="mini-btn" type="button" data-jihad-select="'+c.id+'">متابعة</button></div><div class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+toAr(c.days)+' يوم</div><div class="jihad-progress"><i style="width:'+pct+'%"></i></div><div class="jihad-meta">'+toAr(done)+' من '+toAr(c.days)+' يوم مكتمل</div></article>';}).join(''):'<div class="empty">ابدأ أول تحدٍ من زر «تحدٍ جديد».</div>';
+ list.innerHTML=active.length?active.map(function(c){var done=Object.keys(c.logs||{}).filter(function(k){return jihadSuccess(c,c.logs[k]);}).length,pct=Math.min(100,Math.round(done/Math.max(1,+c.days||30)*100));return '<article class="jihad-card '+(c.id===jihadSelectedId?'selected':'')+'"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><button class="mini-btn" type="button" data-jihad-select="'+c.id+'">متابعة</button></div><div class="jihad-meta">'+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+' · '+AR(c.days)+' يوم</div><div class="jihad-progress"><i style="width:'+pct+'%"></i></div><div class="jihad-meta">'+AR(done)+' من '+AR(c.days)+' يوم مكتمل</div></article>';}).join(''):'<div class="empty">ابدأ أول تحدٍ من زر «تحدٍ جديد».</div>';
  var c=active.find(function(x){return x.id===jihadSelectedId;});if(!c){detail.innerHTML='';return;}
  var days=Math.max(1,Math.min(365,+c.days||30)),start=new Date(c.startDate+'T00:00:00'),elapsed=Math.max(1,Math.min(days,Math.floor((Date.now()-start.getTime())/86400000)+1)),offset=Math.max(0,elapsed-1),key=todayKey(),l=(c.logs||{})[key]||{},grid='';
- for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=c.logs&&c.logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===offset?'today':i>offset?'future':'';grid+='<div class="jihad-day '+cls+'"> '+toAr(i+1)+' </div>';}
+ for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=c.logs&&c.logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===offset?'today':i>offset?'future':'';grid+='<div class="jihad-day '+cls+'"> '+AR(i+1)+' </div>';}
  var msg=l.status==='done'||l.status==='resisted'?'أتممت التحدي النهارده ✓':l.status==='missed'?'سجلت إنك ما أتممتش التحدي النهارده.':'لسه ما سجلتش نتيجة النهارده.';
- detail.innerHTML='<div class="panel jihad-detail"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><span class="jihad-meta">اليوم '+toAr(elapsed)+' من '+toAr(days)+'</span></div><div class="jihad-progress"><i style="width:'+Math.round(elapsed/days*100)+'%"></i></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">هل أتممت تحدي «'+esc(c.title)+'» النهارده؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes">أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no">لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+c.id+'">إنهاء التحدي</button></div></div>';
+ detail.innerHTML='<div class="panel jihad-detail"><div class="jihad-card-head"><b>'+esc(c.title)+'</b><span class="jihad-meta">اليوم '+AR(elapsed)+' من '+toAr(days)+'</span></div><div class="jihad-progress"><i style="width:'+Math.round(elapsed/days*100)+'%"></i></div><div class="jihad-days">'+grid+'</div><div class="jihad-question">هل أتممت تحدي «'+esc(c.title)+'» النهارده؟</div><div class="jihad-status">'+msg+'</div><div class="jihad-answer"><button class="btn primary" type="button" data-jihad-action="yes">أيوه، أتممته ✓</button><button class="btn" type="button" data-jihad-action="no">لأ، ما أتممتوش</button></div><div class="jihad-actions"><button class="mini-btn" type="button" data-jihad-archive="'+c.id+'">إنهاء التحدي</button></div></div>';
 }
 (function(){
  var root=$('#tab-jihad'),form=$('#jihadForm'),newBtn=$('#jihadNewBtn');if(!root||!form)return;
@@ -3593,7 +3594,7 @@ function fitMushaf(){
 if(document.fonts){ if(document.fonts.ready) document.fonts.ready.then(fitMushaf); if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',fitMushaf); }
 let fitT=null; window.addEventListener('resize',()=>{ clearTimeout(fitT); fitT=setTimeout(fitMushaf,150); });
 async function renderQuran(){
-  if(qIdx){ $('#tab-quran').innerHTML='<div class="barrow"><button class="btn" id="qBack" data-snd="back" type="button">رجوع</button><h2>فهرس السور</h2></div><div class="mxidx">'+SURA.map((s,i)=>'<button data-p="'+SP[i]+'" type="button"><b>'+toAr(i+1)+'</b>'+s+'</button>').join('')+'</div>'; return }
+  if(qIdx){ $('#tab-quran').innerHTML='<div class="barrow"><button class="btn" id="qBack" data-snd="back" type="button">رجوع</button><h2>فهرس السور</h2></div><div class="mxidx">'+SURA.map((s,i)=>'<button data-p="'+SP[i]+'" type="button"><b>'+AR(i+1)+'</b>'+s+'</button>').join('')+'</div>'; return }
   if(!$('#qPage')) qShell();
   const n=X.qp, box=$('#qPage'); $('#qGo').value=n;
   box.className='mpage '+(qDir==='n'?'go-n':'go-p'); box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
@@ -3688,7 +3689,7 @@ window.openMushaf=function(n){
   window.scrollTo(0,0);
 };
 { const sel=$('#awSurah');
-  if(sel&&!sel.options.length) sel.innerHTML='<option value="0">بدون</option>'+SURA.map((x,i)=>'<option value="'+(i+1)+'">'+toAr(i+1)+' · '+x+'</option>').join('');
+  if(sel&&!sel.options.length) sel.innerHTML='<option value="0">بدون</option>'+SURA.map((x,i)=>'<option value="'+(i+1)+'">'+AR(i+1)+' · '+x+'</option>').join('');
 }
 let tx=0,ty=0;
 $('#tab-quran').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
