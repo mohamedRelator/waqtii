@@ -1,5 +1,6 @@
 name: Build APK
 # Build trigger refresh
+# Rebuild after challenge and planner fixes
 on:
   push:
   workflow_dispatch:
