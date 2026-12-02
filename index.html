@@ -2767,7 +2767,7 @@ function renderJihad(){
   JIHAD_STATE.challenges.unshift(c);jihadSelectedId=c.id;jihadFormOpen=false;jihadSave();form.reset();$('#jihadDays').value='30';form.hidden=true;renderJihad();toast('تم إنشاء التحدي. ربنا يثبتك.');
  });
  root.addEventListener('click',function(e){
-  var b=e.target.closest('[data-jihad-select],[data-jihad-archive],[data-jihad-action]');if(!b)return;
+  var b=e.target.closest('[data-jihad-select],[data-jihad-day],[data-jihad-archive],[data-jihad-action]');if(!b)return;
   if(b.dataset.jihadSelect){jihadSelectedId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;renderJihad();return;}
   if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old&&window.confirm('هل أنت متأكد أنك تريد إنهاء التحدي؟')){old.archived=true;jihadSelectedId='';jihadActiveDayKey='';jihadSave();renderJihad();}return;}
   var c=JIHAD_STATE.challenges.find(function(x){return x.id===(b.dataset.jihadId||jihadSelectedId)&&!x.archived;});if(!c)return;
