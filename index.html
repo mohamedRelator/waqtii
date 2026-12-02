@@ -2831,12 +2831,12 @@ function khDateDiff(a,b){
   return Math.floor((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000);
 }
 function khState(){
-  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:taskDayKey(),done:{},weekly:[]};
+  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:todayKey(),done:{},weekly:[]};
   S.khatma.done=S.khatma.done||{}; S.khatma.weekly=S.khatma.weekly||[];
   return S.khatma;
 }
 function khRenderDayPicker(){
-  const now=taskDayKey(), p=now.split('-').map(Number), last=khMonthDays(now), grid=$('#khPickerGrid');
+  const now=todayKey(), p=now.split('-').map(Number), last=khMonthDays(now), grid=$('#khPickerGrid');
   const chosen=$('#khStartDate').value, items=[];
   for(let d=p[2]+1;d<=last;d++){
     const key=p[0]+'-'+String(p[1]).padStart(2,'0')+'-'+String(d).padStart(2,'0');
@@ -2870,7 +2870,7 @@ function khRange(dayNo){
   return {start:Math.floor(i*604/total)+1,end:Math.floor((i+1)*604/total)};
 }
 function renderKhatma(){
-  const k=khState(), today=taskDayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1, total=khTotalDays(k.start);
+  const k=khState(), today=todayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1, total=khTotalDays(k.start);
   const valid=dayNo>=1&&dayNo<=total, range=khRange(dayNo);
   const completed=Object.values(k.done).filter(Boolean).length;
   const pct=Math.round(Math.min(total,completed)/total*100);
@@ -2900,7 +2900,7 @@ function showKhatmaCheer(week){
   $('#khCheer').hidden=false;
 }
 $('#khOpenToday').addEventListener('click',()=>{
-  const k=khState(), n=khDateDiff(k.start,taskDayKey())+1;
+  const k=khState(), n=khDateDiff(k.start,todayKey())+1;
   if(n<1||n>khTotalDays(k.start))return;
   const r=khRange(n);
   if(typeof window.openKhatmaReader==='function') window.openKhatmaReader(r.start,r.end,n);
@@ -2922,7 +2922,7 @@ $('#khComplete').addEventListener('click',()=>{
   saveAll(); renderKhatma();
 });
 $('#khSaveStart').addEventListener('click',()=>{
-  const v=$('#khStartDate').value, today=taskDayKey(), p=today.split('-').map(Number);
+  const v=$('#khStartDate').value, today=todayKey(), p=today.split('-').map(Number);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('اختار يوم البداية الأول');return;}
   const chosen=v.split('-').map(Number);
   if(chosen[0]!==p[0]||chosen[1]!==p[1]||chosen[2]<=p[2]||chosen[2]>khMonthDays(today)){toast('اختار يومًا من الأيام المتبقية في الشهر');return;}
