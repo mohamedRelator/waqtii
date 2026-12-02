@@ -798,9 +798,11 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
           <button class="home-tile" type="button" data-home-go="aw"><span class="home-tile-icon">🤲</span><span><b>الأوراد</b><small>أورادك اليومية ومتابعتها</small></span></button>
           <button class="home-tile" type="button" data-home-go="adhkar"><span class="home-tile-icon">📿</span><span><b>الأذكار</b><small>أذكار الصباح والمساء وغيرها</small></span></button>
           <button class="home-tile" type="button" data-home-go="khatma"><span class="home-tile-icon">📖</span><span><b>مساعد الختمة</b><small>ورد القرآن وصفحاتك وإنجازك</small></span></button>
+          <button class="home-tile" type="button" data-home-go="quran"><span class="home-tile-icon">📗</span><span><b>المصحف</b><small>افتح المصحف واقرأ من حيث توقفت</small></span></button>
           <button class="home-tile" type="button" data-home-go="qiyam"><span class="home-tile-icon">🌙</span><span><b>قيام الليل</b><small>موعد القيام ووردك ودعواتك</small></span></button>
           <button class="home-tile" type="button" data-home-go="tawba"><span class="home-tile-icon">🌿</span><span><b>التوبة</b><small>قسم التوبة ومحتواه</small></span></button>
           <button class="home-tile" type="button" data-home-go="vault-notes"><span class="home-tile-icon">💡</span><span><b>أفكارك ومذكراتك</b><small>ارجع لأفكارك وما سجلته</small></span></button>
+          <button class="home-tile" type="button" data-home-go="vault"><span class="home-tile-icon">🗂️</span><span><b>الخزنة</b><small>الروابط والملفات المحفوظة</small></span></button>
         </div>
       </section>
       <p class="home-footnote">الملخص يجمع حالة أقسامك ولا يستبدلها؛ سجّل الإنجاز من القسم المختص، وسيظهر أثره هنا تلقائيًا.</p>
@@ -3157,6 +3159,8 @@ $('#tab-summary').addEventListener('click',e=>{
   else if(go==='adhkar'){setTab('aw');setAw('adhkar');}
   else if(go==='khatma'){setTab('aw');setAw('khatma');}
   else if(go==='vault-notes'){setTab('vault');vaultSection='notes';vOpen=null;noteFolder=null;noteEdit=null;renderVault();}
+  else if(go==='vault'){setTab('vault');vaultSection='links';vOpen=null;renderVault();}
+  else if(go==='quran'){setTab('quran');renderQuran();}
   else if(go)setTab(go);
   window.scrollTo(0,0);
 });
