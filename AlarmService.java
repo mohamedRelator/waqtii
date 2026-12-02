@@ -74,7 +74,7 @@ public class AlarmService extends Service {
         Notification.Action stopAction = new Notification.Action.Builder(
                 Icon.createWithResource(this, R.drawable.ic_stat), "إيقاف", stopPi).build();
 
-        Notification n = new Notification.Builder(this, notificationChannel)
+        Notification.Builder builder = new Notification.Builder(this, notificationChannel)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setLargeIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
                 .setContentTitle(title)
@@ -88,10 +88,10 @@ public class AlarmService extends Service {
                 .setColorized(true)
                 .setShowWhen(true)
                 .setContentIntent(openPi)
-                .addAction(stopAction)
                 .setOngoing(!habitReminder)
-                .setAutoCancel(habitReminder)
-                .build();
+                .setAutoCancel(habitReminder);
+        if (!habitReminder) builder.addAction(stopAction);
+        Notification n = builder.build();
 
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(notificationId, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
