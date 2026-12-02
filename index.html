@@ -123,6 +123,7 @@ input[type=text],input[type=number],input[type=time],select,textarea{
   font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%;min-width:0
 }
 .two{display:grid;grid-template-columns:1fr 1.7fr;gap:12px}
+.duration-pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duration-pickers .field{gap:5px}.duration-pickers select{min-height:46px;padding-inline:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative;display:inline-flex}
 .chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -881,8 +882,11 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       </div>
       <div class="two">
         <div class="field">
-          <label for="tHours">كم ساعة؟</label>
-          <input id="tHours" type="number" min="0.25" max="12" step="0.25" value="1" inputmode="decimal">
+          <label>كام المدة؟</label>
+          <div class="duration-pickers">
+            <label class="field" for="tHours"><span class="lab">ساعات</span><select id="tHours" aria-label="عدد الساعات"></select></label>
+            <label class="field" for="tMinutes"><span class="lab">دقائق</span><select id="tMinutes" aria-label="عدد الدقائق"></select></label>
+          </div>
         </div>
         <fieldset class="field">
           <legend>الأولوية</legend>
@@ -2260,12 +2264,15 @@ $('#rows').addEventListener('click',e=>{
 
 /* planner form */
 $('#priChips').innerHTML=[['high','عالية'],['mid','متوسطة'],['low','منخفضة']].map(([v,l])=>'<label class="chip"><input type="radio" name="pri" value="'+v+'"'+(v==='mid'?' checked':'')+'><span>'+l+'</span></label>').join('');
+$('#tHours').innerHTML=Array.from({length:13},(_,n)=>'<option value="'+n+'"'+(n===1?' selected':'')+'>'+AR(n)+'</option>').join('');
+$('#tMinutes').innerHTML=Array.from({length:60},(_,n)=>'<option value="'+n+'">'+AR(n)+'</option>').join('');
 $('#taskForm').addEventListener('submit',e=>{
   e.preventDefault();
   const title=$('#tTitle').value.trim(), msg=$('#formMsg');
-  const hours=parseFloat($('#tHours').value);
+  const totalMinutes=(Number($('#tHours').value)||0)*60+(Number($('#tMinutes').value)||0);
   if(!title){msg.textContent='اكتب اسم المهمة أولاً';return}
-  if(!(hours>=0.25&&hours<=12)){msg.textContent='الساعات بين ربع ساعة و12 ساعة';return}
+  if(totalMinutes<15||totalMinutes>720){msg.textContent='اختار مدة من 15 دقيقة إلى 12 ساعة';return}
+  const hours=totalMinutes/60;
   msg.textContent='';
   const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value));
   T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:taskDayKey(),pri:$('input[name=pri]:checked').value});
