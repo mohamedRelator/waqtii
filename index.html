@@ -211,7 +211,7 @@ textarea{resize:vertical;line-height:1.7}
 .mini-btn:disabled{opacity:.45;cursor:default}
 .task.aw{grid-template-columns:auto 1fr auto}
 .task .start{grid-column:auto}
-.task.has-start{grid-template-columns:auto 1fr auto auto}
+.task.has-start{grid-template-columns:28px minmax(0,1fr) auto auto 32px;gap:6px;padding-inline:2px}.task.has-start .mini-btn{padding-inline:8px;font-size:12px}.task.has-start .del{width:32px;height:36px}
 .dayrow{display:flex;flex-wrap:wrap;gap:6px}
 .dayrow .chip span{padding:4px 10px;min-height:34px;font-size:13px}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
@@ -2726,7 +2726,7 @@ function jihadDateKey(offset){
 }
 function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted');}
 function jihadCutoffMs(key){
- var m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(key||''));if(!m)return NaN;
+ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||''));if(!m)return NaN;
  var p=String(S.sleep||'22:30').split(':'),h=Number(p[0]),mi=Number(p[1]),city=cityOf();
  if(!Number.isFinite(h)||!Number.isFinite(mi))return NaN;
  var at=localToMs(city.tz,+m[1],+m[2],+m[3],h,mi);
@@ -3141,9 +3141,16 @@ function khDateDiff(a,b){
   return Math.floor((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000);
 }
 function khState(){
-  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:todayKey(),done:{},weekly:[]};
+  if(!S.khatma||typeof S.khatma!=='object') S.khatma={start:'',done:{},weekly:[]};
   S.khatma.done=S.khatma.done||{}; S.khatma.weekly=S.khatma.weekly||[];
+  if(typeof S.khatma.start!=='string') S.khatma.start='';
   return S.khatma;
+}
+function khHasStart(k){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(k&&k.start||''));
+  if(!m)return false;
+  const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
+  return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d;
 }
 function khRenderDayPicker(){
   const now=todayKey(), p=now.split('-').map(Number), last=khMonthDays(now), grid=$('#khPickerGrid');
@@ -3180,7 +3187,25 @@ function khRange(dayNo){
   return {start:Math.floor(i*604/total)+1,end:Math.floor((i+1)*604/total)};
 }
 function renderKhatma(){
-  const k=khState(), today=todayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1, total=khTotalDays(k.start);
+  const k=khState();
+  if(!khHasStart(k)){
+    $('#khProgressText').textContent='اختار تاريخ بداية الختمة أولًا';
+    $('#khPercent').textContent='٠٪'; $('#khProgressBar').style.width='0%';
+    $('#khStartDate').value='';
+    $('#khChooseDayText').textContent='اختر يوم البداية';
+    $('#khTodayTitle').textContent='ابدأ ختمتك بتحديد يوم البداية';
+    $('#khTodayRange').textContent='اختار اليوم من «إعداد الختمة»، ثم اضغط «حفظ البداية» لتقسيم القرآن على الأيام.';
+    $('#khOpenToday').disabled=true;
+    $('#khOpenToday').textContent='احفظ بداية الختمة أولًا';
+    const complete=$('#khComplete');
+    complete.disabled=true; complete.classList.remove('done'); complete.classList.add('pending');
+    complete.setAttribute('aria-pressed','false'); complete.textContent='حدد بداية الختمة أولًا';
+    $('#khHint').textContent='بعد اختيار تاريخ البداية وحفظه، هتقدر تفتح وردك اليومي وتسجل إنجازه.';
+    $('#khWeek').hidden=true;
+    $('#khDays').innerHTML='<div class="empty">جدول القراءة هيظهر هنا بعد تحديد بداية الختمة وحفظها.</div>';
+    return;
+  }
+  const today=todayKey(), diff=khDateDiff(k.start,today), dayNo=diff+1, total=khTotalDays(k.start);
   const valid=dayNo>=1&&dayNo<=total, range=khRange(dayNo);
   const completed=Object.values(k.done).filter(Boolean).length;
   const pct=Math.round(Math.min(total,completed)/total*100);
@@ -3191,6 +3216,7 @@ function renderKhatma(){
   $('#khTodayTitle').textContent=valid?'اليوم '+AR(dayNo)+' من الختمة':(dayNo<1?'موعد بداية الختمة':'انتهت الختمة مع نهاية الشهر');
   $('#khTodayRange').textContent=valid?'من صفحة '+AR(range.start)+' إلى صفحة '+AR(range.end)+' · '+AR(range.end-range.start+1)+' صفحة':(dayNo<1?'موعد البداية المحدد لم يأتِ بعد. يمكنك تعديل تاريخ البداية.':'انتهى جدول هذا الشهر. ابدأ ختمة الشهر القادم بتحديد تاريخ بداية جديد.');
   $('#khOpenToday').disabled=!valid;
+  $('#khOpenToday').textContent='افتح ورد اليوم في المصحف';
   const isDone=valid&&!!k.done[String(dayNo)];
   const complete=$('#khComplete'); complete.disabled=!valid;
   complete.classList.toggle('done',isDone); complete.classList.toggle('pending',!isDone);
@@ -3211,14 +3237,18 @@ function showKhatmaCheer(week){
   $('#khCheer').hidden=false;
 }
 $('#khOpenToday').addEventListener('click',()=>{
-  const k=khState(), n=khDateDiff(k.start,todayKey())+1;
+  const k=khState();
+  if(!khHasStart(k)){toast('حدد بداية الختمة واحفظها أولًا');$('#khChooseDay').click();return;}
+  const n=khDateDiff(k.start,todayKey())+1;
   if(n<1||n>khTotalDays(k.start))return;
   const r=khRange(n);
   if(typeof window.openKhatmaReader==='function') window.openKhatmaReader(r.start,r.end,n);
   else toast('المصحف الخاص بالورد غير جاهز الآن');
 });
 $('#khComplete').addEventListener('click',()=>{
-  const k=khState(), n=khDateDiff(k.start,todayKey())+1;
+  const k=khState();
+  if(!khHasStart(k)){toast('حدد بداية الختمة واحفظها أولًا');return;}
+  const n=khDateDiff(k.start,todayKey())+1;
   if(n<1||n>khTotalDays(k.start))return;
   const key=String(n);
   if(k.done[key]) delete k.done[key];
@@ -3237,10 +3267,11 @@ $('#khSaveStart').addEventListener('click',()=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('اختار يوم البداية الأول');return;}
   const chosen=v.split('-').map(Number);
   if(chosen[0]!==p[0]||chosen[1]!==p[1]||chosen[2]<p[2]||chosen[2]>khMonthDays(today)){toast('اختار يومًا من الأيام المتبقية في الشهر');return;}
-  const k=khState();
+  const k=khState(), hadStart=khHasStart(k);
   if(v!==k.start){
-    if(!window.confirm('تغيير بداية الختمة سيبدأ جدولًا جديدًا ويعيد عدّاد الإنجاز. هل تريد المتابعة؟'))return;
-    k.start=v;k.done={};k.weekly=[];
+    if(hadStart&&!window.confirm('تغيير بداية الختمة سيبدأ جدولًا جديدًا ويعيد عدّاد الإنجاز. هل تريد المتابعة؟'))return;
+    k.start=v;
+    if(hadStart){k.done={};k.weekly=[];}
   }
   saveAll();$('#khDayPicker').hidden=true;renderKhatma();toast('تم حفظ بداية الختمة');
 });
@@ -3739,25 +3770,35 @@ async function renderKhatmaReaderPage(){
   $('#khNext').disabled=$('#khNext2').disabled=n>=state.end;
   box.innerHTML='<div class="msg">جارٍ تحميل الصفحة…</div>';
   let a;
-  try{a=await getPage(n);}catch(e){if(token!==khReader.token||n!==khReader.page)return;box.innerHTML='<div class="msg">تعذّر فتح صفحة المصحف من البيانات المضمّنة. أغلق القارئ وافتحه مرة أخرى، وإذا استمرت المشكلة أرسل لنا رقم الصفحة ('+toAr(n)+').<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';return;}
+  try{a=await getPage(n);}catch(e){
+    if(token!==khReader.token||n!==khReader.page)return;
+    console.error('Khatma local page data error',e);
+    box.innerHTML='<div class="msg">تعذّر تجهيز بيانات الصفحة رقم '+toAr(n)+' من المصحف المضمّن. أعد المحاولة.<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';
+    return;
+  }
   if(token!==khReader.token||n!==khReader.page)return;
   try{
     if(!Array.isArray(a)||!a.length)throw new Error('EMPTY_MUSHAF_PAGE');
+    const q=window.QURAN;
     let h='';
     for(const y of a){
-      let t=y.t;
+      if(!y||!Number.isInteger(y.s)||y.s<1||y.s>114||!Number.isInteger(y.n))throw new Error('INVALID_AYAH_RECORD');
+      const surah=q&&q[y.s-1], surahName=(surah&&surah[0])||SURA[y.s-1]||('رقم '+toAr(y.s));
+      let t=String(y.t||'');
+      if(!t)throw new Error('EMPTY_AYAH_TEXT');
       if(y.n===1){
-        h+='<div class="msura">سورة '+SURA[y.s-1]+'</div>';
+        h+='<div class="msura">سورة '+esc(surahName)+'</div>';
         if(y.s!==1&&y.s!==9){t=t.split(' ').slice(4).join(' ');h+='<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';}
       }
       h+=esc(t)+' <span class="an">﴿'+toAr(y.n)+'﴾</span> ';
     }
     box.innerHTML='<div id="khText">'+h+'</div><div class="pn">'+toAr(n)+'</div>'+(n===state.end?'<div class="callout" style="margin-top:14px;text-align:center">تم انتهاء وردك اليوم، تقبّل الله منك.</div>':'');
-    box.style.setProperty('--kh-reader-font',khReaderFont+'px');
+    box.style.setProperty('--qfs',khReaderFont+'px');
     box.scrollTop=0;
     const next=n<state.end?n+1:0; if(next)getPage(next).catch(()=>{});
   }catch(e){
-    box.innerHTML='<div class="msg">تعذّر تحميل الصفحة. حاول مرة أخرى عند توفر الاتصال.<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';
+    console.error('Khatma page rendering error',e);
+    box.innerHTML='<div class="msg">تعذّر عرض نص الصفحة رقم '+toAr(n)+'. أعد المحاولة.<br><br><button class="btn" id="khRetry" type="button">إعادة المحاولة</button></div>';
   }
 }
 function khReaderMove(delta){
@@ -3773,7 +3814,7 @@ window.openKhatmaReader=function(start,end,dayNo){
 };
 function closeKhatmaReader(){khReader.token++;$('#khReader').hidden=true;}
 $('#khReaderClose').addEventListener('click',closeKhatmaReader);
-$('#khFontDown').addEventListener('click',()=>{khReaderFont=Math.max(16,khReaderFont-2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--kh-reader-font',khReaderFont+'px');});
+$('#khFontDown').addEventListener('click',()=>{khReaderFont=Math.max(16,khReaderFont-2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--qfs',khReaderFont+'px');});
 $('#khFontUp').addEventListener('click',()=>{khReaderFont=Math.min(36,khReaderFont+2);try{localStorage.setItem('waqti.kh.reader.font',String(khReaderFont))}catch(e){}$('#khPage').style.setProperty('--kh-reader-font',khReaderFont+'px');});
 $('#khPrev').addEventListener('click',()=>khReaderMove(-1));
 $('#khPrev2').addEventListener('click',()=>khReaderMove(-1));
