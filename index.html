@@ -924,6 +924,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
         <span class="msg" id="formMsg" role="status"></span>
       </div>
     </form>
+    <p class="hint">تقدر تسجل إنجاز المهمة بعد مرور مدتها من غير ما تشغّل المؤقت؛ تشغيل المؤقت اختياري.</p>
     <ul class="tasks" id="tasks"></ul>
     <div class="exrow" id="exrow"></div>
 
@@ -2163,7 +2164,7 @@ function renderTasks(){
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" '+(failed?'disabled':'')+' aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
     +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
-    +((done||t.failedOn===key||(t.failedDates||[]).includes(key))?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
+    +((done||t.failedOn===key||(t.failedDates||[]).includes(key))?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'المؤقت جارٍ':'مؤقت (اختياري)')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
