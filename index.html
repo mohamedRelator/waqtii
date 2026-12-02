@@ -2005,8 +2005,8 @@ function renderTasks(){
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
-    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+(t.failedOn===key?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
-    +(done||t.failedOn===key?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
+    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +((done||t.failedOn===key||(t.failedDates||[]).includes(key))?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية':'ابدأ')+'</button>')
     +'<button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
@@ -3101,12 +3101,13 @@ $('#tmrPlus').addEventListener('click',()=>{
   else M.endAt+=add;
   M.total+=add; saveAll(); updateTimer(Date.now());
 });
-$('#tmrDone').addEventListener('click',()=>endTimer(true));
+$('#tmrDone').addEventListener('click',()=>{if(M&&M.fin&&M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else toast('انتظر انتهاء مدة المهمة لتأكيد إنجازها.');});
 $('#tmrCancel').addEventListener('click',()=>endTimer(false));
 $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now()); });
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
 for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
+if(M&&!M.dayKey)M.dayKey=taskDayKey();
 renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
