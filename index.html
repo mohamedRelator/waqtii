@@ -2122,7 +2122,7 @@ function renderRows(now,D,nx){
 }
 function taskDoneToday(t){const k=taskDayKey();return t.repeatDays&&t.repeatDays.length?(Array.isArray(t.doneDates)?t.doneDates.includes(k):t.doneOn===k):!!t.done}
 function taskDayTasks(key){
- const k=key||taskDayKey(),wd=taskWeekday();
+ const k=key||taskDayKey(),wd=weekdayForTaskKey(k);
  return T.filter(function(t){return !t.example&&((t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(wd):t.createdOn===k);});
 }
 function taskQueueElapsedMinutes(now){
@@ -2729,6 +2729,7 @@ function jihadDayOrdinal(key){
  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d?v:NaN;
 }
 function jihadOrdinalInRange(c,key){var a=jihadDayOrdinal(c.startDate||todayKey()),b=jihadDayOrdinal(key),days=Math.max(1,Math.min(365,Number(c.days)||30));return Number.isFinite(a)&&Number.isFinite(b)&&b>=a&&b<a+days*86400000;}
+function jihadDefaultDayKey(c){var start=jihadDayOrdinal(c.startDate||todayKey()),today=jihadDayOrdinal(todayKey()),days=Math.max(1,Math.min(365,Number(c.days)||30));if(!Number.isFinite(start)||!Number.isFinite(today))return todayKey();var end=start+(days-1)*86400000;return new Date(Math.max(start,Math.min(today,end))).toISOString().slice(0,10);}
 function jihadStreak(c){
  var n=0;for(var i=0;i<365;i++){var k=jihadDayKey(c,-i);if(!jihadSuccess(c,c.logs&&c.logs[k]))break;n++;}return n;
 }
@@ -2748,7 +2749,7 @@ function renderJihad(){
   var days=Math.max(1,Math.min(365,Number(c.days)||30)),todayOrd=jihadDayOrdinal(todayKey()),startOrd=jihadDayOrdinal(c.startDate||todayKey());
   if(!Number.isFinite(startOrd))startOrd=todayOrd;
   var elapsedRaw=Math.floor((todayOrd-startOrd)/86400000)+1,elapsed=Math.max(1,Math.min(days,Number.isFinite(elapsedRaw)?elapsedRaw:1)),expanded=c.id===jihadSelectedId,logs=c.logs||{},done=Object.keys(logs).filter(function(k){return jihadSuccess(c,logs[k]);}).length,key=todayKey();
-  if(expanded&&(!jihadActiveDayKey||jihadOrdinalInRange(c,jihadActiveDayKey)===false))jihadActiveDayKey=key;
+  if(expanded&&(!jihadActiveDayKey||jihadOrdinalInRange(c,jihadActiveDayKey)===false))jihadActiveDayKey=jihadDefaultDayKey(c);
   var selectedKey=expanded?jihadActiveDayKey:key,selectedLog=logs[selectedKey]||{},selectedIndex=Math.floor((jihadDayOrdinal(selectedKey)-startOrd)/86400000),grid='';
   for(var i=0;i<days;i++){var dk=jihadDayKey(c,i),dl=logs[dk],cls=jihadSuccess(c,dl)?'done':dl&&dl.status==='missed'?'missed':i===elapsed-1?'today':i>=elapsed?'future':'',mark=dl?(jihadSuccess(c,dl)?'✓':'×'):'؟';grid+='<button class="jihad-day '+cls+(dk===selectedKey?' selected':'')+'" type="button" data-jihad-day="'+dk+'" data-jihad-id="'+esc(c.id)+'" aria-label="اليوم '+jihadNum(i+1)+'، '+(dl?(jihadSuccess(c,dl)?'مكتمل':'لم يكتمل'):'لم يُسجل')+'">'+jihadNum(i+1)+' '+mark+'</button>';}
   var selectedDateLabel='اليوم '+jihadNum(Number.isFinite(selectedIndex)?selectedIndex+1:elapsed)+' · '+selectedKey;
@@ -2768,7 +2769,7 @@ function renderJihad(){
  });
  root.addEventListener('click',function(e){
   var b=e.target.closest('[data-jihad-select],[data-jihad-day],[data-jihad-archive],[data-jihad-action]');if(!b)return;
-  if(b.dataset.jihadSelect){var nextId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;if(nextId!==jihadSelectedId)jihadActiveDayKey=todayKey();jihadSelectedId=nextId;renderJihad();return;}
+  if(b.dataset.jihadSelect){var nextId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;if(nextId!==jihadSelectedId){var nc=JIHAD_STATE.challenges.find(function(x){return x.id===nextId;});jihadActiveDayKey=nc?jihadDefaultDayKey(nc):'';}jihadSelectedId=nextId;renderJihad();return;}
   if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old&&window.confirm('هل أنت متأكد أنك تريد إنهاء التحدي؟')){old.archived=true;jihadSelectedId='';jihadActiveDayKey='';jihadSave();renderJihad();}return;}
   var c=JIHAD_STATE.challenges.find(function(x){return x.id===(b.dataset.jihadId||jihadSelectedId)&&!x.archived;});if(!c)return;
   if(b.dataset.jihadDay){if(!jihadOrdinalInRange(c,b.dataset.jihadDay)){toast('هذا اليوم خارج مدة التحدي.');return;}jihadSelectedId=c.id;jihadActiveDayKey=b.dataset.jihadDay;renderJihad();return;}
