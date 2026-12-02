@@ -3810,8 +3810,7 @@ $('#tab-vault').addEventListener('click',async e=>{
   else if(g('[data-note-task]')){
      const n=VN.find(x=>x.id===g('[data-note-task]').dataset.noteTask);if(!n)return;
      $('#tTitle').value=(n.title||n.body||'').trim().replace(/\s+/g,' ').slice(0,80);
-     $('#tHours').value='1';$('input[name=pri][value=mid]').checked=true;
-     setTab('plan');$('#formMsg').textContent='راجع اسم المهمة ومدتها وأولويتها، ثم أضفها للخطة.';
+     setTab('plan');$('#formMsg').textContent='تم نقل الفكرة إلى اسم المهمة. راجع المدة والأولوية والتكرار قبل إضافتها للخطة.';
      $('#taskForm').scrollIntoView({behavior:'smooth',block:'center'});$('#tTitle').focus();
    }
    else if(g('[data-note-edit]')){noteEdit=g('[data-note-edit]').dataset.noteEdit;renderVaultNotes()}
