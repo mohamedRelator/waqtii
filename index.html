@@ -2171,9 +2171,9 @@ function renderTasks(){
     +'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
-  $('#exrow').innerHTML=T.some(t=>t.example)
+  $('#exrow').innerHTML=(planDay===0&&T.some(t=>t.example))
     ? '<span>المهام المعلّمة «مثال» للتجربة فقط.</span><button class="linkbtn" id="clearEx" type="button">امسح الأمثلة</button>'
-    : (T.length?'':'<span>لا توجد مهام بعد. أضف أول مهمة من النموذج.</span>');
+    : (sorted.length?'':'<span>'+(planDay===1?'لا توجد مهام مخططة لبكرة.':'لا توجد مهام مخططة لليوم.')+'</span>');
 }
 function renderTimeCard(plan,now,tom,tz){
   const el=$('#timeCard'), MIN=60000;
