@@ -2907,7 +2907,7 @@ $('#khOpenToday').addEventListener('click',()=>{
   else toast('المصحف الخاص بالورد غير جاهز الآن');
 });
 $('#khComplete').addEventListener('click',()=>{
-  const k=khState(), n=khDateDiff(k.start,taskDayKey())+1;
+  const k=khState(), n=khDateDiff(k.start,todayKey())+1;
   if(n<1||n>khTotalDays(k.start))return;
   const key=String(n);
   if(k.done[key]) delete k.done[key];
