@@ -741,6 +741,20 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .duration-pickers{display:flex;gap:8px;align-items:stretch}
 .duration-unit{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;color:var(--ink2);font-size:12px}
 .duration-unit select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
+
+/* Improve the selected numeral only; keep the native option list intact. */
+.duration-unit select{height:52px;min-height:52px;line-height:normal;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;direction:ltr;padding:0 12px;vertical-align:middle}
+.jihad-hero{padding:18px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface));border:1px solid var(--line);margin:12px 0}
+.jihad-hero h2{margin:3px 0 5px;color:var(--ink)}.jihad-hero p{margin:0;color:var(--ink2);font-size:13.5px}.jihad-kicker{font-size:12px;color:var(--accent);font-weight:700}
+.jihad-form h3{margin:0;font-size:17px}.jihad-reminder{display:flex;gap:8px;align-items:center;font-size:14px}.jihad-reminder input{width:18px;height:18px;accent-color:var(--accent)}
+.jihad-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px;margin:8px 0}.jihad-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.jihad-card-head{display:flex;align-items:center;gap:8px;justify-content:space-between}.jihad-card-head b{overflow-wrap:anywhere}.jihad-meta{font-size:12px;color:var(--ink2);margin-top:4px}
+.jihad-progress{height:9px;border-radius:20px;background:var(--surface2);overflow:hidden;margin:9px 0 4px}.jihad-progress i{display:block;height:100%;background:var(--accent);border-radius:20px}
+.jihad-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.jihad-detail{margin-top:14px}.jihad-checkin{display:grid;gap:10px;margin-top:10px}
+.jihad-status{padding:10px;border-radius:10px;background:var(--surface2);font-size:13px}.jihad-status.good{color:var(--lo)}.jihad-status.warn{color:var(--mid)}
+.jihad-history{display:grid;gap:6px;margin-top:10px}.jihad-history-row{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--surface2);border-radius:8px;font-size:12.5px}.jihad-history-row span:last-child{font-weight:700}
+.kh-reader-page{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.kh-reader-page #khText{font-size:var(--kh-reader-font,22px);line-height:2.15}
+.kh-font-controls{display:flex;gap:5px;align-items:center}.kh-font-controls .mini-btn{min-width:38px;padding-inline:8px;font-weight:700}
 </style>
 </head>
 <body>
@@ -771,6 +785,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <button type="button" data-tab="tawba" aria-pressed="false">التوبة</button>
     <button type="button" data-tab="qiyam" aria-pressed="false">قيام الليل</button>
     <button type="button" data-tab="plan" aria-pressed="false">خطة اليوم</button>
+    <button type="button" data-tab="jihad" aria-pressed="false">جهاد النفس</button>
     <button type="button" data-tab="aw" aria-pressed="false">الأوراد</button>
     <button type="button" data-tab="quran" aria-pressed="false">المصحف</button>
     <button type="button" data-tab="vault" aria-pressed="false">الخزنة</button>
@@ -919,6 +934,19 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     <div id="unplaced"></div>
   </section>
 
+  <section id="tab-jihad" hidden>
+    <div class="jihad-hero"><div class="jihad-kicker">خطوة صغيرة كل يوم</div><h2>جهاد النفس</h2><p>ابدأ بهدف واضح، وتابع يومك بهدوء. التعثر لا يمحو ما سبق من محاولاتك.</p></div>
+    <form class="panel jihad-form" id="jihadForm" autocomplete="off">
+      <h3>ابدأ تحديًا جديدًا</h3>
+      <div class="field"><label for="jihadTitle">اسم العادة أو التحدي</label><input id="jihadTitle" type="text" maxlength="100" required placeholder="مثال: تعلّم الإنجليزي أو التوقف عن عادة"></div>
+      <div class="two"><div class="field"><label for="jihadMode">نوع التحدي</label><select id="jihadMode"><option value="build">بناء عادة جديدة</option><option value="quit">التوقف عن عادة</option></select></div><div class="field"><label for="jihadDays">المدة بالأيام</label><input id="jihadDays" type="number" min="1" max="365" value="30" required></div></div>
+      <div class="two"><div class="field"><label for="jihadMetric">طريقة قياس التقدم</label><select id="jihadMetric"><option value="check">إنجاز يومي</option><option value="minutes">مدة بالدقائق</option><option value="count">عدد مرات</option></select></div><div class="field"><label for="jihadTarget">الهدف اليومي (اختياري)</label><input id="jihadTarget" type="number" min="1" max="1440" placeholder="مثال: 30"></div></div>
+      <div class="field"><label for="jihadUnit">وحدة القياس</label><input id="jihadUnit" type="text" maxlength="24" placeholder="مثال: دقيقة أو صفحة أو مرة"></div>
+      <fieldset class="field"><legend>مواعيد التذكير اليومية</legend><label class="jihad-reminder"><input id="jihadReminders" type="checkbox" checked> تفعيل التذكيرات</label><div class="two"><div class="field"><label for="jihadMorning">بداية اليوم</label><input id="jihadMorning" type="time" value="08:00"></div><div class="field"><label for="jihadEvening">مراجعة آخر اليوم</label><input id="jihadEvening" type="time" value="22:00"></div></div><small class="hint">تصل التنبيهات على الهاتف في نسخة أندرويد، حسب سماح إعدادات الإشعارات.</small></fieldset>
+      <button class="btn primary big" type="submit">ابدأ التحدي</button><div class="msg" id="jihadFormMsg" role="status"></div>
+    </form>
+    <h2>تحدياتك الحالية</h2><div id="jihadChallenges"></div><div id="jihadDetail"></div>
+  </section>
   <section id="tab-aw" hidden>
     <div class="seg2" id="awSub">
       <button type="button" data-aw="mine" aria-pressed="true">أوراد</button>
@@ -982,7 +1010,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
     </div>
     <div class="kh-reader" id="khReader" hidden role="dialog" aria-modal="true" aria-labelledby="khReaderTitle">
       <div class="kh-reader-card">
-        <div class="kh-reader-head"><button type="button" id="khReaderClose" class="btn">رجوع</button><div><b id="khReaderTitle">ورد اليوم</b><small id="khReaderMeta"></small></div><span id="khReaderCount"></span></div>
+        <div class="kh-reader-head"><button type="button" id="khReaderClose" class="btn">رجوع</button><div><b id="khReaderTitle">ورد اليوم</b><small id="khReaderMeta"></small></div><div class="kh-font-controls"><button type="button" id="khFontDown" class="mini-btn" aria-label="تصغير خط المصحف">أ−</button><button type="button" id="khFontUp" class="mini-btn" aria-label="تكبير خط المصحف">أ+</button></div><span id="khReaderCount"></span></div>
         <div class="kh-reader-controls"><button type="button" id="khPrev" class="btn">السابق</button><span id="khPageRange"></span><button type="button" id="khNext" class="btn primary">التالي</button></div>
         <div class="kh-reader-page mpage" id="khPage"><div class="msg">جارٍ تجهيز الورد…</div></div>
         <div class="kh-reader-controls"><button type="button" id="khPrev2" class="btn">السابق</button><button type="button" id="khNext2" class="btn primary">التالي</button></div>
@@ -2249,8 +2277,9 @@ function refresh(){ dirty=true; tick(); }
 /* ---- UI wiring ---- */
 function setTab(name){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
-  for(const id of ['summary','times','tawba','qiyam','plan','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
+  for(const id of ['summary','times','tawba','qiyam','plan','jihad','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
   if(name==='tawba') twShow(false);
+  if(name==='jihad') renderJihad();
   if(name==='summary'){const now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));}
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
