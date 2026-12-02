@@ -2066,14 +2066,21 @@ function renderTimeCard(plan,now,tom,tz){
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
-  const wd=taskWeekday(), tomorrowWd=(wd+1)%7;
-  const todayKey=taskDayKey();
+  const wd=taskWeekday(), tomorrowWd=(wd+1)%7, todayKey=taskDayKey();
+  const parts=todayKey.split('-').map(Number), y=parts[0], m=parts[1], d=parts[2];
+  const beforeFajr=now<D.times.fajr;
+  const currentTimes=beforeFajr?D.yesterday:D.times;
+  const nextTimes=beforeFajr?D.times:D.tomorrow;
+  const currentDay=Object.assign({},D,{times:currentTimes,y,m,d});
+  const nextDate=new Date(Date.UTC(y,m-1,d+1));
+  const nextDay=Object.assign({},D,{times:nextTimes,y:nextDate.getUTCFullYear(),m:nextDate.getUTCMonth()+1,d:nextDate.getUTCDate()});
   const todayTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?t.repeatDays.includes(wd):t.createdOn===todayKey
   )&&!taskDoneToday(t)&&t.failedOn!==todayKey&&!(t.failedDates||[]).includes(todayKey)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
-  const today=buildPlan({times:D.times,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D),tasks:todayTasks});
-  const tomorrowTasks=T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)&&!taskDoneToday(t)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
-  const plan=tom?buildPlan({times:D.tomorrow,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(D)+864e5,tasks:tomorrowTasks}):today;
+  const today=buildPlan({times:currentTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(currentDay),tasks:todayTasks});
+  const tomorrowTasks=T.filter(t=>!t.example&&t.repeatDays&&t.repeatDays.includes(tomorrowWd)&&!(t.doneDates||[]).includes(nextDate.getUTCFullYear()+'-'+String(nextDate.getUTCMonth()+1).padStart(2,'0')+'-'+String(nextDate.getUTCDate()).padStart(2,'0'))).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
+  const tomorrow=buildPlan({times:nextTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(nextDay),tasks:tomorrowTasks});
+  const plan=tom?tomorrow:today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
   if(un>0) st+='<span>لم يتسع: <b class="num">'+dur(un)+'</b></span>';
