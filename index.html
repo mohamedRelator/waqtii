@@ -801,6 +801,37 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .note-editor .formrow{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .note-editor .formrow .btn{min-height:48px;border-radius:13px;font-size:15px;font-weight:700}
 .vault-panel .barrow .btn{min-height:42px;border-radius:12px}
+
+/* ===== صلوات فائتة ===== */
+.miss-card{border:1px solid rgba(231,92,72,.65);background:linear-gradient(160deg,rgba(231,92,72,.16),rgba(231,92,72,.06));border-radius:18px;padding:14px;margin:0 0 14px;text-align:right;box-shadow:0 6px 22px rgba(160,40,30,.18)}
+.miss-h{font-weight:800;font-size:17px;color:#e5533d;margin-bottom:4px}
+.miss-names{font-weight:700;font-size:15px;margin-bottom:6px}
+.miss-p{font-size:13.5px;line-height:1.9;margin:6px 0;opacity:.95}
+.miss-p.qd{border-top:1px dashed rgba(231,92,72,.45);padding-top:8px;margin-top:8px}
+.miss-q{margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.14);font-size:14px;line-height:2}
+.miss-q small{display:block;font-size:11.5px;opacity:.8;line-height:1.6}
+.miss-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.miss-btn{flex:1 1 140px;min-height:44px;border:1px solid rgba(231,92,72,.7);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.miss-btn:active{background:rgba(231,92,72,.25)}
+.opn-card{max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.opn-card .miss-card{margin:0}
+/* ===== اختيارات الأوراد السريعة ===== */
+#awPresets{display:block}
+.qp-toggle{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.qp-toggle span:first-child{flex:1;text-align:right}
+.qp-n{min-width:26px;padding:2px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:12.5px;text-align:center}
+.qp-list{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);padding:6px;max-height:320px;overflow:auto}
+.qp-sec{font-size:12px;color:var(--ink2);padding:8px 8px 4px}
+.qp-row{display:flex;gap:6px;align-items:stretch;margin:3px 0}
+.qp-use{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 12px;border:1px solid transparent;border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.qp-use small{font-size:12px;color:var(--ink2)}
+.qp-use:active,.qp-use:hover{border-color:var(--accent)}
+.qp-del{width:46px;border:1px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px;cursor:pointer}
+/* ===== لمسات أخيرة ===== */
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:active,.mini-btn:active,.opn-menu button:active{transform:scale(.97)}
+.btn,.mini-btn,.opn-menu button{transition:transform .12s ease,background-color .2s ease,border-color .2s ease}
 </style>
 </head>
 <body>
@@ -876,6 +907,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
   </section>
 
   <section id="tab-times" hidden>
+    <div id="missBox"></div>
     <div class="hero">
       <div class="eyebrow" id="eyebrow">الصلاة القادمة</div>
       <div class="next-name" id="nextName">—</div>
@@ -1013,12 +1045,13 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
         <div class="field"><label for="awNote">تفاصيل (اختياري)</label><input id="awNote" type="text" maxlength="120" placeholder="مثال: صفحة بعد الفجر"></div>
         <fieldset class="field"><legend>أيام الورد</legend><div class="dayrow" id="awDays"></div></fieldset>
         <div class="two">
-          <div class="field"><label for="awTarget">عدد المرات (اختياري)</label><input id="awTarget" type="number" min="0" max="10000" step="1" value="0" inputmode="numeric"></div>
+          <div class="field"><label for="awTarget">عدد التكرار (كم مرة تقولها؟ اختياري)</label><input id="awTarget" type="number" min="0" max="10000" step="1" value="0" inputmode="numeric"></div>
           <div class="field" id="awSurahBox"><label for="awSurah">سورة مرتبطة (اختياري)</label><select id="awSurah"></select></div>
         </div>
         <div class="formrow">
           <button class="btn primary" type="submit" id="awSave">أضف الورد</button>
           <button class="btn" type="button" id="awCancel" hidden>إلغاء التعديل</button>
+          <button class="btn" type="button" id="awToQuick">⭐ أضِف للاختيارات السريعة</button>
           <span class="msg" id="awMsg" role="status"></span>
         </div>
       </form>
@@ -1076,7 +1109,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
       <div class="field"><label for="method">طريقة الحساب</label><select id="method"></select></div>
       <div class="two">
         <div class="field"><label for="lead">التنبيه قبل الصلاة بـ</label><select id="lead"></select></div>
-        <div class="field"><label for="sleep">موعد النوم</label><input id="sleep" type="time" value="22:30"></div>
+        <div class="field"><label for="sleep">موعد النوم</label><input id="sleep" type="time" value="23:00"></div>
         <div class="field"><label for="iqama">المدة المخصصة لإتمام الصلاة بعد الأذان</label><select id="iqama"></select></div>
       </div>
       <fieldset class="field" id="nagBox">
@@ -1499,7 +1532,7 @@ const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'ا
 const PRI={high:'عالية',mid:'متوسطة',low:'منخفضة'};
 const IQAMA_OPTS=[15,20,25,30,35,40,45];
 
-const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'22:30',tone:'chime',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
+const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'23:00',tone:'chime',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
   alerts:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},
   off:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}};
 const KEY='waqti.v1';
@@ -1814,7 +1847,7 @@ function renderOpenSummary(){
     const disabled=state==='';
     return '<div class="opn-row" data-opn-prayer-row="'+k+'" data-date="'+PD.dateKey+'"><span>'+esc(NAMES[k]||k)+'</span><button type="button" class="opn-check" data-opn-prayer="'+k+'" data-date="'+PD.dateKey+'" aria-pressed="'+(state==='on')+'" '+(disabled?'disabled':'')+' aria-label="'+(state==='on'?'إلغاء تأكيد ':'تأكيد ')+esc(NAMES[k])+'">'+(state==='on'?'✓':'')+'</button><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>';
   }).join('');
-  $('#opnExtra').innerHTML=
+  $('#opnExtra').innerHTML=missCardHTML(missedPrev(now,D),false)+
     '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button><button type="button" data-opn-view="khatma">الختمة</button></div>'+
     '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
@@ -1911,6 +1944,51 @@ function prayerDayContext(now,D){
   const p=ymd(D.tz,D.yesterday.fajr), key=p.y+'-'+p.m+'-'+p.d;
   return {dateKey:key,times:D.yesterday,tomorrow:D.times,tz:D.tz};
 }
+
+/* ===== صلوات اليوم السابق الفائتة: تنبيه + عتاب + قضاء ===== */
+function keyNum(k){const a=String(k).split('-').map(Number);return (a[0]||0)*10000+(a[1]||0)*100+(a[2]||0)}
+function missedPrev(now,D){
+  try{
+    const PD=prayerDayContext(now,D), q=ymd(PD.tz,PD.times.fajr-12*3600000), key=q.y+'-'+q.m+'-'+q.d;
+    const used=Object.keys(P).some(k=>keyNum(k)<=keyNum(key)&&P[k]&&P[k].pr&&Object.keys(P[k].pr).length);
+    if(!used) return null;
+    const pm=prayedMap(key), qd=(P[key]&&P[key].qd)||{}, miss=P5.filter(k=>!pm[k]), left=miss.filter(k=>!qd[k]);
+    return {key,miss,left,qd};
+  }catch(e){return null}
+}
+const MISS_Q=[
+  ['﴿فَخَلَفَ مِن بَعْدِهِمْ خَلْفٌ أَضَاعُوا الصَّلَاةَ وَاتَّبَعُوا الشَّهَوَاتِ فَسَوْفَ يَلْقَوْنَ غَيًّا﴾','مريم: ٥٩'],
+  ['﴿فَوَيْلٌ لِّلْمُصَلِّينَ﴾ ﴿الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ﴾','الماعون: ٤-٥'],
+  ['﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾','النساء: ١٠٣'],
+  ['«العَهْدُ الَّذِي بَيْنَنَا وَبَيْنَهُمُ الصَّلَاةُ، فَمَنْ تَرَكَهَا فَقَدْ كَفَرَ»','رواه الترمذي (٢٦٢١) والنسائي وابن ماجه وأحمد، وصححه الألباني']
+];
+function missQHTML(list){return list.map(q=>'<div class="miss-q"><span>'+q[0]+'</span><small>'+q[1]+'</small></div>').join('')}
+function missCardHTML(info,full){
+  if(!info||!info.left.length) return '';
+  const names=info.left.map(k=>NAMES[k]).join('، ');
+  const n=info.left.length;
+  const dn=new Date().getDate()%MISS_Q.length;
+  const quotes=full?MISS_Q:[MISS_Q[dn]];
+  const asr=info.left.includes('asr')?'<div class="miss-q"><span>«الذي تفوته صلاة العصر كأنما وُتِرَ أهله وماله»</span><small>رواه البخاري (٥٥٢) ومسلم (٦٢٦)</small></div>':'';
+  return '<div class="miss-card" role="alert"><div class="miss-h">⚠ ضيّعت '+(n>1?AR(n)+' صلوات':'صلاة')+' من أمس</div>'
+   +'<div class="miss-names">'+names+'</div>'
+   +(full?'':'<div class="miss-btns">'+info.left.map(k=>'<button type="button" class="miss-btn" data-qada="'+k+'" data-date="'+info.key+'">صلّيت '+NAMES[k]+' قضاءً ✓</button>').join('')+'</div>')
+   +'<p class="miss-p">تضييع الصلاة ذنب عظيم يستوجب التوبة. وقد وصف الشيخ ابن باز تأخيرها عن وقتها عمدًا بأنه «منكر عظيم»، فتب إلى الله ولا تعد.</p>'
+   +missQHTML(quotes)+(full?asr:'')
+   +'<p class="miss-p qd">وقضاؤها واجب فورًا: «مَن نَسِيَ صَلَاةً، أَوْ نَامَ عَنْهَا، فَكَفَّارَتُهَا أَنْ يُصَلِّيَهَا إِذَا ذَكَرَهَا» <small>(مسلم ٦٨٤)</small>. وإن كان فواتها بنوم أو نسيان فلا إثم عليك، لكن بادر بقضائها الآن.</p>'
+   +(full?'<div class="miss-btns">'+info.left.map(k=>'<button type="button" class="miss-btn" data-qada="'+k+'" data-date="'+info.key+'">صلّيت '+NAMES[k]+' قضاءً ✓</button>').join('')+'</div>':'')+'</div>';
+}
+function renderMissBox(now,D){
+  const el=$('#missBox'); if(!el) return;
+  el.innerHTML=missCardHTML(missedPrev(now,D),true);
+}
+document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('[data-qada]'); if(!b) return;
+  const k=b.dataset.qada, dk=b.dataset.date; if(!k||!dk) return;
+  const d=P[dk]||(P[dk]={}); d.qd=d.qd||{}; d.qd[k]=Date.now();
+  saveAll(); refresh(); if(!$('#opn').hidden) renderOpenSummary();
+  toast('تقبّل الله منك — قضاء '+NAMES[k]+' ✓');
+});
 function renderPrSum(now,D){
   const el=$('#prSum'); if(!el) return;
   const PD=prayerDayContext(now,D), pm=prayedMap(PD.dateKey);
@@ -1959,6 +2037,7 @@ S.qiyamTone=S.qiyamTone||'adhan'; if(typeof S.qiyamAdhanId!=='string') S.qiyamAd
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
 S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
 S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||''; if(!S.nagAdhan3DefaultApplied){S.nagTone='adhan';S.nagAdhanId='adhan/a03.mp3';S.nagAdhan3DefaultApplied=true;}
+if(!S.sleepMig){ if(S.sleep==='22:30') S.sleep='23:00'; S.sleepMig=1; }
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20; if(saved&&saved.S&&saved.S.nag&&saved.S.nag.start===20) S.nag.start=30;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
 if(!EGYPT_GOVERNORATES.some(c=>c.id===S.city)) S.city='zagazig';
@@ -1995,7 +2074,7 @@ function nextPrayer(now,D){
   return list.find(x=>x.at>now)||list[list.length-1];
 }
 function sleepMs(D){
-  const [h,mi]=String(S.sleep||'22:30').split(':').map(Number);
+  const [h,mi]=String(S.sleep||'23:00').split(':').map(Number);
   let ms=localToMs(D.tz,D.y,D.m,D.d,h||0,mi||0);
   if((h||0)<4) ms+=864e5;
   return ms;
@@ -2169,7 +2248,7 @@ function renderRows(now,D,nx){
       +'<div class="rtime num">'+fmtTime(at,D.tz)+'</div>'
       +'<button class="sw" type="button" role="switch" data-k="'+k+'" aria-checked="'+on+'" aria-label="تنبيه '+NAMES[k]+'"></button></li>';
   }
-  $('#rows').innerHTML=h; renderPrSum(now,D); renderCurPray(now,D);
+  $('#rows').innerHTML=h; renderPrSum(now,D); renderCurPray(now,D); renderMissBox(now,D);
   const mth=METHODS[S.method]||METHODS.egypt;
   $('#calcNote').textContent='المواقيت محسوبة تلقائياً لمدينة '+D.city.name+' بطريقة '+mth.name+'. قارنها بتقويم رسمي أو بمسجدك، وعدّل الدقائق من الإعدادات لو فيه فرق.';
 }
@@ -2423,12 +2502,15 @@ $('#tasks').addEventListener('click',e=>{
     }
     else{toast('لسه مدة المهمة ما اكتملتش حسب الوقت المتاح وأولوياتك.');return;}
   }
-  else if(e.target.closest('.del')) T=T.filter(x=>x!==t);
+  else if(e.target.closest('.del')){
+    window.razAsk('هل أنت متأكد من حذف المهمة «'+t.title+'»؟','حذف').then(function(ok){ if(!ok) return; T=T.filter(x=>x!==t); saveAll(); renderTasks(); refresh(); });
+    return;
+  }
   else return;
   saveAll(); renderTasks(); refresh();
 });
 $('#exrow').addEventListener('click',e=>{
-  if(e.target.id==='clearEx'){ T=T.filter(t=>!t.example); saveAll(); renderTasks(); refresh(); }
+  if(e.target.id==='clearEx'){ window.razAsk('هل أنت متأكد من مسح كل المهام التجريبية؟','مسح').then(function(ok){ if(!ok) return; T=T.filter(t=>!t.example); saveAll(); renderTasks(); refresh(); }); }
 });
 $('#unplaced').addEventListener('click',e=>{
  const b=e.target.closest('[data-carry-task]');if(!b)return;
@@ -2559,7 +2641,7 @@ function closeSess(){ sess=null; $('#sess').hidden=true; unlockScreen(); }
 $('#qStart').addEventListener('click',startSession);
 $('#ovStart').addEventListener('click',()=>{ dismissAlert(); startSession(); });
 $('#sessNext').addEventListener('click',()=>{ if(!sess) return; if(sess.done){closeSess();return} advance(false); });
-$('#sessEnd').addEventListener('click',closeSess);
+$('#sessEnd').addEventListener('click',()=>{ window.razAsk('هل أنت متأكد من إنهاء جلسة القيام قبل اكتمالها؟','إنهاء الجلسة').then(function(ok){ if(ok) closeSess(); }); });
 $('#sessBody').addEventListener('click',e=>{
   if(e.target.closest('.tap')&&sess){
     sess.count++; $('#tapCount').textContent=sess.count+' / 100';
@@ -2754,7 +2836,7 @@ try{var kfs=Number(localStorage.getItem('waqti.kh.reader.font'));if(kfs>=16&&kfs
 function jihadSave(){try{localStorage.setItem(JIHAD_KEY,JSON.stringify(JIHAD_STATE));}catch(e){toast('مساحة التخزين ممتلئة؛ حاول تفريغ بعض المساحة.');}if(typeof syncNative==='function')syncNative();}
 function jihadAddAlarms(list,now){
  try{
-  var byDate={},parts=String(S.sleep||'22:30').split(':').map(Number),bedH=Number.isFinite(parts[0])?parts[0]:22,bedM=Number.isFinite(parts[1])?parts[1]:30;
+  var byDate={},parts=String(S.sleep||'23:00').split(':').map(Number),bedH=Number.isFinite(parts[0])?parts[0]:23,bedM=Number.isFinite(parts[1])?parts[1]:0;
   (JIHAD_STATE.challenges||[]).forEach(function(c){
    if(c.archived||!c.reminders||!c.reminders.enabled)return;
    var p=String(c.startDate||'').split('-').map(Number);if(p.length!==3||!p[0])return;
@@ -2781,7 +2863,7 @@ function jihadDateKey(offset){
 function jihadSuccess(c,l){return !!l&&(l.status==='done'||l.status==='resisted');}
 function jihadCutoffMs(key){
  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||''));if(!m)return NaN;
- var p=String(S.sleep||'22:30').split(':'),h=Number(p[0]),mi=Number(p[1]),city=cityOf();
+ var p=String(S.sleep||'23:00').split(':'),h=Number(p[0]),mi=Number(p[1]),city=cityOf();
  if(!Number.isFinite(h)||!Number.isFinite(mi))return NaN;
  var at=localToMs(city.tz,+m[1],+m[2],+m[3],h,mi);
  if(h<4)at+=86400000;
@@ -3362,7 +3444,17 @@ const PRESETS=[
   {title:'الصلاة على النبي ﷺ',note:'',days:[0,1,2,3,4,5,6],target:100,surah:0},
   {title:'سبحان الله وبحمده',note:'',days:[0,1,2,3,4,5,6],target:100,surah:0}
 ];
-$('#awPresets').innerHTML='<span class="lab">اختيارات سريعة:</span>'+PRESETS.map((p,i)=>'<button class="mini-btn" type="button" data-p="'+i+'">'+esc(p.title)+'</button>').join('');
+/* اختيارات سريعة: مدمجة + ما يضيفه المستخدم (تُحفظ في مفتاح منفصل) */
+const QPK='waqti.awqp';
+function loadQP(){try{const a=JSON.parse(localStorage.getItem(QPK)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.title==='string'&&x.title):[]}catch(e){return[]}}
+function saveQP(){try{localStorage.setItem(QPK,JSON.stringify(QP))}catch(e){}}
+let QP=loadQP(), qpOpen=false;
+function renderPresets(){
+  const row=(p,attr,i,del)=>'<div class="qp-row"><button type="button" class="qp-use" '+attr+'="'+i+'"><b>'+esc(p.title)+'</b><small>'+(p.target>0?AR(p.target)+' مرة':'بدون عدد')+(p.note?' · '+esc(p.note):'')+'</small></button>'+(del?'<button type="button" class="qp-del" data-qpdel="'+i+'" aria-label="حذف «'+esc(p.title)+'» من الاختيارات السريعة">🗑</button>':'')+'</div>';
+  $('#awPresets').innerHTML='<button type="button" class="qp-toggle" id="qpToggle" aria-expanded="'+qpOpen+'"><span>⚡ الاختيارات السريعة</span><span class="qp-n">'+AR(PRESETS.length+QP.length)+'</span><i>'+(qpOpen?'︿':'﹀')+'</i></button>'
+   +(qpOpen?'<div class="qp-list">'+(QP.length?'<div class="qp-sec">أضفتها أنت</div>'+QP.map((p,i)=>row(p,'data-up',i,true)).join(''):'')+'<div class="qp-sec">جاهزة</div>'+PRESETS.map((p,i)=>row(p,'data-p',i,false)).join('')+'</div>':'');
+}
+renderPresets();
 $('#awDays').innerHTML=DAYN.map((n,i)=>'<label class="chip"><input type="checkbox" name="awd" value="'+i+'" checked><span>'+n+'</span></label>').join('');
 if(QURAN){
   $('#awSurah').innerHTML='<option value="0">بدون</option>'+QURAN.map((s,i)=>'<option value="'+(i+1)+'">'+AR(i+1)+' · '+esc(s[0])+'</option>').join('');
@@ -3375,8 +3467,23 @@ function fillForm(w){
 }
 function resetForm(){ awEdit=null; fillForm(null); $('#awFormTitle').textContent='إضافة ورد'; $('#awSave').textContent='أضف الورد'; $('#awCancel').hidden=true; $('#awMsg').textContent=''; }
 $('#awPresets').addEventListener('click',e=>{
+  if(e.target.closest('#qpToggle')){ qpOpen=!qpOpen; renderPresets(); return; }
+  const d=e.target.closest('[data-qpdel]');
+  if(d){ const i=+d.dataset.qpdel, p=QP[i]; if(!p) return;
+    window.razAsk('هل أنت متأكد من حذف «'+p.title+'» من الاختيارات السريعة؟','حذف').then(function(ok){ if(!ok) return; QP.splice(i,1); saveQP(); renderPresets(); toast('تم الحذف من الاختيارات السريعة'); });
+    return; }
+  const u=e.target.closest('[data-up]');
+  if(u){ const p=QP[+u.dataset.up]; if(p){ fillForm(p); qpOpen=false; renderPresets(); $('#awTitle').focus(); } return; }
   const b=e.target.closest('[data-p]'); if(!b) return;
-  fillForm(PRESETS[+b.dataset.p]);
+  fillForm(PRESETS[+b.dataset.p]); qpOpen=false; renderPresets();
+});
+$('#awToQuick').addEventListener('click',()=>{
+  const title=$('#awTitle').value.trim(), msg=$('#awMsg');
+  if(!title){ msg.textContent='اكتب اسم الورد أولاً لتضيفه للاختيارات السريعة'; return; }
+  const days=[...document.querySelectorAll('input[name=awd]:checked')].map(c=>+c.value);
+  const item={title,note:$('#awNote').value.trim(),days:days.length?days:[0,1,2,3,4,5,6],target:Math.max(0,Math.min(10000,parseInt($('#awTarget').value,10)||0)),surah:parseInt($('#awSurah').value,10)||0};
+  const i=QP.findIndex(x=>x.title===title); if(i>=0) QP[i]=item; else QP.unshift(item);
+  saveQP(); renderPresets(); msg.textContent=''; toast(i>=0?'تم تحديث الاختيار السريع':'أُضيف «'+title+'» للاختيارات السريعة');
 });
 $('#awCancel').addEventListener('click',resetForm);
 $('#awForm').addEventListener('submit',e=>{
@@ -3400,6 +3507,7 @@ function awRow(w,pd,off){
     +'<div><div class="ttitle">'+esc(w.title)+'</div><div class="tmeta">'+(off?'<span class="tag">ليس اليوم · '+daysText(w)+'</span>':'')+(w.note?'<span>'+esc(w.note)+'</span>':'')+(w.target>0?'<span class="num">'+AR(Math.min(n,w.target))+' / '+AR(w.target)+'</span>':'')+'</div></div>'
     +'<div class="awact">'
     +(w.target>0&&!d?'<button class="mini-btn go" type="button" data-a="inc">+١</button>':'')
+    +(w.target>0&&!d&&(w.target-n)>=10?'<button class="mini-btn go" type="button" data-a="inc10">+١٠</button>':'')
     +(w.surah?'<button class="mini-btn" type="button" data-a="read">اقرأ</button>':'')
     +'</div></li>';
 }
@@ -3421,6 +3529,7 @@ $('#awDue').addEventListener('click',e=>{
   const pd=pday();
   if(e.target.closest('.chk')){ if(wDone(w,pd)) delete pd[w.id]; else pd[w.id]=w.target>0?w.target:true; }
   else if(e.target.closest('[data-a=inc]')){ pd[w.id]=Math.min(w.target,(pd[w.id]||0)+1); buzz(12); }
+  else if(e.target.closest('[data-a=inc10]')){ pd[w.id]=Math.min(w.target,(pd[w.id]||0)+10); buzz(12); }
   else if(e.target.closest('[data-a=read]')){ if(window.openMushaf) window.openMushaf(w.surah); return; }
   else return;
   saveAll(); renderAwrad();
@@ -3434,8 +3543,7 @@ $('#awAll').addEventListener('click',e=>{
     awEdit=w; fillForm(w); $('#awFormTitle').textContent='تعديل الورد'; $('#awSave').textContent='حفظ التعديل'; $('#awCancel').hidden=false;
     $('#awForm').scrollIntoView({behavior:'smooth',block:'center'});
   }else if(b.dataset.a==='del'){
-    if(delArm===w.id){ W=W.filter(x=>x!==w); delArm=null; if(awEdit===w) resetForm(); saveAll(); renderAwrad(); toast('تم حذف الورد'); }
-    else{ delArm=w.id; b.textContent='تأكيد الحذف'; setTimeout(()=>{ if(delArm===w.id){ delArm=null; b.textContent='حذف'; } },3000); }
+    window.razAsk('هل أنت متأكد من حذف الورد «'+w.title+'»؟','حذف').then(function(ok){ if(!ok) return; W=W.filter(x=>x!==w); delArm=null; if(awEdit===w) resetForm(); saveAll(); renderAwrad(); toast('تم حذف الورد'); });
   }
 });
 
@@ -3560,7 +3668,7 @@ function renderDhikr(){
 $('#rdBody').addEventListener('click',e=>{
   if(!rd) return;
   if(rd.t==='a'){
-    if(e.target.id==='dhReset'){ const pd=pday(); if(pd.dh) delete pd.dh[rd.c]; saveAll(); renderDhikr(); return; }
+    if(e.target.id==='dhReset'){ window.razAsk('هل تريد إعادة العدّ من الصفر؟','إعادة العدّ').then(function(ok){ if(!ok) return; const pd=pday(); if(pd.dh) delete pd.dh[rd.c]; saveAll(); renderDhikr(); }); return; }
     const card=e.target.closest('.dh'); if(!card||!e.target.closest('.dcnt')) return;
     const i=+card.dataset.i, it=dhItems(ADHKAR[rd.c])[i], pr=dhProg(rd.c);
     if((pr[i]||0)<it.c){ pr[i]=(pr[i]||0)+1; buzz(pr[i]>=it.c?[20,40,20]:10); saveAll(); const y=$('#rd').scrollTop; renderDhikr(); $('#rd').scrollTop=y; }
@@ -3649,7 +3757,7 @@ $('#tmrPlus').addEventListener('click',()=>{
   M.total+=add; saveAll(); updateTimer(Date.now());
 });
 $('#tmrDone').addEventListener('click',()=>{if(M&&M.fin&&M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else toast('انتظر انتهاء مدة المهمة لتأكيد إنجازها.');});
-$('#tmrCancel').addEventListener('click',()=>endTimer(false));
+$('#tmrCancel').addEventListener('click',()=>{ if(M&&M.fin){endTimer(false);return;} window.razAsk('هل أنت متأكد من إلغاء المؤقت؟','إلغاء المؤقت').then(function(ok){ if(ok) endTimer(false); }); });
 $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now()); });
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
@@ -4159,13 +4267,13 @@ $('#tab-vault').addEventListener('click',async e=>{
   if(g('#vfAdd')){const i=$('#vfName'),n=i.value.trim();if(n){V.f.unshift({id:uid(),name:n,l:[]});saveV();renderVaultLinks()}}
   else if(g('[data-f]')){vOpen=g('[data-f]').dataset.f;vDel=null;renderVaultLinks()}
   else if(g('#vBack')){vOpen=null;vDel=null;renderVaultLinks()}
-  else if(g('#vDelF')){if(vDel==='f'){V.f=V.f.filter(x=>x.id!==vOpen);vOpen=null;vDel=null;saveV()}else vDel='f';renderVaultLinks()}
+  else if(g('#vDelF')){if(await window.razAsk('هل أنت متأكد من حذف هذا المجلد وكل اللينكات التي بداخله؟','حذف المجلد')){V.f=V.f.filter(x=>x.id!==vOpen);vOpen=null;vDel=null;saveV()}renderVaultLinks()}
   else if(g('#vAdd')){await addLink($('#vUrl').value)}
-  else if(g('[data-del]')){const f=V.f.find(x=>x.id===vOpen);f.l=f.l.filter(x=>x.id!==g('[data-del]').dataset.del);saveV();renderVaultLinks()}
+  else if(g('[data-del]')){const did=g('[data-del]').dataset.del;if(await window.razAsk('هل أنت متأكد من حذف هذا اللينك؟','حذف')){const f=V.f.find(x=>x.id===vOpen);f.l=f.l.filter(x=>x.id!==did);saveV();renderVaultLinks()}}
   else if(g('[data-open]')){const f=V.f.find(x=>x.id===vOpen),l=f.l.find(x=>x.id===g('[data-open]').dataset.open);if(l){if(NAT&&NAT.openUrl)NAT.openUrl(l.url);else window.open(l.url,'_blank')}}
   else if(g('#noteBack')){noteFolder=null;noteEdit=null;renderVaultNotes()}
   else if(g('#noteFolderFocus')){const tools=$('#noteFolderTools');tools.hidden=!tools.hidden;if(!tools.hidden)$('#noteFolderName').focus()}
-  else if(g('[data-note-folder-del]')){const id=g('[data-note-folder-del]').dataset.noteFolderDel;if(noteDelFolder===id){await deleteNoteFolderTree(id);noteDelFolder=null;noteEdit=null;renderVaultNotes();toast('تم حذف المجلد ومحتوياته')}else{noteDelFolder=id;renderVaultNotes();toast('اضغط تأكيد الحذف مرة أخرى')}}
+  else if(g('[data-note-folder-del]')){const id=g('[data-note-folder-del]').dataset.noteFolderDel;if(await window.razAsk('هل أنت متأكد من حذف هذا المجلد وكل مذكراته؟','حذف المجلد')){await deleteNoteFolderTree(id);noteDelFolder=null;noteEdit=null;renderVaultNotes();toast('تم حذف المجلد ومحتوياته')}}
   else if(g('[data-note-folder]')){noteFolder=g('[data-note-folder]').dataset.noteFolder;noteDelFolder=null;noteEdit=null;renderVaultNotes()}
   else if(g('#noteFolderAdd')){const name=$('#noteFolderName').value.trim();if(name){VNF.unshift({id:uid(),name,parentId:noteFolder||null,created:Date.now()});saveVNF();noteDelFolder=null;renderVaultNotes()}}
   else if(g('#noteNew')){noteEdit='new';renderVaultNotes();$('#noteTitle').focus()}
@@ -4179,11 +4287,11 @@ $('#tab-vault').addEventListener('click',async e=>{
      $('#taskForm').scrollIntoView({behavior:'smooth',block:'center'});$('#tTitle').focus();
    }
    else if(g('[data-note-edit]')){noteEdit=g('[data-note-edit]').dataset.noteEdit;renderVaultNotes()}
-  else if(g('[data-note-del]')){VN=VN.filter(x=>x.id!==g('[data-note-del]').dataset.noteDel);saveVN();renderVaultNotes()}
+  else if(g('[data-note-del]')){const nid=g('[data-note-del]').dataset.noteDel;if(await window.razAsk('هل أنت متأكد من حذف هذه المذكرة؟','حذف')){VN=VN.filter(x=>x.id!==nid);saveVN();renderVaultNotes()}}
   else if(g('[data-note-open]')){const n=VN.find(x=>x.id===g('[data-note-open]').dataset.noteOpen);if(n){noteEdit=n.id;renderVaultNotes();$('#noteEditor').hidden=false}}
   else if(g('#fileBack')){fileFolder=null;renderVaultFiles()}
   else if(g('#fileFolderFocus')){const tools=$('#fileFolderTools');tools.hidden=!tools.hidden;if(!tools.hidden)$('#fileFolderName').focus()}
-  else if(g('[data-file-folder-del]')){const id=g('[data-file-folder-del]').dataset.fileFolderDel;if(fileDelFolder===id){await deleteFileFolderTree(id);fileDelFolder=null;fileFolder=null;await renderVaultFiles();toast('تم حذف المجلد وملفاته')}else{fileDelFolder=id;renderVaultFiles();toast('اضغط تأكيد الحذف مرة أخرى')}}
+  else if(g('[data-file-folder-del]')){const id=g('[data-file-folder-del]').dataset.fileFolderDel;if(await window.razAsk('هل أنت متأكد من حذف هذا المجلد وكل ملفاته؟','حذف المجلد')){await deleteFileFolderTree(id);fileDelFolder=null;fileFolder=null;await renderVaultFiles();toast('تم حذف المجلد وملفاته')}}
   else if(g('[data-file-folder]')){fileFolder=g('[data-file-folder]').dataset.fileFolder;fileDelFolder=null;renderVaultFiles()}
   else if(g('#fileFolderAdd')){const name=$('#fileFolderName').value.trim();if(name){const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('folders','readwrite').objectStore('folders').put({id:uid(),name,parentId:fileFolder||null,created:Date.now()});q.onsuccess=resolve;q.onerror=()=>reject(q.error)});fileDelFolder=null;renderVaultFiles()}}
   else if(g('[data-file-rename]')){const id=g('[data-file-rename]').dataset.fileRename, all=await allVaultFiles(),f=all.find(x=>x.id===id);if(f){const name=prompt('اكتب الاسم الجديد للملف',f.name);if(name&&name.trim()){f.name=name.trim();const db=await fileDB();await new Promise((resolve,reject)=>{const q=db.transaction('files','readwrite').objectStore('files').put(f);q.onsuccess=resolve;q.onerror=()=>reject(q.error)});renderVaultFiles()}}}
@@ -4206,7 +4314,7 @@ $('#tab-vault').addEventListener('click',async e=>{
     if(failed.length)toast('تم حفظ '+saved+' وتعذر حفظ '+failed.length+' ملفات');
     else toast('تم حفظ '+saved+' ملف بنجاح');
   }
-  else if(g('[data-file-del]')){await deleteVaultFile(g('[data-file-del]').dataset.fileDel);renderVaultFiles()}
+  else if(g('[data-file-del]')){const fid=g('[data-file-del]').dataset.fileDel;if(await window.razAsk('هل أنت متأكد من حذف هذا الملف؟','حذف')){await deleteVaultFile(fid);renderVaultFiles()}}
 });
 $('#tab-vault').addEventListener('change',async e=>{
   if(e.target.id==='vaultFileInput'){
