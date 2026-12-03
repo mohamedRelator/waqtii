@@ -2390,9 +2390,19 @@ function renderTimeCard(plan,now,tom,tz){
   },0);
   const queue=taskDayTasks(key).filter(t=>!taskDoneToday(t)&&t.failedOn!==key&&!(t.failedDates||[]).includes(key)).sort((a,b)=>({high:0,mid:1,low:2}[a.pri]??1)-({high:0,mid:1,low:2}[b.pri]??1));
   const nextBudget=queue.length?taskRemainingMinutes(queue[0]):0;
+  /* ميزانية المهمة تحمي الوقت من لحظة إضافتها وللقدام فقط؛ الوقت اللي ضاع قبلها يفضل ضايع */
+  const headAt=queue.length?(Number(queue[0].createdAt)||0):0;
+  const atEff=Math.min(elapsedEnd,Math.max(plan.dayStart,headAt));
+  let beforeAdd=Math.max(0,(atEff-plan.dayStart)/MIN);
+  for(const it of plan.items){
+    if(it.type!=='prayer') continue;
+    beforeAdd-=Math.max(0,Math.min(it.end,atEff)-Math.max(it.from,plan.dayStart))/MIN;
+  }
+  const sinceAdd=Math.max(0,elapsed-Math.max(0,Math.round(beforeAdd)));
+  const covered=Math.min(nextBudget,sinceAdd);
   const allocated=Math.min(elapsed,used);
-  const waiting=Math.max(0,Math.min(10,elapsed-allocated-nextBudget));
-  const waste=Math.max(0,elapsed-allocated-nextBudget-10);
+  const waiting=Math.max(0,Math.min(10,elapsed-allocated-covered));
+  const waste=Math.max(0,elapsed-allocated-covered-10);
   const future=Math.max(0,available-elapsed);
   const status=waste>0?'انتهت مدة المهمة ومهلة السماح؛ الوقت بعدها يُسجَّل ضائعًا.':(waiting>0?'أنت داخل مدة المهمة أو مهلة السماح البالغة ١٠ دقائق.':'لم يمر وقت غير محسوب حتى الآن.');
   el.innerHTML=
