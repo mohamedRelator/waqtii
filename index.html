@@ -499,12 +499,23 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 
 /* زر الحقني */
 .help-btn{border:0;border-radius:99px;padding:6px 16px;min-height:40px;font-weight:700;font-size:14.5px;cursor:pointer;background:linear-gradient(135deg,var(--c1),var(--c3));color:#fff;box-shadow:0 3px 10px color-mix(in srgb,var(--c1) 35%,transparent)}
-.hq{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(120% 90% at 50% 0%,#2a2f78 0%,#141846 55%,#0a0c28 100%);color:#fff}
+.hq{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(120% 90% at 50% 0%,#2a2f78 0%,#141846 55%,#0a0c28 100%);color:#fff}
 .hq[hidden]{display:none}
-.hq-card{max-width:420px;width:100%;display:grid;gap:12px;text-align:center}
+.hq-card{margin:auto;max-width:420px;width:100%;display:grid;gap:12px;text-align:center}
+.hq-eyeO{position:relative;width:96px;height:96px;margin:4px auto 0;display:grid;place-items:center}
+.hq-eyeO b{font-size:38px;font-weight:400;position:relative;z-index:1}
+.hq-eyeO i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,217,160,.55);animation:hqRing 3.2s ease-out infinite}
+.hq-eyeO i:nth-child(2){animation-delay:1.05s}.hq-eyeO i:nth-child(3){animation-delay:2.1s}
+@keyframes hqRing{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.hq-listen{font-size:16px;line-height:1.9;color:#ffe9c4;padding:10px 12px;border-radius:14px;background:rgba(255,193,90,.10);border:1px dashed rgba(255,217,160,.45);animation:hqBreath 4s ease-in-out infinite}
+@keyframes hqBreath{0%,100%{box-shadow:0 0 0 rgba(255,193,90,0)}50%{box-shadow:0 0 22px rgba(255,193,90,.28)}}
+.hq-listen[hidden]{display:none}
+.hq-line{font-size:21px;line-height:2;font-weight:700;color:#fff;min-height:84px;display:grid;place-items:center;white-space:pre-line;transition:opacity .4s}
+.hq-line.fade{opacity:0}
+@media (prefers-reduced-motion:reduce){.hq-eyeO i,.hq-listen{animation:none}}
 .hq-eye{font-size:14px;color:#ffd9a0}
 .hq-title{font-family:var(--font-display);font-size:36px;line-height:1.3;margin:0;color:#fff}
-.hq-warn{min-height:150px;display:grid;place-items:center;align-content:center;gap:6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);transition:opacity .35s;font-size:19px;line-height:2}
+.hq-warn{min-height:120px;display:grid;place-items:center;align-content:center;gap:6px;padding:14px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);transition:opacity .35s;font-size:19px;line-height:2}
 .hq-warn.q{font-family:'Amiri Quran','Scheherazade New','Noto Naskh Arabic',serif;font-size:23px;line-height:2.1}
 .hq-warn.fade{opacity:0}
 .hq-src{font-size:13px;color:#ffd9a0;min-height:18px}
@@ -1283,8 +1294,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <button class="mini" id="tmrMini" type="button" hidden><span id="tmrMiniT"></span><span class="num" id="tmrMiniC"></span></button>
   <div class="hq" id="hq" hidden role="alertdialog" aria-modal="true" aria-labelledby="hqTitle">
   <div class="hq-card">
+    <div class="hq-eyeO" aria-hidden="true"><i></i><i></i><i></i><b>👁</b></div>
     <div class="hq-eye" id="hqEye">الحقني</div>
-    <h2 class="hq-title" id="hqTitle">فوق! ربنا شايفك</h2>
+    <h2 class="hq-title" id="hqTitle">الله شايفك… وهو معاك</h2>
+    <div class="hq-listen" id="hqListen">🎧 اسمع الصوت اللي شغال… ده كلام ربنا ليك إنت. سمّعه لقلبك، مش لودنك بس.</div>
+    <div class="hq-line" id="hqLine"></div>
     <div class="hq-warn" id="hqWarn"></div>
     <div class="hq-src" id="hqSrc"></div>
     <div id="hqBox" style="display:grid;gap:12px"></div>
@@ -3158,27 +3172,23 @@ function renderCurPray(now,D){
 
 /* ===== الحقني: نداء الإفاقة وقت الشهوة ===== */
 const HQ_POOL=[
-  {k:'v',r:[96,14,14]},
-  {k:'h',b:'لأعلمنَّ أقواماً من أمتي يأتون يوم القيامة بحسناتٍ أمثالِ جبال تِهامة بيضاً، فيجعلها الله هباءً منثوراً… إنهم إخوانكم ومن جِلدتكم، ويأخذون من الليل كما تأخذون، ولكنهم أقوامٌ إذا خلَوا بمحارم الله انتهكوها',s:'رواه ابن ماجه · ذنوب الخلوات'},
-  {k:'t',b:'ربنا شايفك دلوقتي.\nمطّلع عليك وإنت بتعصيه، وهو اللي أنعم عليك بكل حاجة.',s:''},
-  {k:'h',b:'يُبعَث كلُّ عبدٍ على ما مات عليه',s:'رواه مسلم · قد تموت وإنت على المعصية'},
-  {k:'t',b:'لا تجعل الله أهون الناظرين إليك.\nبتستحي من بني آدم وما بتستحيش من اللي خلقك؟',s:'من كلام السلف'},
-  {k:'v',r:[40,19,19]},
-  {k:'h',b:'لا يزني الزاني حين يزني وهو مؤمن، ولا يشرب الخمر حين يشربها وهو مؤمن',s:'متفق عليه'},
-  {k:'t',b:'الشهوة لحظة وبتعدّي، والذنب والندم بيفضلوا.\nما تخليش الشيطان يغلبك، ما تخليش نفسك تسيطر عليك.',s:''},
-  {k:'v',r:[4,108,108]},
-  {k:'h',b:'إن الله يَغار، وغَيرةُ الله أن يأتي المرءُ ما حرّم الله عليه',s:'متفق عليه'},
-  {k:'v',r:[82,10,12]},
-  {k:'t',b:'اتقِ الله، واتقِ الله، واتقِ الله.\nالموت ما بيستأذنش، وقد تموت وإنت بتذنب.',s:''},
-  {k:'h',b:'إن العبد إذا أخطأ خطيئةً نُكتت في قلبه نُكتةٌ سوداء… حتى تعلوَ قلبَه',s:'رواه الترمذي · الران على القلب'},
-  {k:'v',r:[17,32,32]},
-  {k:'v',r:[24,30,30]},
-  {k:'t',b:'الموبايل في إيدك دلوقتي… والملائكة بتكتب.\nقوم بسرعة، سيب الموبايل، وابعد عن المكان ده.',s:''},
-  {k:'h',b:'سبعةٌ يُظلّهم الله في ظلّه يوم لا ظلّ إلا ظلّه… ورجلٌ دعته امرأةٌ ذات منصبٍ وجمالٍ فقال: إني أخاف الله',s:'متفق عليه'},
-  {k:'v',r:[79,40,41]}
+  {k:'v',r:[4,108,108],l:'بتستخبّى من الناس عشان ما حدّش يشوفك… والله اللي خلقك معاك دلوقتي، شايفك وسامعك.\nمعاك في الأوضة، ومعاك وإنت ماسك الموبايل.'},
+  {k:'v',r:[96,14,14],l:'سؤال واحد بس: ﴿ألم يعلم بأن الله يرى﴾؟\nيرى. دلوقتي. وإنت قاعد كده.'},
+  {k:'t',b:'اللحظة دي هتعدّي… سواء عصيت ولا لأ.\nالفرق إنك لو عصيت، اللحظة هتعدّي والوجع هيفضل.\nولو صبرت، اللحظة هتعدّي والعزّة هتفضل.',s:'',l:'صبر دقيقتين… يكسّبك راحة سنين.'},
+  {k:'v',r:[40,19,19],l:'حتى نظرة العين الخاينة… وحتى اللي جوّه الصدر.\nمفيش حاجة بتستخبّى عنه.'},
+  {k:'h',b:'لأعلمنَّ أقواماً من أمتي يأتون يوم القيامة بحسناتٍ أمثالِ جبال تِهامة بيضاً، فيجعلها الله هباءً منثوراً… إنهم إخوانكم ومن جِلدتكم، ويأخذون من الليل كما تأخذون، ولكنهم أقوامٌ إذا خلَوا بمحارم الله انتهكوها',s:'رواه ابن ماجه · ذنوب الخلوات',l:'تعبك كله في الصلاة والصيام… متضيّعوش في لحظة خلوة.\nإنت أغلى من كده.'},
+  {k:'v',r:[82,10,12],l:'في ملايكة واقفين جنبك دلوقتي، بيكتبوا كل حاجة.\nتحب يكتبوا إيه عنك؟'},
+  {k:'v',r:[17,32,32],l:'الله مش بس حرّم الحرام… قال ﴿ولا تقربوا﴾.\nابعد الخطوة الأولى: سيب الموبايل، وقوم من مكانك.'},
+  {k:'h',b:'إن العبد إذا أخطأ خطيئةً نُكتت في قلبه نُكتةٌ سوداء… حتى تعلوَ قلبَه',s:'رواه الترمذي · الران على القلب',l:'كل مرة بتقع فيها، قلبك بيقسى شوية.\nوإنت عايز قلبك يفضل لين وهو بيسجد.'},
+  {k:'v',r:[24,30,30],l:'غضّ بصرك… ربنا ما طلبش منك مستحيل.\nبس خطوة صغيرة منك، وهو بيسهّلها عليك.'},
+  {k:'t',b:'تخيّل إنك مت دلوقتي… ودخلت على ربنا وإنت على كده.\nمش عايز تقابله وإنت راجع له تايب؟',s:'',l:'الموت ما بيستأذنش. وما حدّش بيعرف ميعاده.'},
+  {k:'h',b:'يُبعَث كلُّ عبدٍ على ما مات عليه',s:'رواه مسلم',l:'هتتحشر على اللي مت عليه.\nاختار دلوقتي إنت عايز تموت على إيه.'},
+  {k:'v',r:[79,40,41],l:'المعركة دي ليها جايزة: ﴿فإن الجنة هي المأوى﴾.\nاصبر… إنت قريب من الفوز.'},
+  {k:'h',b:'سبعةٌ يُظلّهم الله في ظلّه يوم لا ظلّ إلا ظلّه… ورجلٌ دعته امرأةٌ ذات منصبٍ وجمالٍ فقال: إني أخاف الله',s:'متفق عليه',l:'قول بقلبك: إني أخاف الله.\nوكن من السبعة اللي في ظلّه يوم لا ظلّ إلا ظلّه.'},
+  {k:'h',b:'إن الله يَغار، وغَيرةُ الله أن يأتي المرءُ ما حرّم الله عليه',s:'متفق عليه',l:'ربنا بيغار عليك… لأنك عبده وبيحبك.\nما تكسرش قلب اللي بيحبك.'}
 ];
 const HQ_STEPS=[
-  'قوم دلوقتي من مكانك، حالاً. مش بعد شوية.',
+  'قوم دلوقتي من مكانك، حالاً. مش بعد شوية… أول خطوة هي أصعب خطوة، وبعدها ربنا بيعينك.',
   'غيّر مكانك: اخرج من الأوضة، وروح مكان فيه ناس.',
   'اتوضأ بماء بارد، وصلِّ ركعتين لله.',
   'قل: أعوذ بالله من الشيطان الرجيم، لا حول ولا قوة إلا بالله. واستغفر الله.',
@@ -3196,16 +3206,17 @@ function hqSoundStop(){
   if(hqAud){ try{ hqAud.pause(); hqAud.currentTime=0; }catch(e){} hqAud=null; }
 }
 function hqRot(){
-  const bd=$('#hqWarn'); if(!bd) return;
+  const bd=$('#hqWarn'), ln=$('#hqLine'); if(!bd) return;
   const pool=HQ_POOL.filter(m=>m.k!=='v'||qv(m.r[0],m.r[1],m.r[2]));
   const m=pool[hqRotN++%pool.length];
-  bd.classList.add('fade');
+  bd.classList.add('fade'); if(ln) ln.classList.add('fade');
   setTimeout(()=>{
     bd.classList.toggle('q',m.k==='v');
     if(m.k==='v'){ bd.textContent='﴿ '+qv(m.r[0],m.r[1],m.r[2])+' ﴾'; $('#hqSrc').textContent=qref(m.r[0],m.r[1],m.r[2]); }
     else if(m.k==='h'){ bd.textContent='«'+m.b+'»'; $('#hqSrc').textContent=m.s; }
     else { bd.textContent=m.b; $('#hqSrc').textContent=m.s; }
-    bd.classList.remove('fade');
+    if(ln) ln.textContent=m.l||'';
+    bd.classList.remove('fade'); if(ln) ln.classList.remove('fade');
   },320);
 }
 function hqRender(){
@@ -3216,8 +3227,10 @@ function hqRender(){
       +'<div class="hq-dots" aria-hidden="true">'+HQ_STEPS.map((x,i)=>'<i class="'+(i<=hqI?'on':'')+'"></i>').join('')+'</div>';
   } else {
     clearInterval(hqT);
-    $('#hqTitle').textContent='ثبّتك الله';
-    $('#hqEye').textContent='غلبت نفسك';
+    $('#hqTitle').textContent='ثبّتك الله… غلبت نفسك';
+    $('#hqEye').textContent='ده نصر بجد';
+    const L=$('#hqListen'); if(L) L.hidden=true;
+    const LN=$('#hqLine'); if(LN) LN.textContent='اللي عملته دلوقتي مش صغير: سبت حاجة لله، والله لا يضيّع أجر من أحسن عملاً. ارجع لربك بقلب نضيف.';
     $('#hqWarn').classList.remove('q');
     $('#hqWarn').textContent='«إنك لن تدَعَ شيئاً اتّقاءَ الله عز وجل إلا أعطاك الله خيراً منه»';
     $('#hqSrc').textContent='رواه أحمد';
@@ -3226,8 +3239,9 @@ function hqRender(){
 }
 function hqOpen(){
   hqI=0; hqRotN=Math.floor(Math.random()*HQ_POOL.length);
-  $('#hqTitle').textContent='فوق! ربنا شايفك'; $('#hqEye').textContent='الحقني';
-  $('#hq').hidden=false; hqSoundStart(); hqRender(); hqRot(); buzz([200,100,200,100,300]);
+  $('#hqTitle').textContent='الله شايفك… وهو معاك'; $('#hqEye').textContent='الحقني';
+  { const L=$('#hqListen'); if(L) L.hidden=false; }
+  $('#hq').hidden=false; hqSoundStart(); hqRender(); hqRot();
   clearInterval(hqT); hqT=setInterval(hqRot,8000);
 }
 function hqClose(){ $('#hq').hidden=true; clearInterval(hqT); hqSoundStop(); }
