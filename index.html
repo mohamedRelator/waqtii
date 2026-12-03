@@ -3572,25 +3572,22 @@ function startTimer(id){
   M={id:t.id,title:t.title,total,endAt:Date.now()+total,startedAt:Date.now(),dayKey:taskDayKey(),paused:false,left:total,fin:false};
   tmrHid=false; lockScreen(); saveAll(); renderTasks(); updateTimer(Date.now());
 }
-function endTimer(markDone,timedOut){
-  if(M){
+function endTimer(markDone){
+  /* The timer only measures time. It changes task state only on an explicit completion action. */
+  if(M&&markDone){
     const t=T.find(x=>x.id===M.id);
     if(t){
       const remaining=Math.max(0,M.paused?M.left:(M.fin?0:M.endAt-Date.now()));
       const elapsed=Math.max(0,Math.round((M.total-remaining)/60000));
       const key=M.dayKey||taskDayKey();
       if(t.repeatDays&&t.repeatDays.length){
-        if(markDone){
-          t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];
-          if(!t.doneDates.includes(key))t.doneDates.push(key);
-          t.doneMinuteDates=t.doneMinuteDates||{};t.doneMinuteDates[key]=elapsed;
-          celebrate(t.title);
-        }else if(timedOut||M.fin){t.failedDates=Array.isArray(t.failedDates)?t.failedDates:[];if(!t.failedDates.includes(key))t.failedDates.push(key);}
+        t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];
+        if(!t.doneDates.includes(key))t.doneDates.push(key);
+        t.doneMinuteDates=t.doneMinuteDates||{};t.doneMinuteDates[key]=elapsed;
+        celebrate(t.title);
       }else{
-        const before=taskRemainingMinutes(t);
-        t.remainingMinutes=Math.max(0,before-elapsed);
-        if(markDone){t.done=true;t.doneOn=key;t.doneMinutes=elapsed;t.remainingMinutes=0;celebrate(t.title);}
-        else if(timedOut||M.fin){t.remainingMinutes=0;t.failedOn=key;}
+        t.done=true;t.doneOn=key;t.doneMinutes=elapsed;t.remainingMinutes=0;
+        celebrate(t.title);
       }
     }
   }
@@ -3600,47 +3597,47 @@ function updateTimer(now){
   const ov=$('#tmr'), mini=$('#tmrMini');
   if(!M){ ov.hidden=true; mini.hidden=true; return; }
   let left=M.paused?M.left:M.endAt-now;
-  if(!M.paused&&!M.fin&&left<=0){ M.fin=true; M.left=0; M.graceEndsAt=M.endAt+5*60000; saveAll(); ringTimer(); tmrHid=false; }
-  if(M.fin&&M.graceEndsAt&&now>=M.graceEndsAt){ endTimer(false,true); return; }
-  if(M.fin) left=Math.max(0,M.graceEndsAt-now);
+  if(!M.paused&&!M.fin&&left<=0){ M.fin=true; M.left=0; delete M.graceEndsAt; saveAll(); ringTimer(); tmrHid=false; }
+  if(M.fin) left=0;
   const fin=M.fin;
   ov.hidden=tmrHid;
   mini.hidden=!tmrHid;
-  $('#tmrEye').textContent=fin?'مهلة تأكيد الإنجاز':(M.paused?'متوقف مؤقتاً':'جلسة تركيز');
+  $('#tmrEye').textContent=fin?'انتهى المؤقت':(M.paused?'متوقف مؤقتاً':'مؤقت المهمة');
   $('#tmrTitle').textContent=M.title;
   $('#tmrCount').textContent=hms(left);
-  $('#tmrBar').style.width=fin?Math.max(0,Math.min(100,left/300000*100))+'%':Math.max(0,Math.min(100,(1-left/M.total)*100))+'%';
-  $('#tmrSub').textContent=fin?'أكد إنجاز المهمة خلال خمس دقائق، وإلا ستُسجّل غير منجزة.':'المدة الكلية '+dur(M.total/60000)+(M.paused?'':' · يرنّ الجرس عند الانتهاء');
-  $('#tmrMain').textContent=fin?'✓ تأكيد الإنجاز':(M.paused?'استئناف':'إيقاف مؤقت');
-  $('#tmrPlus').textContent=fin?'+15 دقيقة':'+10 دقائق';
-  $('#tmrDone').hidden=false; $('#tmrDone').textContent=fin?'✓ تأكيد الإنجاز':'أنجزتها'; $('#tmrMin').hidden=fin;
+  $('#tmrBar').style.width=fin?'100%':Math.max(0,Math.min(100,(1-left/M.total)*100))+'%';
+  $('#tmrSub').textContent=fin?'انتهى الوقت المحدد، أوقف الجرس لإغلاق المؤقت.':'المدة الكلية '+dur(M.total/60000)+(M.paused?'':' · يرنّ الجرس عند الانتهاء');
+  $('#tmrMain').textContent=fin?'إيقاف الجرس':(M.paused?'استئناف':'إيقاف مؤقت');
+  $('#tmrPlus').textContent='+10 دقائق';
+  $('#tmrPlus').hidden=fin;
+  $('#tmrDone').hidden=true; $('#tmrMin').hidden=fin;
   $('#tmrCancel').textContent=fin?'إغلاق':'إلغاء المؤقت';
   $('#tmrMiniT').textContent=M.title+(M.paused?' (متوقف)':'');
   $('#tmrMiniC').textContent=hms(left);
 }
 $('#tmrMain').addEventListener('click',()=>{
   if(!M) return;
-  if(M.fin){ if(M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else endTimer(false,true); return; }
+  if(M.fin){ endTimer(false); return; }
   if(M.paused){ M.endAt=Date.now()+M.left; M.paused=false; }
   else { M.left=Math.max(0,M.endAt-Date.now()); M.paused=true; }
   saveAll(); updateTimer(Date.now());
 });
 $('#tmrPlus').addEventListener('click',()=>{
   if(!M) return;
-  const add=(M.fin?15:10)*60000;
-  if(M.fin){ stopRing(); M.fin=false; delete M.graceEndsAt; M.paused=false; M.endAt=Date.now()+add; M.left=add; }
-  else if(M.paused){ M.left+=add; }
+  if(M.fin) return;
+  const add=10*60000;
+  if(M.paused){ M.left+=add; }
   else M.endAt+=add;
   M.total+=add; saveAll(); updateTimer(Date.now());
 });
-$('#tmrDone').addEventListener('click',()=>{if(M&&M.fin&&M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else toast('انتظر انتهاء مدة المهمة لتأكيد إنجازها.');});
+$('#tmrDone').addEventListener('click',()=>{});
 $('#tmrCancel').addEventListener('click',()=>endTimer(false));
 $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now()); });
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
 for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
 if(M&&!M.dayKey)M.dayKey=taskDayKey();
-if(M&&M.fin&&!M.graceEndsAt)M.graceEndsAt=(M.endAt||Date.now())+5*60000;
+if(M&&M.fin)delete M.graceEndsAt;
 renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
