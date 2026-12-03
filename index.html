@@ -832,6 +832,23 @@ button{-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn:active,.mini-btn:active,.opn-menu button:active{transform:scale(.97)}
 .btn,.mini-btn,.opn-menu button{transition:transform .12s ease,background-color .2s ease,border-color .2s ease}
+
+.opn-menu .opn-prev{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;font-size:14px;font-weight:700}
+.opn-menu .opn-prev b{font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(120,200,150,.25)}
+.opn-menu .opn-prev.alert{border-color:rgba(231,92,72,.9);background:rgba(231,92,72,.22)}
+.opn-menu .opn-prev.alert b{background:#e5533d;color:#fff}
+.opn-panel[data-opn-panel="prev"]{max-height:none;overflow:visible}
+.prev-list{display:grid;gap:6px;margin:8px 0}
+.prev-li{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.07);font-size:14px}
+.prev-li.bad b{color:#ff8a7a}.prev-li.ok b,.prev-li.qd b{color:#8bd9b4}
+.prev-btn{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.prev-btn span{flex:1;text-align:right}
+.prev-btn .prev-n{font-size:12.5px;padding:3px 10px;border-radius:99px;background:rgba(80,170,120,.22)}
+.prev-btn.alert{border-color:rgba(231,92,72,.75);background:rgba(231,92,72,.1)}
+.prev-btn.alert .prev-n{background:#e5533d;color:#fff}
+.prev-panel{margin:-4px 0 14px}
+.prev-panel .prev-li{background:var(--surface2)}
+.prev-panel .prev-li.bad b{color:#d9402a}.prev-panel .prev-li.ok b,.prev-panel .prev-li.qd b{color:#2f8f5b}
 </style>
 </head>
 <body>
@@ -1847,8 +1864,10 @@ function renderOpenSummary(){
     const disabled=state==='';
     return '<div class="opn-row" data-opn-prayer-row="'+k+'" data-date="'+PD.dateKey+'"><span>'+esc(NAMES[k]||k)+'</span><button type="button" class="opn-check" data-opn-prayer="'+k+'" data-date="'+PD.dateKey+'" aria-pressed="'+(state==='on')+'" '+(disabled?'disabled':'')+' aria-label="'+(state==='on'?'إلغاء تأكيد ':'تأكيد ')+esc(NAMES[k])+'">'+(state==='on'?'✓':'')+'</button><span class="opn-state '+(state==='bad'?'missed':state==='on'?'':'pending')+'">'+(tx2[state]||'لاحقًا')+'</span></div>';
   }).join('');
-  $('#opnExtra').innerHTML=missCardHTML(missedPrev(now,D),false)+
-    '<div class="opn-menu"><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button><button type="button" data-opn-view="khatma">الختمة</button></div>'+
+  const mInfo=missedPrev(now,D);
+  $('#opnExtra').innerHTML=
+    '<div class="opn-menu"><button type="button" class="opn-prev'+(mInfo&&mInfo.left.length?' alert':'')+'" data-opn-view="prev">صلوات اليوم السابق <b>'+prevBadge(mInfo)+'</b></button><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button><button type="button" data-opn-view="khatma">الختمة</button></div>'+
+    '<div class="opn-panel" data-opn-panel="prev" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>صلوات اليوم السابق</h4>'+prevListHTML(mInfo)+missCardHTML(mInfo,false)+'</section></div>'+
     '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>'+
@@ -1953,7 +1972,7 @@ function missedPrev(now,D){
     const used=Object.keys(P).some(k=>keyNum(k)<=keyNum(key)&&P[k]&&P[k].pr&&Object.keys(P[k].pr).length);
     if(!used) return null;
     const pm=prayedMap(key), qd=(P[key]&&P[key].qd)||{}, miss=P5.filter(k=>!pm[k]), left=miss.filter(k=>!qd[k]);
-    return {key,miss,left,qd};
+    return {key,miss,left,qd,pm};
   }catch(e){return null}
 }
 const MISS_Q=[
@@ -1978,11 +1997,23 @@ function missCardHTML(info,full){
    +'<p class="miss-p qd">وقضاؤها واجب فورًا: «مَن نَسِيَ صَلَاةً، أَوْ نَامَ عَنْهَا، فَكَفَّارَتُهَا أَنْ يُصَلِّيَهَا إِذَا ذَكَرَهَا» <small>(مسلم ٦٨٤)</small>. وإن كان فواتها بنوم أو نسيان فلا إثم عليك، لكن بادر بقضائها الآن.</p>'
    +(full?'<div class="miss-btns">'+info.left.map(k=>'<button type="button" class="miss-btn" data-qada="'+k+'" data-date="'+info.key+'">صلّيت '+NAMES[k]+' قضاءً ✓</button>').join('')+'</div>':'')+'</div>';
 }
+function prevListHTML(info){
+  if(!info) return '<div class="opn-empty">لا توجد بيانات لليوم السابق بعد.</div>';
+  return '<div class="prev-list">'+P5.map(k=>{
+    const st=info.pm[k]?'ok':(info.qd[k]?'qd':'bad'), tx={ok:'✓ صلّيتها',qd:'✓ قضيتها',bad:'✗ فاتت'}[st];
+    return '<div class="prev-li '+st+'"><span>'+NAMES[k]+'</span><b>'+tx+'</b></div>';
+  }).join('')+'</div>';
+}
+function prevBadge(info){const n=info?info.left.length:0;return n?'⚠ '+AR(n)+' فائتة':'✓ تمام';}
+let prevOpen=false;
 function renderMissBox(now,D){
   const el=$('#missBox'); if(!el) return;
-  el.innerHTML=missCardHTML(missedPrev(now,D),true);
+  const info=missedPrev(now,D), n=info?info.left.length:0;
+  el.innerHTML='<button type="button" id="prevBtn" class="prev-btn'+(n?' alert':'')+'" aria-expanded="'+prevOpen+'"><span>صلوات اليوم السابق</span><b class="prev-n">'+prevBadge(info)+'</b><i>'+(prevOpen?'︿':'﹀')+'</i></button>'
+   +(prevOpen?'<div class="prev-panel">'+prevListHTML(info)+missCardHTML(info,true)+'</div>':'');
 }
 document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#prevBtn')){ prevOpen=!prevOpen; const t=Date.now(),D=day(t); if(D&&D.times) renderMissBox(t,D); return; }
   const b=e.target.closest&&e.target.closest('[data-qada]'); if(!b) return;
   const k=b.dataset.qada, dk=b.dataset.date; if(!k||!dk) return;
   const d=P[dk]||(P[dk]={}); d.qd=d.qd||{}; d.qd[k]=Date.now();
