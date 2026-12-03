@@ -786,6 +786,21 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .top .guide-btn span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-size:13px;line-height:1}
 @media(max-width:430px){.top .guide-btn small{display:none}.top .guide-btn .hb-l{display:inline}.top .guide-btn,.top .help-btn,.top .summary-btn{font-size:12.5px;padding:6px 4px}}
 @media(min-width:431px){.top .guide-btn .hb-l{display:none}}
+
+/* ===== الخزنة: توحيد شكل خانات إنشاء المجلد والمذكرة (نفس شكل اللينكات) ===== */
+.vault-panel input:not([type]),.vault-panel input[type=text],.note-editor input:not([type]),.note-editor textarea{
+  font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:10px 14px;min-height:48px;width:100%;min-width:0;box-sizing:border-box;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.vault-panel input:not([type]):focus,.vault-panel input[type=text]:focus,.note-editor input:not([type]):focus,.note-editor textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,184,75,.28)}
+.vault-panel input::placeholder,.note-editor textarea::placeholder{color:var(--ink2);opacity:.85}
+.vault-panel .vrow .btn{min-height:48px;border-radius:13px;font-size:15px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.vault-panel .vrow .btn.big{flex:1 1 100%}
+.vault-panel .folder-create{opacity:1;min-height:48px;font-size:15px;padding:6px 14px;border-radius:13px}
+.note-editor{gap:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface2);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.note-editor input:not([type]){font-weight:700;font-size:17px}
+.note-editor textarea{min-height:180px;line-height:1.95;padding:13px 15px;resize:vertical}
+.note-editor .formrow{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.note-editor .formrow .btn{min-height:48px;border-radius:13px;font-size:15px;font-weight:700}
+.vault-panel .barrow .btn{min-height:42px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -3652,6 +3667,8 @@ if(window.__waqtiMarkReady) window.__waqtiMarkReady();
 
 <script>
 (()=>{
+/* toast معرّفة في الجزء الأول فقط؛ بدونها كان الاسم يشير لعنصر <div id=toast> فتفشل كل رسائل الخزنة */
+const toast=function(m){var el=document.getElementById('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(window.__toastT2);window.__toastT2=setTimeout(function(){el.hidden=true},1800)};
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NAT=window.WaqtiNative||null, KX='waqti.x1';
 let X={theme:'auto',snd:true,qp:1,qfs:27};
@@ -3901,7 +3918,7 @@ $('#khPage').addEventListener('touchend',e=>{
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)khReaderMove(dx>0?1:-1);
 },{passive:true});
 function qGoto(n,dir){ n=Math.max(1,Math.min(604,n|0)); if(n===X.qp&&$('#qPage')&&$('#qT')) return; qDir=dir||(n>X.qp?'n':'p'); X.qp=n; saveX(); renderQuran(); }
-$('#tab-quran').addEventListener('click',e=>{
+$('#tab-quran').addEventListener('click',e=>{ try{
   const g=id=>e.target.closest(id);
   if(g('#qNext')) qGoto(X.qp+1,'n'); else if(g('#qPrev')) qGoto(X.qp-1,'p');
   else if(g('#qIdx')){qIdx=true;renderQuran()}
@@ -3910,7 +3927,7 @@ $('#tab-quran').addEventListener('click',e=>{
   else if(g('#qPlus')){X.qfs=Math.min(40,X.qfs+2);saveX();renderQuran()}
   else if(g('#qMin')){X.qfs=Math.max(16,X.qfs-2);saveX();renderQuran()}
   else if(g('#qRetry')) renderQuran();
-});
+ }catch(err){ try{toast('خطأ في المصحف: '+(err&&err.message||err))}catch(_){} console.error(err); } });
 $('#tab-quran').addEventListener('change',e=>{ if(e.target.id==='qGo'){play('page');qGoto(+e.target.value)} });
 window.openMushaf=function(n){
   const p=SP[(+n||1)-1]||1;
@@ -4204,10 +4221,30 @@ $('#tab-vault').addEventListener('change',async e=>{
 });
 $('#tab-vault').addEventListener('paste',e=>{if(e.target.id!=='vUrl')return;const t=(e.clipboardData||window.clipboardData).getData('text');e.preventDefault();addLink(t)});
 $('#tab-vault').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vUrl')addLink(e.target.value);if(e.key==='Enter'&&e.target.id==='vfName')$('#vfAdd').click()});
+$('#tab-vault').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='noteFolderName'&&$('#noteFolderAdd'))$('#noteFolderAdd').click();else if(id==='fileFolderName'&&$('#fileFolderAdd'))$('#fileFolderAdd').click()});
 
 })();
 </script>
 
+
+<script>
+/* شريط أخطاء صغير: يظهر لو حصل خطأ برمجي علشان نعرف السبب بدل ما التطبيق يقف بصمت. اضغط عليه لإخفائه. */
+(function(){
+  var bar=null,n=0;
+  function show(msg){
+    if(n++>2) return;
+    try{
+      if(!bar){bar=document.createElement('div');bar.setAttribute('role','alert');
+        bar.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6;direction:ltr;text-align:left;word-break:break-word;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+        bar.onclick=function(){bar.style.display='none'};document.body.appendChild(bar);}
+      bar.textContent='⚠ '+msg+'  (tap to hide)';bar.style.display='block';
+    }catch(e){}
+    try{var l=JSON.parse(localStorage.getItem('waqti.errlog')||'[]');l.push(new Date().toISOString()+' '+msg);localStorage.setItem('waqti.errlog',JSON.stringify(l.slice(-10)))}catch(e){}
+  }
+  window.addEventListener('error',function(e){ if(!e.message||/ResizeObserver/.test(e.message)) return; show(e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno); });
+  window.addEventListener('unhandledrejection',function(e){ var r=e.reason; show('Promise: '+(r&&r.message||r)); });
+})();
+</script>
 </body>
 </html>
 
