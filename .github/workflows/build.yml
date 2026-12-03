@@ -29,7 +29,7 @@ jobs:
           mv AndroidManifest.xml app/src/main/
           mv app-build.gradle app/build.gradle
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
-          mv ic_launcher_fg.xml ic_launcher_bg.xml ic_launcher_mono.xml ic_stat.xml app/src/main/res/drawable/
+          mv ic_launcher_fg.xml ic_launcher_mono.xml ic_stat.xml app/src/main/res/drawable/
           mv colors.xml app/src/main/res/values/
           mkdir -p app/src/main/assets/sounds
           if [ -f "adhan/نبيه للصلاة.mp3" ]; then cp "adhan/نبيه للصلاة.mp3" nag.mp3; fi

@@ -510,7 +510,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .hq-listen{font-size:16px;line-height:1.9;color:#ffe9c4;padding:10px 12px;border-radius:14px;background:rgba(255,193,90,.10);border:1px dashed rgba(255,217,160,.45);animation:hqBreath 4s ease-in-out infinite}
 @keyframes hqBreath{0%,100%{box-shadow:0 0 0 rgba(255,193,90,0)}50%{box-shadow:0 0 22px rgba(255,193,90,.28)}}
 .hq-listen[hidden]{display:none}
-.hq-line{font-size:21px;line-height:2;font-weight:700;color:#fff;min-height:84px;display:grid;place-items:center;white-space:pre-line;transition:opacity .4s}
+.hq-line{font-size:21px;line-height:2;font-weight:700;color:#fff;min-height:48px;display:grid;place-items:center;white-space:pre-line;transition:opacity .4s}
 .hq-line.fade{opacity:0}
 @media (prefers-reduced-motion:reduce){.hq-eyeO i,.hq-listen{animation:none}}
 .hq-eye{font-size:14px;color:#ffd9a0}
@@ -1295,10 +1295,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <button class="mini" id="tmrMini" type="button" hidden><span id="tmrMiniT"></span><span class="num" id="tmrMiniC"></span></button>
   <div class="hq" id="hq" hidden role="alertdialog" aria-modal="true" aria-labelledby="hqTitle">
   <div class="hq-card">
-    <div class="hq-eyeO" aria-hidden="true"><i></i><i></i><i></i><b>👁</b></div>
     <div class="hq-eye" id="hqEye">الحقني</div>
     <h2 class="hq-title" id="hqTitle">الله شايفك… وهو معاك</h2>
-    <div class="hq-listen" id="hqListen">🎧 اسمع الصوت اللي شغال… ده كلام ربنا ليك إنت. سمّعه لقلبك، مش لودنك بس.</div>
+    <div class="hq-listen" id="hqListen">🎧 اسمع التلاوة بقلبك… ده كلام ربنا ليك.</div>
     <div class="hq-line" id="hqLine"></div>
     <div class="hq-warn" id="hqWarn"></div>
     <div class="hq-src" id="hqSrc"></div>
@@ -1925,7 +1924,7 @@ $('#opnExtra').addEventListener('click',e=>{
       if(t.repeatDays&&t.repeatDays.length){t.doneDates=(t.doneDates||[]).filter(d=>d!==today);if(t.doneMinuteDates)delete t.doneMinuteDates[today];}
       else{t.done=false;delete t.doneOn;delete t.doneMinutes;if(t.remainingMinutes===0)t.remainingMinutes=Math.round(t.hours*60);}
     }else if(taskCanConfirm(t)){endTimer(true);renderOpenSummary();return;}
-    else{toast('ابدأ مؤقت المهمة أولًا، ثم أكّد الإنجاز خلال خمس دقائق من انتهائه.');return;}
+    else{toast('ابدأ مؤقت المهمة أولًا، ثم أكّد الإنجاز بعد انتهائه.');return;}
     saveAll();renderTasks();refresh();renderOpenSummary();return;
   }
   const awBtn=e.target.closest('[data-opn-aw]');
@@ -3174,23 +3173,23 @@ function renderCurPray(now,D){
 
 /* ===== الحقني: نداء الإفاقة وقت الشهوة ===== */
 const HQ_POOL=[
-  {k:'v',r:[4,108,108],l:'بتستخبّى من الناس عشان ما حدّش يشوفك… والله اللي خلقك معاك دلوقتي، شايفك وسامعك.\nمعاك في الأوضة، ومعاك وإنت ماسك الموبايل.'},
-  {k:'v',r:[96,14,14],l:'سؤال واحد بس: ﴿ألم يعلم بأن الله يرى﴾؟\nيرى. دلوقتي. وإنت قاعد كده.'},
-  {k:'t',b:'اللحظة دي هتعدّي… سواء عصيت ولا لأ.\nالفرق إنك لو عصيت، اللحظة هتعدّي والوجع هيفضل.\nولو صبرت، اللحظة هتعدّي والعزّة هتفضل.',s:'',l:'صبر دقيقتين… يكسّبك راحة سنين.'},
-  {k:'v',r:[40,19,19],l:'حتى نظرة العين الخاينة… وحتى اللي جوّه الصدر.\nمفيش حاجة بتستخبّى عنه.'},
-  {k:'h',b:'لأعلمنَّ أقواماً من أمتي يأتون يوم القيامة بحسناتٍ أمثالِ جبال تِهامة بيضاً، فيجعلها الله هباءً منثوراً… إنهم إخوانكم ومن جِلدتكم، ويأخذون من الليل كما تأخذون، ولكنهم أقوامٌ إذا خلَوا بمحارم الله انتهكوها',s:'رواه ابن ماجه · ذنوب الخلوات',l:'تعبك كله في الصلاة والصيام… متضيّعوش في لحظة خلوة.\nإنت أغلى من كده.'},
-  {k:'v',r:[82,10,12],l:'في ملايكة واقفين جنبك دلوقتي، بيكتبوا كل حاجة.\nتحب يكتبوا إيه عنك؟'},
-  {k:'v',r:[17,32,32],l:'الله مش بس حرّم الحرام… قال ﴿ولا تقربوا﴾.\nابعد الخطوة الأولى: سيب الموبايل، وقوم من مكانك.'},
-  {k:'h',b:'إن العبد إذا أخطأ خطيئةً نُكتت في قلبه نُكتةٌ سوداء… حتى تعلوَ قلبَه',s:'رواه الترمذي · الران على القلب',l:'كل مرة بتقع فيها، قلبك بيقسى شوية.\nوإنت عايز قلبك يفضل لين وهو بيسجد.'},
-  {k:'v',r:[24,30,30],l:'غضّ بصرك… ربنا ما طلبش منك مستحيل.\nبس خطوة صغيرة منك، وهو بيسهّلها عليك.'},
-  {k:'t',b:'تخيّل إنك مت دلوقتي… ودخلت على ربنا وإنت على كده.\nمش عايز تقابله وإنت راجع له تايب؟',s:'',l:'الموت ما بيستأذنش. وما حدّش بيعرف ميعاده.'},
-  {k:'h',b:'يُبعَث كلُّ عبدٍ على ما مات عليه',s:'رواه مسلم',l:'هتتحشر على اللي مت عليه.\nاختار دلوقتي إنت عايز تموت على إيه.'},
-  {k:'v',r:[79,40,41],l:'المعركة دي ليها جايزة: ﴿فإن الجنة هي المأوى﴾.\nاصبر… إنت قريب من الفوز.'},
-  {k:'h',b:'سبعةٌ يُظلّهم الله في ظلّه يوم لا ظلّ إلا ظلّه… ورجلٌ دعته امرأةٌ ذات منصبٍ وجمالٍ فقال: إني أخاف الله',s:'متفق عليه',l:'قول بقلبك: إني أخاف الله.\nوكن من السبعة اللي في ظلّه يوم لا ظلّ إلا ظلّه.'},
-  {k:'h',b:'إن الله يَغار، وغَيرةُ الله أن يأتي المرءُ ما حرّم الله عليه',s:'متفق عليه',l:'ربنا بيغار عليك… لأنك عبده وبيحبك.\nما تكسرش قلب اللي بيحبك.'}
+  {k:'v',r:[4,108,108],l:'بتستخبّى من الناس؟ والله معاك دلوقتي، شايفك.'},
+  {k:'v',r:[96,14,14],l:'يرى. دلوقتي… وإنت قاعد كده.'},
+  {k:'t',b:'اللحظة هتعدّي… لو عصيت يفضل الندم، ولو صبرت تفضل العزّة.',s:'',l:'صبر دقيقتين… يكسّبك راحة سنين.'},
+  {k:'v',r:[40,19,19],l:'يعلم خائنة الأعين… ومفيش حاجة بتستخبّى عنه.'},
+  {k:'h',b:'لأعلمنَّ أقواماً من أمتي يأتون يوم القيامة بحسناتٍ أمثالِ جبال تِهامة بيضاً، فيجعلها الله هباءً منثوراً… إنهم إخوانكم ومن جِلدتكم، ويأخذون من الليل كما تأخذون، ولكنهم أقوامٌ إذا خلَوا بمحارم الله انتهكوها',s:'رواه ابن ماجه · ذنوب الخلوات',l:'تعبك كله… متضيّعوش في لحظة خلوة.'},
+  {k:'v',r:[82,10,12],l:'ملايكة جنبك بيكتبوا. تحب يكتبوا إيه؟'},
+  {k:'v',r:[17,32,32],l:'سيب الموبايل وقوم من مكانك… ابعد عن أول الطريق.'},
+  {k:'h',b:'إن العبد إذا أخطأ خطيئةً نُكتت في قلبه نُكتةٌ سوداء… حتى تعلوَ قلبَه',s:'رواه الترمذي · الران على القلب',l:'كل مرة بتقع فيها، قلبك بيقسى شوية.'},
+  {k:'v',r:[24,30,30],l:'غضّ بصرك… وهو هيسهّلها عليك.'},
+  {k:'t',b:'تخيّل إنك مت دلوقتي وإنت على كده.',s:'',l:'تحب تقابل ربنا وإنت على كده؟'},
+  {k:'h',b:'يُبعَث كلُّ عبدٍ على ما مات عليه',s:'رواه مسلم',l:'اختار دلوقتي: عايز تموت على إيه؟'},
+  {k:'v',r:[79,40,41],l:'اصبر… إنت قريب من الفوز.'},
+  {k:'h',b:'سبعةٌ يُظلّهم الله في ظلّه يوم لا ظلّ إلا ظلّه… ورجلٌ دعته امرأةٌ ذات منصبٍ وجمالٍ فقال: إني أخاف الله',s:'متفق عليه',l:'قول بقلبك: إني أخاف الله.'},
+  {k:'h',b:'إن الله يَغار، وغَيرةُ الله أن يأتي المرءُ ما حرّم الله عليه',s:'متفق عليه',l:'ربنا بيغار عليك… لأنه بيحبك.'}
 ];
 const HQ_STEPS=[
-  'قوم دلوقتي من مكانك، حالاً. مش بعد شوية… أول خطوة هي أصعب خطوة، وبعدها ربنا بيعينك.',
+  'قوم دلوقتي من مكانك، حالاً.',
   'غيّر مكانك: اخرج من الأوضة، وروح مكان فيه ناس.',
   'اتوضأ بماء بارد، وصلِّ ركعتين لله.',
   'قل: أعوذ بالله من الشيطان الرجيم، لا حول ولا قوة إلا بالله. واستغفر الله.',
@@ -3232,7 +3231,7 @@ function hqRender(){
     $('#hqTitle').textContent='ثبّتك الله… غلبت نفسك';
     $('#hqEye').textContent='ده نصر بجد';
     const L=$('#hqListen'); if(L) L.hidden=true;
-    const LN=$('#hqLine'); if(LN) LN.textContent='اللي عملته دلوقتي مش صغير: سبت حاجة لله، والله لا يضيّع أجر من أحسن عملاً. ارجع لربك بقلب نضيف.';
+    const LN=$('#hqLine'); if(LN) LN.textContent='سبت حاجة لله، والله لا يضيّع أجر من أحسن عملاً.';
     $('#hqWarn').classList.remove('q');
     $('#hqWarn').textContent='«إنك لن تدَعَ شيئاً اتّقاءَ الله عز وجل إلا أعطاك الله خيراً منه»';
     $('#hqSrc').textContent='رواه أحمد';
@@ -3780,17 +3779,16 @@ function updateTimer(now){
   const ov=$('#tmr'), mini=$('#tmrMini');
   if(!M){ ov.hidden=true; mini.hidden=true; return; }
   let left=M.paused?M.left:M.endAt-now;
-  if(!M.paused&&!M.fin&&left<=0){ M.fin=true; M.left=0; M.graceEndsAt=M.endAt+5*60000; saveAll(); ringTimer(); tmrHid=false; }
-  if(M.fin&&M.graceEndsAt&&now>=M.graceEndsAt){ endTimer(false,true); return; }
-  if(M.fin) left=Math.max(0,M.graceEndsAt-now);
+  if(!M.paused&&!M.fin&&left<=0){ M.fin=true; M.left=0; saveAll(); ringTimer(); tmrHid=false; }
+  if(M.fin) left=0;
   const fin=M.fin;
   ov.hidden=tmrHid;
   mini.hidden=!tmrHid;
-  $('#tmrEye').textContent=fin?'مهلة تأكيد الإنجاز':(M.paused?'متوقف مؤقتاً':'جلسة تركيز');
+  $('#tmrEye').textContent=fin?'انتهى المؤقت':(M.paused?'متوقف مؤقتاً':'جلسة تركيز');
   $('#tmrTitle').textContent=M.title;
   $('#tmrCount').textContent=hms(left);
-  $('#tmrBar').style.width=fin?Math.max(0,Math.min(100,left/300000*100))+'%':Math.max(0,Math.min(100,(1-left/M.total)*100))+'%';
-  $('#tmrSub').textContent=fin?'أكد إنجاز المهمة خلال خمس دقائق، وإلا ستُسجّل غير منجزة.':'المدة الكلية '+dur(M.total/60000)+(M.paused?'':' · يرنّ الجرس عند الانتهاء');
+  $('#tmrBar').style.width=fin?'100%':Math.max(0,Math.min(100,(1-left/M.total)*100))+'%';
+  $('#tmrSub').textContent=fin?'انتهت المدة. أكّد إنجاز المهمة متى شئت.':'المدة الكلية '+dur(M.total/60000)+(M.paused?'':' · يرنّ الجرس عند الانتهاء');
   $('#tmrMain').textContent=fin?'✓ تأكيد الإنجاز':(M.paused?'استئناف':'إيقاف مؤقت');
   $('#tmrPlus').textContent=fin?'+15 دقيقة':'+10 دقائق';
   $('#tmrDone').hidden=false; $('#tmrDone').textContent=fin?'✓ تأكيد الإنجاز':'أنجزتها'; $('#tmrMin').hidden=fin;
@@ -3800,7 +3798,7 @@ function updateTimer(now){
 }
 $('#tmrMain').addEventListener('click',()=>{
   if(!M) return;
-  if(M.fin){ if(M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else endTimer(false,true); return; }
+  if(M.fin){ endTimer(true); return; }
   if(M.paused){ M.endAt=Date.now()+M.left; M.paused=false; }
   else { M.left=Math.max(0,M.endAt-Date.now()); M.paused=true; }
   saveAll(); updateTimer(Date.now());
@@ -3808,19 +3806,18 @@ $('#tmrMain').addEventListener('click',()=>{
 $('#tmrPlus').addEventListener('click',()=>{
   if(!M) return;
   const add=(M.fin?15:10)*60000;
-  if(M.fin){ stopRing(); M.fin=false; delete M.graceEndsAt; M.paused=false; M.endAt=Date.now()+add; M.left=add; }
+  if(M.fin){ stopRing(); M.fin=false; M.paused=false; M.endAt=Date.now()+add; M.left=add; }
   else if(M.paused){ M.left+=add; }
   else M.endAt+=add;
   M.total+=add; saveAll(); updateTimer(Date.now());
 });
-$('#tmrDone').addEventListener('click',()=>{if(M&&M.fin&&M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else toast('انتظر انتهاء مدة المهمة لتأكيد إنجازها.');});
+$('#tmrDone').addEventListener('click',()=>{if(M&&M.fin)endTimer(true);else toast('انتظر انتهاء مدة المهمة لتأكيد إنجازها.');});
 $('#tmrCancel').addEventListener('click',()=>{ if(M&&M.fin){endTimer(false);return;} window.razAsk('هل أنت متأكد من إلغاء المؤقت؟','إلغاء المؤقت').then(function(ok){ if(ok) endTimer(false); }); });
 $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now()); });
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
 for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
 if(M&&!M.dayKey)M.dayKey=taskDayKey();
-if(M&&M.fin&&!M.graceEndsAt)M.graceEndsAt=(M.endAt||Date.now())+5*60000;
 renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
