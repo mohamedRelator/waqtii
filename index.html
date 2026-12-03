@@ -734,6 +734,20 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .home-tile b{display:block;font-size:13px}
 .home-tile small{display:block;color:var(--ink2);font-size:10.5px;line-height:1.45;margin-top:2px}
 .home-footnote{font-size:11.5px;color:var(--ink2);line-height:1.8;margin:0 3px}
+.home-wrap{gap:16px}
+.home-heading{padding-inline:3px}
+.home-prayer{padding:20px;border:1px solid rgba(255,255,255,.12)}
+.home-block{padding:14px;box-shadow:0 3px 12px rgba(20,35,55,.035)}
+.home-stats{gap:9px}
+.home-stat{min-height:88px;align-content:start;transition:border-color .15s,transform .15s}
+.home-stat:active{transform:translateY(1px)}
+.home-focus-item{padding:12px}
+.home-grid{gap:9px}
+.tools{display:flex;align-items:center;gap:7px;position:absolute;inset-inline-start:0;top:0;z-index:5}
+.settings-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:19px;cursor:pointer}
+.settings-hint{font-size:11px;line-height:1.4;padding:5px 8px;border-radius:9px;background:var(--accent);color:var(--on-accent);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+@media(max-width:380px){.home-prayer{padding:16px}.home-prayer-name{font-size:24px}.home-prayer-time{font-size:29px}.home-block{padding:11px}.home-stat{padding:9px;min-height:82px}.home-focus-item{grid-template-columns:minmax(0,1fr);align-items:start}.home-focus-item .mini-btn{justify-self:start}}
+
 @media(min-width:560px){.home-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.home-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:360px){.home-prayer{padding:14px}.home-prayer-name{font-size:23px}.home-prayer-time{font-size:28px}.home-focus-item{grid-template-columns:1fr}.home-focus-item .mini-btn{justify-self:start}}
 
@@ -883,7 +897,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button type="button" data-tab="aw" aria-pressed="false">الأوراد</button>
     <button type="button" data-tab="quran" aria-pressed="false">المصحف</button>
     <button type="button" data-tab="vault" aria-pressed="false">الخزنة</button>
-    <button type="button" data-tab="set" aria-pressed="false">الإعدادات</button>
   </nav>
 
   <section id="tab-summary">
@@ -2965,19 +2978,19 @@ function renderJihad(){
   e.preventDefault();var title=$('#jihadTitle').value.trim(),mode=$('#jihadMode').value,days=Math.max(1,Math.min(365,Number($('#jihadDays').value)||30));
   if(!title){$('#jihadFormMsg').textContent='اكتب اسم العادة أولاً';return;}
   var c={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title,mode:mode,days:days,metric:'check',target:0,unit:'',startDate:jihadToday(),reminders:{enabled:true},logs:{},archived:false,created:Date.now()};
-  JIHAD_STATE.challenges.unshift(c);jihadSelectedId=c.id;jihadFormOpen=false;jihadSave();form.reset();$('#jihadDays').value='30';form.hidden=true;renderJihad();toast('تم إنشاء التحدي. ربنا يثبتك.');
+  JIHAD_STATE.challenges.unshift(c);jihadSelectedId=c.id;jihadFormOpen=false;jihadSave();form.reset();$('#jihadDays').value='30';form.hidden=true;renderJihad();var now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));toast('تم إنشاء التحدي. ربنا يثبتك.');
  });
  root.addEventListener('click',function(e){
   var b=e.target.closest('[data-jihad-select],[data-jihad-day],[data-jihad-archive],[data-jihad-action]');if(!b)return;
   if(b.dataset.jihadSelect){var nextId=jihadSelectedId===b.dataset.jihadSelect?'':b.dataset.jihadSelect;if(nextId!==jihadSelectedId){var nc=JIHAD_STATE.challenges.find(function(x){return x.id===nextId;});jihadActiveDayKey=nc?jihadDefaultDayKey(nc):'';}jihadSelectedId=nextId;renderJihad();return;}
-  if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old){window.razAsk('هل أنت متأكد أنك تريد إنهاء التحدي؟','إنهاء التحدي').then(function(yes){if(yes){old.archived=true;jihadSelectedId='';jihadActiveDayKey='';jihadSave();renderJihad();}});}return;}
+  if(b.dataset.jihadArchive){var old=JIHAD_STATE.challenges.find(function(x){return x.id===b.dataset.jihadArchive;});if(old){window.razAsk('هل أنت متأكد أنك تريد إنهاء التحدي؟','إنهاء التحدي').then(function(yes){if(yes){old.archived=true;jihadSelectedId='';jihadActiveDayKey='';jihadSave();renderJihad();var now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));}});}return;}
   var c=JIHAD_STATE.challenges.find(function(x){return x.id===(b.dataset.jihadId||jihadSelectedId)&&!x.archived;});if(!c)return;
   if(b.dataset.jihadDay){if(!jihadOrdinalInRange(c,b.dataset.jihadDay)){toast('هذا اليوم خارج مدة التحدي.');return;}jihadSelectedId=c.id;jihadActiveDayKey=b.dataset.jihadDay;renderJihad();return;}
   var logs=c.logs||(c.logs={}),key=jihadActiveDayKey||jihadToday(),log=logs[key]||{},act=b.dataset.jihadAction;
   if(act!=='yes'&&act!=='no')return;
   if(!jihadCanRecord(c,key,Date.now())){toast('التسجيل متاح من ربع ساعة قبل موعد نومك، ويظل متاحًا بعد ذلك.');return;}
   if(act==='yes')log.status=c.mode==='quit'?'resisted':'done';else log.status='missed';
-  log.updated=Date.now();logs[key]=log;jihadSave();renderJihad();toast(act==='yes'?'عاش! تم تسجيل الإنجاز.':'تم تسجيل النتيجة.');
+  log.updated=Date.now();logs[key]=log;jihadSave();renderJihad();var now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));toast(act==='yes'?'عاش! تم تسجيل الإنجاز.':'تم تسجيل النتيجة.');
  });
   window.setInterval(function(){if(!document.hidden)renderJihad();},60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)renderJihad();});
@@ -3610,17 +3623,27 @@ function renderDashboard(now,D,nx){
   const awPending=due.filter(w=>!wDone(w,pd));
   const khKey=todayKey(),k=khState(),khDay=khDateDiff(k.start,khKey)+1,khValid=khDay>=1&&khDay<=khTotalDays(k.start);
   const khDone=khValid&&!!k.done[String(khDay)],khPages=khValid?khRange(khDay):null;
+  const activeChallenges=(typeof JIHAD_STATE!=='undefined'&&JIHAD_STATE&&Array.isArray(JIHAD_STATE.challenges))?JIHAD_STATE.challenges.filter(c=>!c.archived):[];
+  const challengeKey=(typeof jihadToday==='function')?jihadToday():key;
+  const dueChallenges=activeChallenges.filter(c=>typeof jihadOrdinalInRange==='function'&&jihadOrdinalInRange(c,challengeKey));
+  const challengeDone=dueChallenges.filter(c=>typeof jihadSuccess==='function'&&jihadSuccess(c,(c.logs||{})[challengeKey])).length;
+  const challengePending=dueChallenges.filter(c=>!(c.logs||{})[challengeKey]||!(typeof jihadSuccess==='function'&&jihadSuccess(c,(c.logs||{})[challengeKey]))).filter(c=>!((c.logs||{})[challengeKey]&&((c.logs||{})[challengeKey].status==='missed')));
   const q=qiyamTarget(now,D);
   const stat=(label,value,note,go)=>'<button class="home-stat" type="button" data-home-go="'+go+'"><span class="home-stat-label">'+label+'</span><b class="home-stat-value">'+value+'</b><span class="home-stat-note">'+note+'</span></button>';
   $('#homeStats').innerHTML=
     stat('الصلوات',AR(prayerDone)+' / '+AR(5),'تم تأكيدها اليوم','times')+
     stat('الأوراد',AR(awDone)+' / '+AR(due.length),due.length?'الأوراد المجدولة لهذا اليوم':'لا توجد أوراد مجدولة اليوم','aw')+
     stat('خطة اليوم',AR(taskDone)+' / '+AR(taskList.length),taskList.length?'المهام المكتملة من مهام اليوم':'لم تضف مهامًا لهذا اليوم','plan')+
-    stat('الختمة',khValid?(khDone?'تم ورد اليوم':'ورد اليوم متبقٍ'):'لا يوجد ورد اليوم',khValid?'الصفحات '+AR(khPages.start)+' – '+AR(khPages.end):'راجع إعداد بداية الختمة','khatma');
+    stat('الختمة',khValid?(khDone?'تم ورد اليوم':'ورد اليوم متبقٍ'):'لا يوجد ورد اليوم',khValid?'الصفحات '+AR(khPages.start)+' – '+AR(khPages.end):'راجع إعداد بداية الختمة','khatma')+
+    stat('التحديات',AR(challengeDone)+' / '+AR(dueChallenges.length),dueChallenges.length?'إنجاز تحدياتك لهذا اليوم':(activeChallenges.length?'لا يوجد تحدٍ مستحق اليوم':'لم تبدأ تحديًا بعد'),'jihad');
   const focus=[];
   if(currentPrayer)focus.push({title:'ابدأ بصلاة '+NAMES[currentPrayer],detail:'حان وقتها الآن. بعد أدائها أكّدها من قسم الصلوات.',button:'افتح الصلوات',go:'times'});
   if(q.active)focus.push({title:'وقت قيام الليل الآن',detail:'موعد التنبيه الذي حددته قد حان؛ افتح قسم القيام وابدأ على قدر استطاعتك.',button:'افتح قيام الليل',go:'qiyam'});
   if(khValid&&!khDone)focus.push({title:'ورد القرآن اليوم',detail:'الصفحات '+AR(khPages.start)+' – '+AR(khPages.end)+' · '+AR(khPages.end-khPages.start+1)+' صفحة.',button:'افتح الورد',action:'read-khatma'});
+  if(challengePending.length){
+    const c=challengePending[0],log=(c.logs||{})[challengeKey];
+    focus.push({title:'تحدي اليوم: '+c.title,detail:log&&log.status==='missed'?'سجلت عدم إتمام تحدي اليوم.':'لم تسجل نتيجة تحدي اليوم بعد.',button:'افتح التحديات',go:'jihad'});
+  }
   if(awPending.length){
     const w=awPending[0],n=Number(pd[w.id])||0;
     focus.push({title:'وردك التالي: '+w.title,detail:w.target>0?'أنجزت '+AR(Math.min(n,w.target))+' من '+AR(w.target)+' مرة.':'لم تسجل إتمام هذا الورد اليوم.',button:'افتح الأوراد',go:'aw'});
@@ -3736,25 +3759,22 @@ function startTimer(id){
   M={id:t.id,title:t.title,total,endAt:Date.now()+total,startedAt:Date.now(),dayKey:taskDayKey(),paused:false,left:total,fin:false};
   tmrHid=false; lockScreen(); saveAll(); renderTasks(); updateTimer(Date.now());
 }
-function endTimer(markDone,timedOut){
-  if(M){
+function endTimer(markDone){
+  /* المؤقت للقياس فقط؛ لا يغيّر حالة المهمة عند الإغلاق أو انتهاء الوقت. */
+  if(M&&markDone){
     const t=T.find(x=>x.id===M.id);
     if(t){
       const remaining=Math.max(0,M.paused?M.left:(M.fin?0:M.endAt-Date.now()));
       const elapsed=Math.max(0,Math.round((M.total-remaining)/60000));
       const key=M.dayKey||taskDayKey();
       if(t.repeatDays&&t.repeatDays.length){
-        if(markDone){
-          t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];
-          if(!t.doneDates.includes(key))t.doneDates.push(key);
-          t.doneMinuteDates=t.doneMinuteDates||{};t.doneMinuteDates[key]=elapsed;
-          celebrate(t.title);
-        }else if(timedOut||M.fin){t.failedDates=Array.isArray(t.failedDates)?t.failedDates:[];if(!t.failedDates.includes(key))t.failedDates.push(key);}
+        t.doneDates=Array.isArray(t.doneDates)?t.doneDates:[];
+        if(!t.doneDates.includes(key))t.doneDates.push(key);
+        t.doneMinuteDates=t.doneMinuteDates||{};t.doneMinuteDates[key]=elapsed;
+        celebrate(t.title);
       }else{
-        const before=taskRemainingMinutes(t);
-        t.remainingMinutes=Math.max(0,before-elapsed);
-        if(markDone){t.done=true;t.doneOn=key;t.doneMinutes=elapsed;t.remainingMinutes=0;celebrate(t.title);}
-        else if(timedOut||M.fin){t.remainingMinutes=0;t.failedOn=key;}
+        t.done=true;t.doneOn=key;t.doneMinutes=elapsed;t.remainingMinutes=0;
+        celebrate(t.title);
       }
     }
   }
@@ -3764,47 +3784,46 @@ function updateTimer(now){
   const ov=$('#tmr'), mini=$('#tmrMini');
   if(!M){ ov.hidden=true; mini.hidden=true; return; }
   let left=M.paused?M.left:M.endAt-now;
-  if(!M.paused&&!M.fin&&left<=0){ M.fin=true; M.left=0; M.graceEndsAt=M.endAt+5*60000; saveAll(); ringTimer(); tmrHid=false; }
-  if(M.fin&&M.graceEndsAt&&now>=M.graceEndsAt){ endTimer(false,true); return; }
-  if(M.fin) left=Math.max(0,M.graceEndsAt-now);
+  if(!M.paused&&!M.fin&&left<=0){ M.fin=true; M.left=0; delete M.graceEndsAt; saveAll(); ringTimer(); tmrHid=false; }
+  if(M.fin) left=0;
   const fin=M.fin;
   ov.hidden=tmrHid;
   mini.hidden=!tmrHid;
-  $('#tmrEye').textContent=fin?'مهلة تأكيد الإنجاز':(M.paused?'متوقف مؤقتاً':'جلسة تركيز');
+  $('#tmrEye').textContent=fin?'انتهى المؤقت':(M.paused?'متوقف مؤقتاً':'مؤقت المهمة');
   $('#tmrTitle').textContent=M.title;
   $('#tmrCount').textContent=hms(left);
-  $('#tmrBar').style.width=fin?Math.max(0,Math.min(100,left/300000*100))+'%':Math.max(0,Math.min(100,(1-left/M.total)*100))+'%';
-  $('#tmrSub').textContent=fin?'أكد إنجاز المهمة خلال خمس دقائق، وإلا ستُسجّل غير منجزة.':'المدة الكلية '+dur(M.total/60000)+(M.paused?'':' · يرنّ الجرس عند الانتهاء');
-  $('#tmrMain').textContent=fin?'✓ تأكيد الإنجاز':(M.paused?'استئناف':'إيقاف مؤقت');
-  $('#tmrPlus').textContent=fin?'+15 دقيقة':'+10 دقائق';
-  $('#tmrDone').hidden=false; $('#tmrDone').textContent=fin?'✓ تأكيد الإنجاز':'أنجزتها'; $('#tmrMin').hidden=fin;
+  $('#tmrBar').style.width=fin?'100%':Math.max(0,Math.min(100,(1-left/M.total)*100))+'%';
+  $('#tmrSub').textContent=fin?'انتهى الوقت المحدد، أوقف الجرس لإغلاق المؤقت.':'المدة الكلية '+dur(M.total/60000)+(M.paused?'':' · يرنّ الجرس عند الانتهاء');
+  $('#tmrMain').textContent=fin?'إيقاف الجرس':(M.paused?'استئناف':'إيقاف مؤقت');
+  $('#tmrPlus').textContent='+10 دقائق'; $('#tmrPlus').hidden=fin;
+  $('#tmrDone').hidden=true; $('#tmrMin').hidden=fin;
   $('#tmrCancel').textContent=fin?'إغلاق':'إلغاء المؤقت';
   $('#tmrMiniT').textContent=M.title+(M.paused?' (متوقف)':'');
   $('#tmrMiniC').textContent=hms(left);
 }
 $('#tmrMain').addEventListener('click',()=>{
   if(!M) return;
-  if(M.fin){ if(M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else endTimer(false,true); return; }
+  if(M.fin){ endTimer(false); return; }
   if(M.paused){ M.endAt=Date.now()+M.left; M.paused=false; }
   else { M.left=Math.max(0,M.endAt-Date.now()); M.paused=true; }
   saveAll(); updateTimer(Date.now());
 });
 $('#tmrPlus').addEventListener('click',()=>{
   if(!M) return;
-  const add=(M.fin?15:10)*60000;
-  if(M.fin){ stopRing(); M.fin=false; delete M.graceEndsAt; M.paused=false; M.endAt=Date.now()+add; M.left=add; }
-  else if(M.paused){ M.left+=add; }
+  if(M.fin) return;
+  const add=10*60000;
+  if(M.paused){ M.left+=add; }
   else M.endAt+=add;
   M.total+=add; saveAll(); updateTimer(Date.now());
 });
-$('#tmrDone').addEventListener('click',()=>{if(M&&M.fin&&M.graceEndsAt&&Date.now()<=M.graceEndsAt)endTimer(true);else toast('انتظر انتهاء مدة المهمة لتأكيد إنجازها.');});
-$('#tmrCancel').addEventListener('click',()=>{ if(M&&M.fin){endTimer(false);return;} window.razAsk('هل أنت متأكد من إلغاء المؤقت؟','إلغاء المؤقت').then(function(ok){ if(ok) endTimer(false); }); });
+$('#tmrDone').addEventListener('click',()=>{});
+$('#tmrCancel').addEventListener('click',()=>endTimer(false));
 $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now()); });
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
 for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
 if(M&&!M.dayKey)M.dayKey=taskDayKey();
-if(M&&M.fin&&!M.graceEndsAt)M.graceEndsAt=(M.endAt||Date.now())+5*60000;
+if(M&&M.fin)delete M.graceEndsAt;
 renderDhList(); renderAwrad(); if(M&&!M.fin) lockScreen();
 
 renderSound(); renderTasks(); tick();
@@ -3834,8 +3853,12 @@ function applyTheme(){
   if($('#thBtn')) $('#thBtn').textContent=dark?'☾':'☀';
 }
 const tools=document.createElement('div'); tools.className='tools';
-tools.innerHTML='<button id="thBtn" type="button" aria-label="الإضاءة نهارية أو ليلية" data-snd="tog"></button><button id="sdBtn" type="button" aria-label="أصوات النقر" data-snd="tog"></button>';
+tools.innerHTML='<button id="settingsBtn" class="settings-btn" type="button" aria-label="الإعدادات" title="الإعدادات">⚙️</button><span id="settingsHint" class="settings-hint" hidden>اضبط إعداداتك</span><button id="thBtn" type="button" aria-label="الإضاءة نهارية أو ليلية" data-snd="tog"></button><button id="sdBtn" type="button" aria-label="أصوات النقر" data-snd="tog"></button>';
 $('.top').appendChild(tools);
+const settingsHint=$('#settingsHint'),settingsHintKey='razman.settingsHintSeen.v1';
+let settingsHintSeen=false;try{settingsHintSeen=localStorage.getItem(settingsHintKey)==='1'}catch(e){}
+settingsHint.hidden=settingsHintSeen;
+$('#settingsBtn').onclick=()=>{settingsHint.hidden=true;try{localStorage.setItem(settingsHintKey,'1')}catch(e){};setTab('set');window.scrollTo(0,0);};
 $('#thBtn').onclick=()=>{const dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);X.theme=dark?'light':'dark';saveX();applyTheme()};
 const sdUp=()=>$('#sdBtn').textContent=X.snd?'🔊':'🔇';
 $('#sdBtn').onclick=()=>{X.snd=!X.snd;saveX();sdUp()};
