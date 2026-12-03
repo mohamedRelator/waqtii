@@ -627,7 +627,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .prayer-complete b{display:block;color:var(--lo);font-size:16px}.prayer-complete p{margin:4px 0 0;color:var(--ink2);font-size:13px}
 @keyframes completeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
 @media(max-width:390px){.guide-btn{padding:5px 7px}.guide-btn small{font-size:10px}.q-dua-item{grid-template-columns:1fr}.q-dua-item button{justify-self:start}}
-@media(max-width:430px){.top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:8px;margin-bottom:14px;padding:0}.top .brand{grid-column:1/-1;justify-content:center}.top .brand-mark{width:76px;height:76px}.top .guide-btn,.top .help-btn,.top .summary-btn,.top .settings-btn{min-width:0;width:100%;min-height:40px;margin:0;padding:6px 5px;justify-self:stretch;white-space:nowrap;font-size:12px}.top .guide-btn{display:flex;justify-content:center;gap:4px}.top .guide-btn small{display:none}.top .dates{grid-column:1/-1;text-align:center}.top .summary-btn{font-size:11.5px}.top .settings-btn{font-size:12px}}
+@media(max-width:430px){.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;margin-bottom:14px;padding:0}.top .brand{grid-column:1/-1;justify-content:center}.top .brand-mark{width:76px;height:76px}.top .guide-btn,.top .help-btn,.top .summary-btn,.top .settings-btn{min-width:0;width:100%;min-height:40px;margin:0;padding:6px 5px;justify-self:stretch;white-space:nowrap;font-size:12px}.top .guide-btn{display:flex;justify-content:center;gap:4px}.top .guide-btn small{display:none}.top .dates{grid-column:1/-1;text-align:center}.top .summary-btn{font-size:11.5px}.top .settings-btn{font-size:12px}}
 .summary-btn{min-height:38px;padding:6px 11px;margin-inline:6px;justify-self:end;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .settings-btn{min-height:38px;padding:6px 9px;margin-inline:4px;justify-self:end;border:1px solid var(--accent);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.settings-btn span{font-size:19px;line-height:1}.settings-btn small{font-size:12px}
 .opn-row{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(58px,auto);align-items:center;gap:8px}.opn-row>button{grid-column:2;grid-row:1}.opn-row .opn-state{grid-column:3;grid-row:1;justify-self:end}
@@ -861,6 +861,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .prev-panel{margin:-4px 0 14px}
 .prev-panel .prev-li{background:var(--surface2)}
 .prev-panel .prev-li.bad b{color:#d9402a}.prev-panel .prev-li.ok b,.prev-panel .prev-li.qd b{color:#2f8f5b}
+/* ===== ترتيب الهيدر: الإعدادات أيقونة في الركن الفارغ، وثلاثة أزرار متساوية تحتها ===== */
+.top .settings-btn{position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:12px;font-size:22px;z-index:2}
+.top .settings-btn span{font-size:22px;line-height:1}
+.top .tools button{width:44px;height:44px}
+@media(max-width:430px){.top .guide-btn,.top .help-btn,.top .summary-btn{font-size:12.5px;padding:6px 4px;overflow:hidden;text-overflow:ellipsis}.top .summary-btn{font-size:12.5px}.top .brand{margin-top:2px}}
 </style>
 </head>
 <body>
@@ -872,7 +877,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small><em class="hb-l">الشرح</em></button>
     <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
     <button class="summary-btn" id="summaryBtn" type="button"><span class="hb-i">📋</span> ملخص سريع</button>
-    <button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><span aria-hidden="true">⚙</span><small>الإعدادات</small></button>
+    <button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><span aria-hidden="true">⚙</span></button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
 
