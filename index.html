@@ -866,6 +866,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .top .settings-btn span{font-size:22px;line-height:1}
 .top .tools button{width:44px;height:44px}
 @media(max-width:430px){.top .guide-btn,.top .help-btn,.top .summary-btn{font-size:12.5px;padding:6px 4px;overflow:hidden;text-overflow:ellipsis}.top .summary-btn{font-size:12.5px}.top .brand{margin-top:2px}}
+/* ===== بوابة الإعدادات ===== */
+.top .settings-btn.spin span{animation:gearSpin .55s cubic-bezier(.5,0,.3,1)}
+@keyframes gearSpin{to{transform:rotate(360deg) scale(1.25)}}
+#setGate{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--bg,#0b1735);color:var(--ink);clip-path:circle(0 at 92% 7%)}
+#setGate[hidden]{display:none}
+#setGate.in{animation:sgIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+#setGate.out{animation:sgOut .32s ease-in forwards}
+@keyframes sgIn{from{clip-path:circle(0 at 92% 7%)}to{clip-path:circle(150% at 92% 7%)}}
+@keyframes sgOut{from{clip-path:circle(150% at 92% 7%)}to{clip-path:circle(0 at 92% 7%)}}
+.sg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.sg-t{font-family:var(--font-display);font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sg-gear{display:inline-block;color:var(--accent);animation:gearSpin 9s linear infinite}
+.sg-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--accent);background:var(--surface2);color:var(--ink);font-size:18px;cursor:pointer}
+.sg-body{flex:1;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 24px);-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:reduce){#setGate.in,#setGate.out{animation:none;clip-path:none}.sg-gear{animation:none}}
 </style>
 </head>
 <body>
@@ -2503,14 +2518,39 @@ function refresh(){ dirty=true; tick(); }
 
 /* ---- UI wiring ---- */
 function setTab(name){
+  if(name==='set'){ window.openSetGate&&window.openSetGate(); return; }
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
-  for(const id of ['summary','times','tawba','qiyam','plan','jihad','aw','quran','vault','set']) $('#tab-'+id).hidden=id!==name;
+  for(const id of ['summary','times','tawba','qiyam','plan','jihad','aw','quran','vault']) $('#tab-'+id).hidden=id!==name;
   if(name==='tawba') twShow(false);
   if(name==='jihad') renderJihad();
   if(name==='summary'){const now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));}
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
-$('#settingsBtn').addEventListener('click',()=>{setTab('set');window.scrollTo(0,0)});
+/* بوابة الإعدادات: العجلة تلفّ وتنفتح شاشة كاملة */
+(function(){
+  const gate=document.createElement('div'); gate.id='setGate'; gate.hidden=true; gate.setAttribute('role','dialog'); gate.setAttribute('aria-modal','true'); gate.setAttribute('aria-label','الإعدادات');
+  gate.innerHTML='<div class="sg-bar"><div class="sg-t"><span class="sg-gear" aria-hidden="true">⚙</span> الإعدادات</div><button type="button" class="sg-x" id="sgX" aria-label="إغلاق">✕</button></div><div class="sg-body" id="sgBody"></div>';
+  document.body.appendChild(gate);
+  const sec=$('#tab-set'), home=sec.parentNode, mark=document.createComment('set'); home.insertBefore(mark,sec);
+  let busy=false;
+  window.openSetGate=function(){
+    if(busy||!gate.hidden) return; busy=true;
+    const btn=$('#settingsBtn'); btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+    setTimeout(function(){
+      $('#sgBody').appendChild(sec); sec.hidden=false;
+      gate.hidden=false; gate.classList.remove('out'); gate.classList.add('in'); $('#sgBody').scrollTop=0;
+      document.documentElement.style.overflow='hidden'; btn.classList.remove('spin'); busy=false;
+    },520);
+  };
+  function closeGate(){
+    if(gate.hidden) return; gate.classList.remove('in'); gate.classList.add('out');
+    setTimeout(function(){ gate.hidden=true; sec.hidden=true; home.insertBefore(sec,mark.nextSibling); document.documentElement.style.overflow=''; },320);
+  }
+  $('#sgX').addEventListener('click',closeGate);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeGate(); });
+  window.closeSetGate=closeGate;
+  $('#settingsBtn').addEventListener('click',()=>window.openSetGate());
+})();
 
 $('#soundbar').addEventListener('click',e=>{
   if(e.target.id==='snd'){ if(ensureAudio()){soundOn=true;chime();renderSound();decodeAdhan()} }
