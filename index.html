@@ -1897,7 +1897,7 @@ function renderOpenSummary(){
   const activeChallenges=(typeof JIHAD_STATE!=='undefined'&&JIHAD_STATE&&Array.isArray(JIHAD_STATE.challenges))?JIHAD_STATE.challenges.filter(c=>!c.archived):[];
   const challengeRows=activeChallenges.map(c=>{const log=(c.logs||{})[taskKey],dueNow=typeof jihadOrdinalInRange==='function'&&jihadOrdinalInRange(c,taskKey),done=typeof jihadSuccess==='function'&&jihadSuccess(c,log);const state=done?'✓ مكتمل':log&&log.status==='missed'?'لم يكتمل':dueNow?'بانتظار تسجيلك':'مستمر في أيامه';return '<div class="opn-row"><span>'+esc(c.title)+' · '+AR(c.days||0)+' يوم</span><span class="opn-state '+(done?'':(dueNow?'pending':(log&&log.status==='missed'?'missed':'')))+'">'+state+'</span></div>';}).join('');
   const kh=khState(),khN=khDateDiff(kh.start,taskKey)+1,khValid=khN>=1&&khN<=khTotalDays(kh.start),khDone=khValid&&!!kh.done[String(khN)],khR=khValid?khRange(khN):null;
-  const qWird=(S.qiyam&&S.qiyam.wird||'').trim(),qDuas=(S.qiyam&&S.qiyam.duas||'').trim(),mInfo=missedPrev(now,D);
+  const qWird=(S.qiyam&&S.qiyam.wird||'').trim(),qDuas=(S.qiyam&&S.qiyam.duas||'').trim();
   $('#opnExtra').innerHTML=
     '<details class="opn-accordion" open><summary>🕌 الصلوات <span class="opn-count">'+AR(prayerDoneCount(st))+' / ٥</span></summary><div class="opn-accordion-body"><div class="opn-list">'+prayerRows+'</div></div></details>'+
     '<details class="opn-accordion"><summary>🕰️ صلوات اليوم السابق <span class="opn-count">'+(mInfo?prevBadge(mInfo):'لا توجد بيانات مسجلة')+'</span></summary><div class="opn-accordion-body"><div class="opn-list">'+prevListHTML(mInfo)+'</div>'+missCardHTML(mInfo,false)+'</div></details>'+
