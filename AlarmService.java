@@ -17,6 +17,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.view.View;
+import android.widget.RemoteViews;
 
 /** Plays the alarm sound (the chosen adhan file, or the phone's alarm tone) and shows the notification. */
 public class AlarmService extends Service {
@@ -71,26 +73,33 @@ public class AlarmService extends Service {
         PendingIntent stopPi = PendingIntent.getForegroundService(
                 this, 2, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Notification.Action stopAction = new Notification.Action.Builder(
-                Icon.createWithResource(this, R.drawable.ic_stat), "إيقاف", stopPi).build();
+        RemoteViews small = new RemoteViews(getPackageName(), R.layout.notif_small);
+        RemoteViews big = new RemoteViews(getPackageName(), R.layout.notif_big);
+        for (RemoteViews rv : new RemoteViews[]{small, big}) {
+            rv.setTextViewText(R.id.n_title, title);
+            rv.setTextViewText(R.id.n_text, text);
+            if (habitReminder) rv.setViewVisibility(R.id.n_stop, View.GONE);
+            else rv.setOnClickPendingIntent(R.id.n_stop, stopPi);
+        }
 
         Notification.Builder builder = new Notification.Builder(this, notificationChannel)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setLargeIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
                 .setContentTitle(title)
                 .setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(small)
+                .setCustomBigContentView(big)
                 .setSubText(habitReminder ? "رزمن · تحديات" : "رزمن · تذكير الصلاة")
                 .setCategory(habitReminder ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_ALARM)
                 .setPriority(habitReminder ? Notification.PRIORITY_DEFAULT : Notification.PRIORITY_MAX)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setColor(0xFFD50000)
+                .setColor(0xFF1B8A3A)
                 .setColorized(true)
                 .setShowWhen(true)
                 .setContentIntent(openPi)
                 .setOngoing(!habitReminder)
                 .setAutoCancel(habitReminder);
-        if (!habitReminder) builder.addAction(stopAction);
         Notification n = builder.build();
 
         if (Build.VERSION.SDK_INT >= 29) {

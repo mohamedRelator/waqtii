@@ -904,6 +904,24 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
 .hp-r.ok .hp-s{background:#1f9d55;color:#fff;border-color:#1f9d55}.hp-r.no .hp-s{background:#d64545;color:#fff;border-color:#d64545}.hp-r.cur .hp-s{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
 .hp-l{flex:1;font-weight:700}.hp-r small{color:var(--ink2);font-size:12.5px}
 .hp-sub{margin-top:6px;font-weight:800;color:var(--ink2);font-size:13px}.hp-chips{display:flex;flex-wrap:wrap;gap:8px}
+/* ===== تبويب الصلوات الموحّد + القائمة الجانبية ===== */
+.seg button[data-tab=tawba],.seg button[data-tab=qiyam],.seg button[data-tab=vault]{display:none}
+.subnav[hidden]{display:none}.subnav{display:flex;gap:6px;padding:5px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.subnav button{flex:1;min-width:0;padding:10px 4px;border:0;border-radius:10px;background:transparent;color:var(--ink2);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.subnav button.on{background:linear-gradient(135deg,#f2b84b,#c98f2a);color:#1a1405;box-shadow:0 2px 10px rgba(242,184,75,.3)}
+.top .menu-btn{inset-inline-end:52px}
+#sideMenu{position:fixed;inset:0;z-index:92}#sideMenu[hidden]{display:none}
+.sm-back{position:absolute;inset:0;background:rgba(3,8,22,.62);opacity:0;transition:opacity .26s}
+.sm-pan{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(84vw,330px);background:var(--bg,#0b1735);border-inline-end:1px solid var(--accent);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 20px;overflow:auto;transform:translateX(105%);transition:transform .26s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+[dir=rtl] .sm-pan{transform:translateX(105%)}[dir=ltr] .sm-pan{transform:translateX(-105%)}
+#sideMenu.on .sm-back{opacity:1}#sideMenu.on .sm-pan{transform:none}
+.sm-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.sm-head img{width:46px;height:46px;border-radius:12px}.sm-head div{flex:1}.sm-head b{display:block;font-size:19px}.sm-head small{color:var(--ink2)}
+.sm-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px}
+.sm-sec{margin:14px 4px 6px;color:var(--accent);font-weight:800;font-size:13px}
+.sm-i{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;gap:0 10px;width:100%;padding:11px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.sm-i span{grid-row:1/3;font-size:24px;align-self:center;text-align:center}.sm-i b{font-size:15.5px}.sm-i small{color:var(--ink2);font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.sm-pan,.sm-back{transition:none}}
 </style>
 </head>
 <body>
@@ -916,6 +934,7 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
     <button class="help-btn" id="helpBtn" type="button">🤲 الحقني</button>
     <button class="summary-btn" id="summaryBtn" type="button"><span class="hb-i">📋</span> ملخص سريع</button>
     <button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><span aria-hidden="true">⚙</span></button>
+    <button class="settings-btn menu-btn" id="menuBtn" type="button" aria-label="القائمة" title="القائمة"><span aria-hidden="true">☰</span></button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
 
@@ -2570,13 +2589,54 @@ function refresh(){ dirty=true; tick(); }
 /* ---- UI wiring ---- */
 function setTab(name){
   if(name==='set'){ window.openSetGate&&window.openSetGate(); return; }
-  for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===name));
+  const navName=(name==='tawba'||name==='qiyam')?'times':name;
+  for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===navName));
+  { const sn=$('#subnav'); if(sn){ sn.hidden=!(name==='times'||name==='tawba'||name==='qiyam'); for(const b of sn.querySelectorAll('button')) b.classList.toggle('on',b.dataset.sub===name); } }
   for(const id of ['summary','times','tawba','qiyam','plan','jihad','aw','quran','vault']) $('#tab-'+id).hidden=id!==name;
   if(name==='tawba') twShow(false);
   if(name==='jihad') renderJihad();
   if(name==='summary'){const now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));}
 }
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+/* الصلوات = المواقيت + التوبة + قيام الليل في تبويب واحد بشريط فرعي */
+(function(){
+  const items=[['times','🕌','المواقيت'],['tawba','🌿','التوبة'],['qiyam','🌙','قيام الليل']];
+  const nav=document.createElement('div'); nav.className='subnav'; nav.id='subnav'; nav.hidden=true; nav.setAttribute('role','tablist');
+  nav.innerHTML=items.map(function(x){return '<button type="button" role="tab" data-sub="'+x[0]+'"><span>'+x[1]+'</span> '+x[2]+'</button>';}).join('');
+  nav.addEventListener('click',function(e){const b=e.target.closest('button');if(b)setTab(b.dataset.sub);});
+  $('#tab-times').parentNode.insertBefore(nav,$('#tab-summary'));
+})();
+/* القائمة الجانبية: الخزنة وغيرها */
+(function(){
+  const dr=document.createElement('div'); dr.id='sideMenu'; dr.hidden=true;
+  dr.innerHTML='<div class="sm-back" data-sm="x"></div><aside class="sm-pan" role="dialog" aria-modal="true" aria-label="القائمة"><div class="sm-head"><img src="razman-logo.png" alt=""><div><b>رزمن</b><small>كل حاجة في مكانها</small></div><button type="button" class="sm-x" data-sm="x" aria-label="إغلاق">✕</button></div>'+
+  '<div class="sm-sec">الخزنة</div>'+
+  '<button type="button" class="sm-i" data-sm="go" data-go="vault"><span>🔗</span><b>اللينكات والملفات</b><small>محفوظة في مجلدات</small></button>'+
+  '<button type="button" class="sm-i" data-sm="go" data-go="vault-notes"><span>📝</span><b>المذكرات والأفكار</b><small>اكتب وارجع لها</small></button>'+
+  '<div class="sm-sec">القرآن</div>'+
+  '<button type="button" class="sm-i" data-sm="tab" data-go="quran"><span>📗</span><b>المصحف</b><small>افتح من حيث وقفت</small></button>'+
+  '<button type="button" class="sm-i" data-sm="go" data-go="adhkar"><span>📿</span><b>الأذكار</b><small>الصباح والمساء وغيرها</small></button>'+
+  '<div class="sm-sec">التطبيق</div>'+
+  '<button type="button" class="sm-i" data-sm="fn" data-go="settings"><span>⚙</span><b>الإعدادات</b><small>المواقيت والتنبيهات والأصوات</small></button>'+
+  '<button type="button" class="sm-i" data-sm="fn" data-go="guide"><span>ⓘ</span><b>شرح البرنامج</b><small>إزاي تستفيد منه</small></button></aside>';
+  document.body.appendChild(dr);
+  const open=()=>{dr.hidden=false;requestAnimationFrame(()=>dr.classList.add('on'));};
+  const close=()=>{dr.classList.remove('on');setTimeout(()=>{dr.hidden=true;},260);};
+  $('#menuBtn').addEventListener('click',open);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dr.hidden)close();});
+  dr.addEventListener('click',e=>{
+    const b=e.target.closest('[data-sm]'); if(!b) return;
+    const k=b.dataset.sm,go=b.dataset.go;
+    if(k==='x'){close();return;}
+    close();
+    setTimeout(()=>{
+      if(k==='tab'){ const t=document.querySelector('.seg [data-tab='+go+']'); if(t) t.click(); }
+      else if(k==='go'){ if(go==='vault'||go==='vault-notes') window.openVaultSec(go==='vault'?'links':'notes'); else { const t=document.createElement('button'); t.dataset.homeGo=go; $('#tab-summary').appendChild(t); t.click(); t.remove(); } }
+      else if(go==='settings'){ window.openSetGate&&window.openSetGate(); }
+      else if(go==='guide'){ const g=document.querySelector('.guide-btn'); if(g) g.click(); }
+    },280);
+  });
+})();
 /* بوابة الإعدادات: العجلة تلفّ وتنفتح شاشة كاملة */
 (function(){
   const gate=document.createElement('div'); gate.id='setGate'; gate.hidden=true; gate.setAttribute('role','dialog'); gate.setAttribute('aria-modal','true'); gate.setAttribute('aria-label','الإعدادات');
@@ -3142,11 +3202,13 @@ function syncNative(){
      NAT.setAlarms(JSON.stringify({alarms:list}));
   }catch(e){}
 }
+window.openVaultSec=function(sec){ const t=document.querySelector('.seg [data-tab=vault]'); if(t) t.click(); setTimeout(function(){ const c=document.querySelector('[data-vault="'+sec+'"]'); if(c) c.click(); },60); };
 window.onNativeLaunch=a=>{
   if(a==='qiyam'){ setTab('qiyam'); startSession(); }
   else if(a==='timer'){ setTab('plan'); }
   else if(a==='nag'){ nagNextAt=0; setTab('times'); }
   else if(a==='habit'){ setTab('jihad'); }
+  else if(a==='help'){ try{ hqOpen(); }catch(e){} }
   else setTab('times');
 };
 if(NAT){
@@ -3834,8 +3896,8 @@ $('#tab-summary').addEventListener('click',e=>{
   if(go==='aw'){setTab('aw');setAw('mine');}
   else if(go==='adhkar'){setTab('aw');setAw('adhkar');}
   else if(go==='khatma'){setTab('aw');setAw('khatma');}
-  else if(go==='vault-notes'){setTab('vault');vaultSection='notes';vOpen=null;noteFolder=null;noteEdit=null;renderVault();}
-  else if(go==='vault'){setTab('vault');vaultSection='links';vOpen=null;renderVault();}
+  else if(go==='vault-notes'){window.openVaultSec('notes');}
+  else if(go==='vault'){window.openVaultSec('links');}
   else if(go==='quran'){setTab('quran');renderQuran();}
   else if(go)setTab(go);
   window.scrollTo(0,0);

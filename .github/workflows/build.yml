@@ -18,7 +18,7 @@ jobs:
           gradle-version: '8.9'
       - name: Arrange files
         run: |
-          mkdir -p app/src/main/java/app/waqti/amana app/src/main/assets app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values
+          mkdir -p app/src/main/java/app/waqti/amana app/src/main/assets app/src/main/res/drawable app/src/main/res/drawable-nodpi app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values app/src/main/res/layout
           mv *.java app/src/main/java/app/waqti/amana/
           mv index.html app/src/main/assets/
           mv razman-logo.jpg app/src/main/assets/
@@ -30,6 +30,8 @@ jobs:
           mv app-build.gradle app/build.gradle
           mv ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/
           mv ic_launcher_fg.xml ic_launcher_mono.xml ic_stat.xml app/src/main/res/drawable/
+          mv notif_small.xml notif_big.xml app/src/main/res/layout/
+          mv notif_stop_bg.xml app/src/main/res/drawable/
           mv colors.xml app/src/main/res/values/
           mkdir -p app/src/main/assets/sounds
           if [ -f "adhan/نبيه للصلاة.mp3" ]; then cp "adhan/نبيه للصلاة.mp3" nag.mp3; fi
