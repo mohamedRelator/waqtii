@@ -1038,6 +1038,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="chips" id="priChips"></div>
         </fieldset>
       </div>
+      <div class="field"><label for="tDate">موعد المهمة (اختياري — يوم محدد)</label><input id="tDate" type="date"><small class="small">اختار يومًا واحدًا للمهمة من غير تحديد ساعة. اتركه فارغًا لو المهمة لليوم أو اختار أيام التكرار بالأعلى.</small></div>
       <fieldset class="field repeat-task-field">
         <legend>تكرار المهمة (اختياري)</legend>
         <div class="dayrow" id="taskRepeatDays">
@@ -1887,11 +1888,11 @@ function renderOpenSummary(){
     const done=taskDoneToday(t), failed=t.failedOn===taskKey||(t.failedDates||[]).includes(taskKey);
     return '<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':'')+'</span><button type="button" class="opn-check" data-opn-task="'+esc(t.id)+'" aria-pressed="'+done+'" '+(failed?'disabled':'')+' aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(t.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':(failed?'missed':'pending'))+'">'+(done?'✓ تم':(failed?'لم يتم الإنجاز':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>';
   }).join('');
-  const pd=P[taskKey]||(P[taskKey]={}), due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
-  const awDone=due.filter(w=>wDone(w,pd)).length;
+  const pd=P[taskKey]||(P[taskKey]={}), due=(W||[]).slice();
+  const awDone=due.filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd)&&wDone(w,pd)).length;
   const awRows=due.map(w=>{
-    const n=Number(pd[w.id])||0, done=wDone(w,pd);
-    const status=done?'✓ مكتمل':(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي');
+    const n=Number(pd[w.id])||0, done=wDone(w,pd), scheduled=Array.isArray(w.days)&&w.days.includes(taskWd);
+    const status=done?'✓ مكتمل':(scheduled?(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):'متبقي'):'ليس من أيامه');
     return '<div class="opn-row"><span>'+esc(w.title)+'</span><button type="button" class="opn-check" data-opn-aw="'+esc(w.id)+'" aria-pressed="'+done+'" aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(w.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':'pending')+'">'+status+'</span></div>';
   }).join('');
   const prayerRows=st.map(([k,state])=>{
@@ -1900,12 +1901,12 @@ function renderOpenSummary(){
   }).join('');
   const mInfo=missedPrev(now,D);
   $('#opnExtra').innerHTML=
-    '<div class="opn-menu"><button type="button" class="opn-prev'+(mInfo&&mInfo.left.length?' alert':'')+'" data-opn-view="prev">صلوات اليوم السابق <b>'+prevBadge(mInfo)+'</b></button><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="awrad">أورادي</button><button type="button" data-opn-view="prayers">تفاصيل الصلاة</button><button type="button" data-opn-view="khatma">الختمة</button></div>'+
+    '<div class="opn-menu"><button type="button" class="opn-prev'+(mInfo&&mInfo.left.length?' alert':'')+'" data-opn-view="prev">صلوات اليوم السابق <b>'+prevBadge(mInfo)+'</b></button><button type="button" data-opn-view="prayers">الصلوات</button><button type="button" data-opn-view="awrad">الأوراد كاملة</button><button type="button" data-opn-view="tasks">خططي اليوم</button><button type="button" data-opn-view="challenges">التحديات</button><button type="button" data-opn-view="khatma">الختمة</button><button type="button" data-opn-view="qiyam">قيام الليل</button></div>'+
     '<div class="opn-panel" data-opn-panel="prev" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>صلوات اليوم السابق</h4>'+prevListHTML(mInfo)+missCardHTML(mInfo,false)+'</section></div>'+
     '<div class="opn-panel" data-opn-panel="tasks" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></h4><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>'+
-    '<div class="opn-panel" data-opn-panel="khatma" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>ختمة القرآن</h4><div class="opn-list"><div class="opn-row"><span>ورد اليوم · '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'تم الإنجاز':'لم يتم بعد')+'</span><span class="opn-state '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'':'pending')+'">'+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'✓ مكتمل':'متبقي')+'</span></div><div class="opn-row"><span>الصفحات المقررة اليوم</span><span class="opn-state">'+(khDateDiff(khState().start,taskDayKey())+1>=1&&khDateDiff(khState().start,taskDayKey())+1<=khTotalDays(khState().start)?' '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).start)+' – '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).end):'لا يوجد ورد اليوم')+'</span></div></div></section></div>';
+    '<div class="opn-panel" data-opn-panel="challenges" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>تحدياتك</h4><div class="opn-list">'+((JIHAD_STATE.challenges||[]).filter(c=>!c.archived).map(c=>{const log=(c.logs||{})[taskKey],ok=jihadSuccess(c,log),status=ok?'✓ مكتمل':(log&&log.status==='missed'?'لم يكتمل':jihadOrdinalInRange(c,taskKey)?'بانتظار تسجيل اليوم':'خارج مدة التحدي');return '<div class="opn-row"><span>'+esc(c.title)+' · '+(c.mode==='quit'?'التوقف عن عادة':'بناء عادة')+'</span><span class="opn-state '+(ok?'':'pending')+'">'+status+'</span></div>';}).join('')||'<div class="opn-empty">لا توجد تحديات نشطة</div>')+'</div></section></div><div class="opn-panel" data-opn-panel="khatma" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>ختمة القرآن</h4><div class="opn-list"><div class="opn-row"><span>ورد اليوم · '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'تم الإنجاز':'لم يتم بعد')+'</span><span class="opn-state '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'':'pending')+'">'+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'✓ مكتمل':'متبقي')+'</span></div><div class="opn-row"><span>الصفحات المقررة اليوم</span><span class="opn-state">'+(khDateDiff(khState().start,taskDayKey())+1>=1&&khDateDiff(khState().start,taskDayKey())+1<=khTotalDays(khState().start)?' '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).start)+' – '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).end):'لا يوجد ورد اليوم')+'</span></div></div></section></div><div class="opn-panel" data-opn-panel="qiyam" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>قيام الليل</h4><div class="opn-list"><div class="opn-row"><span>التذكير قبل الفجر</span><span class="opn-state">'+(S.qiyam&&S.qiyam.on?'مفعّل':'متوقف')+'</span></div><div class="opn-row"><span>الورد</span><span class="opn-state">'+esc((S.qiyam&&S.qiyam.wird)||'لم تحدد وردًا')+'</span></div></div></section></div>;
   const menu=$('#opnExtra').querySelector('.opn-menu');
   const panels=$('#opnExtra').querySelectorAll('[data-opn-panel]');
   if(opnView){menu.hidden=true;panels.forEach(p=>p.hidden=p.dataset.opnPanel!==opnView);}
@@ -2577,16 +2578,16 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!(totalMinutes>=15&&totalMinutes<=900)){msg.textContent='المدة من 15 دقيقة إلى 15 ساعة';return}
   const hours=totalMinutes/60;
   msg.textContent='';
-  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),viewKey=planDay===1?addTaskDate(taskDayKey(),1):taskDayKey(),pri=$('input[name=pri]:checked').value;
-  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
+  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),pickedDate=$('#tDate').value,viewKey=repeatDays.length?(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey()):(pickedDate||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey())),pri=$('input[name=pri]:checked').value;
+  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;old.createdOn=viewKey;old.done=false;delete old.doneOn;delete old.doneMinutes;if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
   else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
-  $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
+  $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#tDate').value=''; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
-$('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
+$('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();$('#tDate').value='';durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
-  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
+  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#tDate').value=t.repeatDays&&t.repeatDays.length?'':(t.createdOn||'');$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
   if(planDay===1&&e.target.closest('.chk')){toast('تقدر تسجل إنجاز المهمة لما ييجي يومها.');return;}
   if(e.target.closest('.start')){ if(planDay===1){toast('المؤقت يبدأ في يوم المهمة.');return;} if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
   if(e.target.closest('.chk')){
