@@ -881,6 +881,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sg-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--accent);background:var(--surface2);color:var(--ink);font-size:18px;cursor:pointer}
 .sg-body{flex:1;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 24px);-webkit-overflow-scrolling:touch}
 @media (prefers-reduced-motion:reduce){#setGate.in,#setGate.out{animation:none;clip-path:none}.sg-gear{animation:none}}
+/* ===== تحديات + صلوات أمس في الملخص ===== */
+.hj-i{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:start;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.hj-t{font-weight:800;font-size:16px;grid-column:1}.hj-m{color:var(--ink2);font-size:12.5px;grid-column:1}
+.hj-s{grid-column:2;grid-row:1/3;align-self:center;font-size:13px;white-space:nowrap}.hj-s.ok{color:#1f9d55}.hj-s.no{color:#d64545}.hj-s.wait{color:#d98a00}
+.hj-late{grid-column:1/-1;color:#d98a00;font-size:12px}.hj-note{margin:4px 2px 0;color:var(--ink2);font-size:12.5px}
+#homePrev{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hp-d{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:700}
+.hp-d i{width:10px;height:10px;border-radius:50%}.hp-d.ok i{background:#1f9d55}.hp-d.no i{background:#d64545}
+.hp-n{flex-basis:100%;margin:4px 0 0;font-size:13.5px;color:#d64545}.hp-n.ok{color:#1f9d55}
+.up-h{margin:18px 0 8px;font-size:17px}.up-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.up-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px dashed var(--accent);border-radius:12px;background:var(--surface)}
+.up-i small{display:block;color:var(--ink2);font-size:12.5px}
+.hp-sec{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:10px;overflow:hidden}
+.hp-h{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-align:start}
+.hp-ic{font-size:22px}.hp-tt{flex:1;font-weight:800;font-size:17px}.hp-bd{padding:3px 11px;border-radius:999px;background:var(--surface2);border:1px solid var(--accent);font-size:13px;font-weight:700}
+.hp-ch{transition:transform .25s;font-size:18px}.hp-sec.open .hp-ch{transform:rotate(180deg)}
+.hp-b{padding:2px 12px 14px;display:grid;gap:8px;animation:hpIn .25s ease}
+@keyframes hpIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hp-r{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);font:inherit;text-align:start}
+button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);flex:none}
+.hp-r.ok .hp-s{background:#1f9d55;color:#fff;border-color:#1f9d55}.hp-r.no .hp-s{background:#d64545;color:#fff;border-color:#d64545}.hp-r.cur .hp-s{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+.hp-l{flex:1;font-weight:700}.hp-r small{color:var(--ink2);font-size:12.5px}
+.hp-sub{margin-top:6px;font-weight:800;color:var(--ink2);font-size:13px}.hp-chips{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -928,10 +951,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="home-prayer-meta" id="homePrayerMeta">—</div>
         <button class="btn" type="button" data-home-go="times">متابعة الصلوات</button>
       </div>
-      <section class="home-block">
-        <div class="home-block-head"><h2>متابعة التزاماتك</h2><small>تتحدث مع إنجازك تلقائيًا</small></div>
-        <div class="home-stats" id="homeStats"></div>
+      <section class="home-block" id="homePlaylist">
+        <div class="home-block-head"><h2>يومك في قوائم</h2><small>اضغط على القائمة لتفتح أو تقفل</small></div>
+        <div id="homePl"></div>
       </section>
+      <div id="homeStats" hidden></div>
       <section class="home-block">
         <div class="home-block-head"><h2>ماذا تفعل الآن؟</h2><small>ابدأ بالخطوة الأقرب</small></div>
         <div class="home-focus-list" id="homeFocus"></div>
@@ -1045,6 +1069,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
         <small class="small">اترك الأيام بدون تحديد لو المهمة لمرة واحدة. المتكرر يظهر في أيامه ولا يُرحّل.</small>
       </fieldset>
+      <div class="field">
+        <label for="tDate">أو: في يوم محدد (مرة واحدة، اختياري)</label>
+        <input id="tDate" type="date">
+        <small class="small">مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.</small>
+      </div>
       <div class="formrow">
         <button class="btn primary" id="taskSubmit" type="submit">أضف للخطة</button>
         <button class="btn" id="taskCancelEdit" type="button" hidden>إلغاء التعديل</button>
@@ -1055,6 +1084,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <h2 id="taskListHeading">مهام اليوم</h2>
     <div class="chips daychips" id="dayChips"></div>
     <ul class="tasks" id="tasks"></ul>
+    <div id="upcomingBox"></div>
     <div class="exrow" id="exrow"></div>
 
     <h2>جدولك حول الصلوات</h2>
@@ -1583,7 +1613,7 @@ const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'ا
 const PRI={high:'عالية',mid:'متوسطة',low:'منخفضة'};
 const IQAMA_OPTS=[15,20,25,30,35,40,45];
 
-const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:30,sleep:'23:00',tone:'chime',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
+const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:25,sleep:'23:00',tone:'chime',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
   alerts:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},
   off:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}};
 const KEY='waqti.v1';
@@ -1695,7 +1725,7 @@ const VIRT_BY={
   asr:[hd('فضل صلاة العصر','burd'),hd('فضل صلاة العصر','asr'),hd('فضل صلاة العصر','lan'),hd('فضل صلاة العصر','asr2')],
   isha:[hd('فضل صلاة العشاء','atma'),hd('فضل صلاة العشاء','nifaq'),hd('فضل صلاة العشاء','isha2')]
 };
-const NAG_DEF={on:true,start:30,every:20};
+const NAG_DEF={on:true,start:30,every:30};
 function nagCfg(){ const n=Object.assign({},NAG_DEF,S.nag); n.start=+n.start||30; n.every=+n.every||20; return n; }
 function prayedMap(key){ const d=P[key]; return (d&&d.pr)||{}; }
 function prayedToday(k){ return !!prayedMap(todayKey())[k]; }
@@ -1962,7 +1992,7 @@ window.addEventListener('load',()=>setTimeout(showOpen,700));
 function initNagSettings(){
   const n=nagCfg();
   $('#nagStart').innerHTML=[10,15,20,30,45,60].map(v=>'<option value="'+v+'">'+v+' دقيقة</option>').join('');
-  $('#nagEvery').innerHTML=[10,15,20,30,45].map(v=>'<option value="'+v+'">'+v+' دقيقة</option>').join('');
+  $('#nagEvery').innerHTML=[10,15,20,30,45,60].map(v=>'<option value="'+v+'">'+v+' دقيقة</option>').join('');
   $('#nagOn').checked=!!n.on; $('#nagStart').value=String(n.start); $('#nagEvery').value=String(n.every);
   const sv=()=>{ S.nag={on:$('#nagOn').checked,start:+$('#nagStart').value,every:+$('#nagEvery').value}; nagNextAt=0; saveAll(); refresh(); };
   $('#nagOn').addEventListener('change',sv); $('#nagStart').addEventListener('change',sv); $('#nagEvery').addEventListener('change',sv);
@@ -2095,6 +2125,7 @@ function showDayEnd(done,missed){
 
 const saved=loadAll();
 let S=Object.assign({},DEF,saved&&saved.S);
+if(!S.v1204){ S.iqama=25; S.nag=Object.assign({},NAG_DEF,S.nag,{every:30}); S.v1204=1; }
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
@@ -2298,7 +2329,7 @@ function renderArc(now,D,nx){
 function renderRows(now,D,nx){
   const lead=S.lead*60000;
   let h='';
-  if(now<D.times.fajr){
+  {
     const yp=ymd(D.tz,D.yesterday.fajr), yKey=yp.y+'-'+yp.m+'-'+yp.d, wasPrayed=!!prayedMap(yKey).isha;
     h+='<li class="prev-day-wrap"><div class="prev-day-title">صلوات اليوم السابق</div><div class="prev-day-prayers">'+P5.map(k=>{const marked=!!prayedMap(yKey)[k];return '<div class="prev-prayer"><b>'+NAMES[k]+'</b><small class="num">'+fmtTime(D.yesterday[k],D.tz)+'</small><button class="pchk'+(marked?' ok':' missed')+'" type="button" data-k="'+k+'" data-date="'+yKey+'" data-at="'+D.yesterday[k]+'" aria-pressed="'+marked+'">'+(marked?'✓ تمت الصلاة':'فاتت الصلاة')+'</button></div>';}).join('')+'</div></li>';
   }
@@ -2347,7 +2378,27 @@ function taskCanConfirm(t){
  if(tasks.some(function(x){return !taskDoneToday(x)&&!(x.failedOn===k||(x.failedDates||[]).includes(k))&&(rank[x.pri]===undefined?1:rank[x.pri])<r;}))return false;
  return taskQueueElapsedMinutes(Date.now())>=taskDoneMinutesForDay()+taskRemainingMinutes(t);
 }
+function upcomingTasks(max){
+  const today=taskDayKey();
+  return T.filter(t=>!t.example&&!(t.repeatDays&&t.repeatDays.length)&&t.createdOn&&keyNum(t.createdOn)>keyNum(today)&&!t.done).sort((a,b)=>keyNum(a.createdOn)-keyNum(b.createdOn)).slice(0,max||50);
+}
+function upDayLabel(key){
+  const today=taskDayKey(),n=Math.round((Date.UTC(...key.split('-').map((v,i)=>i==1?v-1:+v))-Date.UTC(...today.split('-').map((v,i)=>i==1?v-1:+v)))/86400000);
+  const p=key.split('-').map(Number),nm=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(p[0],p[1]-1,p[2])));
+  return nm+(n===1?' · بكرة':n===2?' · بعد بكرة':' · بعد '+AR(n)+' أيام');
+}
+function renderUpcoming(){
+  const el=$('#upcomingBox'); if(!el) return;
+  const l=upcomingTasks();
+  el.innerHTML=l.length?'<h3 class="up-h">📌 مهام مجدولة لأيام جاية</h3><ul class="up-l">'+l.map(t=>'<li class="up-i"><div><b>'+esc(t.title)+'</b><small>'+upDayLabel(t.createdOn)+'</small></div><button type="button" class="mini-btn" data-up-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></li>').join('')+'</ul>':'';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-up-del]'); if(!b) return;
+  const id=b.dataset.upDel, t=T.find(x=>String(x.id)===id); if(!t) return;
+  window.razAsk('تمسح المهمة دي؟','مسح المهمة').then(y=>{ if(y){ T.splice(T.indexOf(t),1); saveAll(); renderUpcoming(); refresh(); } });
+});
 function renderTasks(){
+  renderUpcoming();
   const rk={high:0,mid:1,low:2}, today=taskDayKey(), key=planDay===1?addTaskDate(today,1):today, wd=weekdayForTaskKey(key);
   $('#taskListHeading').textContent=planDay===1?'مهام بكرة':'مهام اليوم';
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
@@ -2577,9 +2628,15 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!(totalMinutes>=15&&totalMinutes<=900)){msg.textContent='المدة من 15 دقيقة إلى 15 ساعة';return}
   const hours=totalMinutes/60;
   msg.textContent='';
-  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),viewKey=planDay===1?addTaskDate(taskDayKey(),1):taskDayKey(),pri=$('input[name=pri]:checked').value;
-  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
+  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),pri=$('input[name=pri]:checked').value;
+  const pickKey=(($('#tDate')&&$('#tDate').value)||'').split('-').map(Number).filter(Boolean).join('-');
+  if(pickKey&&repeatDays.length){msg.textContent='اختار تكرار أسبوعي أو يوم محدد، مش الاتنين';return}
+  if(pickKey&&keyNum(pickKey)<keyNum(taskDayKey())){msg.textContent='اختار يوم النهارده أو بعده';return}
+  const viewKey=pickKey||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey());
+  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
   else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
+  if($('#tDate'))$('#tDate').value='';
+  if(pickKey&&keyNum(pickKey)>keyNum(taskDayKey()))toast('اتسجّلت المهمة ليوم '+pickKey+' ✓');
   $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
 $('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
@@ -2992,6 +3049,21 @@ function jihadDayKey(c,offset){
  var d=new Date(ord+(offset||0)*86400000);
  return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 }
+/* تحدياتك في الملخص */
+window.homeJihadHTML=function(){
+ try{
+  var act=(JIHAD_STATE.challenges||[]).filter(function(c){return !c.archived;});if(!act.length)return '';
+  var tk=jihadToday(),tod=jihadDayOrdinal(tk),h='',pend=0;
+  act.slice(0,5).forEach(function(c){
+   var days=Math.max(1,Math.min(365,Number(c.days)||30)),st=jihadDayOrdinal(c.startDate||tk),el=Math.max(1,Math.min(days,Math.floor((tod-st)/86400000)+1)),l=(c.logs||{})[tk],ok=jihadSuccess(c,l),bad=l&&l.status==='missed';
+   var late=0;for(var i=0;i<el-1;i++){var dk=jihadDayKey(c,i),dl=(c.logs||{})[dk];if(!dl||!dl.status)late++;}
+   pend+=late;
+   var st2=ok?'<b class="hj-s ok">✓ النهارده تمام</b>':bad?'<b class="hj-s no">✗ النهارده فاتك</b>':'<b class="hj-s wait">⏳ لسه هتسجّل الليلة</b>';
+   h+='<button type="button" class="hj-i" data-home-go="jihad"><span class="hj-t">'+esc(c.title)+'</span><span class="hj-m">اليوم '+jihadNum(el)+' من '+jihadNum(days)+' · سلسلة '+jihadNum(jihadStreak(c))+'</span>'+st2+(late?'<small class="hj-late">'+jihadNum(late)+' يوم لسه من غير إجابة</small>':'')+'</button>';
+  });
+  return h+'<p class="hj-note">«ومن جاهد فإنما يجاهد لنفسه» — العنكبوت: ٦</p>';
+ }catch(e){return '';}
+};
 function renderJihad(){
  var active=JIHAD_STATE.challenges.filter(function(c){return !c.archived;}),list=$('#jihadChallenges'),detail=$('#jihadDetail'),form=$('#jihadForm');
  if(!list||!detail)return;
@@ -3063,6 +3135,7 @@ function syncNative(){
     }
     NAG_SYNC(list,now,c,mth,base);
     jihadAddAlarms(list,now);
+    try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح رزمن وابدأها.'}); }); }catch(e){}
     if(M&&!M.paused&&!M.fin&&M.endAt>now) list.push({at:M.endAt,kind:'timer',title:'انتهى وقت: '+M.title,text:'أحسنت، أتممت جلستك'});
     list.sort((a,b)=>a.at-b.at);
     for(const a of list){const k=['nag','prayer','qiyam'].includes(a.kind)?a.kind:'';if(k){const f=soundField(k);a.tone=S[f.tone]||'chime';a.adhanAsset=(S[f.id]||'').startsWith('custom:')?'':(S[f.id]||'');}}
@@ -3649,6 +3722,51 @@ $('#awAll').addEventListener('click',e=>{
 });
 
 
+/* ---- يومك في قوائم: صلوات / أوراد / خطط / تحديات / ختمة ---- */
+const hpOpen=new Set((function(){try{return JSON.parse(localStorage.getItem('waqti.hp')||'["pr"]');}catch(e){return ['pr'];}})());
+function hpSec(id,icon,title,badge,body){
+  const o=hpOpen.has(id);
+  return '<div class="hp-sec'+(o?' open':'')+'"><button type="button" class="hp-h" data-hp="'+id+'" aria-expanded="'+o+'"><span class="hp-ic">'+icon+'</span><span class="hp-tt">'+title+'</span><span class="hp-bd">'+badge+'</span><span class="hp-ch" aria-hidden="true">⌄</span></button>'+(o?'<div class="hp-b">'+body+'</div>':'')+'</div>';
+}
+function hpRow(label,state,note,go){
+  const ic=state==='ok'?'✓':state==='no'?'✗':state==='cur'?'●':'○';
+  return '<'+(go?'button type="button" data-home-go="'+go+'"':'div')+' class="hp-r '+state+'"><i class="hp-s">'+ic+'</i><span class="hp-l">'+label+'</span><small>'+(note||'')+'</small></'+(go?'button':'div')+'>';
+}
+function renderPlaylist(now,D,PD,pm,c){
+  const el=$('#homePl'); if(!el) return;
+  const tk=c.key;
+  // الصلوات
+  const rows=P5.map(k=>{const st=prState(k,now,PD),done=!!pm[k];return hpRow(NAMES[k],done?'ok':(st==='bad'?'no':(st==='cur'?'cur':'')),fmtTime(PD.times[k],D.tz)+(done?' · تمت':st==='cur'?' · وقتها دلوقتي':''),'times');}).join('');
+  const yp=ymd(D.tz,D.yesterday.fajr), yKey=yp.y+'-'+yp.m+'-'+yp.d, ym=prayedMap(yKey), yLeft=P5.filter(k=>!ym[k]);
+  const hadAny=Object.keys(P).some(x=>P[x]&&P[x].pr&&Object.keys(P[x].pr).length);
+  const prev=hadAny?'<div class="hp-sub">صلوات أمس</div><div class="hp-chips">'+P5.map(k=>'<span class="hp-d '+(ym[k]?'ok':'no')+'"><i></i>'+NAMES[k]+'</span>').join('')+'</div>'+(yLeft.length?'<p class="hp-n">فاتك '+AR(yLeft.length)+' من أمس — اقضيها وسجّلها.</p><button class="mini-btn go" type="button" data-home-go="times">افتح صلوات أمس</button>':'<p class="hp-n ok">صلّيت كل صلوات أمس. ثبّتك الله.</p>'):'';
+  // الأوراد
+  const awRows=c.due.map(w=>{const n=Number(c.pd[w.id])||0,ok=wDone(w,c.pd);return hpRow(esc(w.title),ok?'ok':'',(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):(ok?'تم':'لسه')),'aw');}).join('')||'<p class="hp-n">مفيش أوراد النهارده.</p>';
+  // الخطط
+  const tRows=c.taskList.map(t=>{const ok=taskDoneToday(t),bad=t.failedOn===tk||(t.failedDates||[]).includes(tk);return hpRow(esc(t.title),ok?'ok':bad?'no':'',ok?'تمت':bad?'فاتت':dur(taskRemainingMinutes(t))+' متبقي','plan');}).join('');
+  const up=upcomingTasks(5);
+  const upH=up.length?'<div class="hp-sub">مواعيد جاية</div>'+up.map(t=>hpRow(esc(t.title),'',upDayLabel(t.createdOn),'plan')).join(''):'';
+  const plan=(tRows||'<p class="hp-n">مفيش مهام النهارده.</p>')+upH;
+  // التحديات
+  const jh=window.homeJihadHTML?window.homeJihadHTML():'';
+  let jn=0;try{jn=(JIHAD_STATE.challenges||[]).filter(x=>!x.archived).length;}catch(e){}
+  // الختمة
+  const kh=c.khValid?hpRow('ورد اليوم',c.khDone?'ok':'','صفحات '+AR(c.khPages.start)+' – '+AR(c.khPages.end),null)+'<button class="mini-btn go" type="button" data-home-action="read-khatma">افتح الورد</button>':'<p class="hp-n">مفيش ورد محدد النهارده.</p>';
+  const html=
+    hpSec('pr','🕌','الصلوات',AR(c.prayerDone)+' / '+AR(5),rows+prev)+
+    hpSec('aw','🤲','الأوراد',AR(c.awDone)+' / '+AR(c.due.length),awRows)+
+    hpSec('pl','🗓️','الخطط',AR(c.taskDone)+' / '+AR(c.taskList.length),plan)+
+    hpSec('jh','⚔️','التحديات',AR(jn),jh||'<p class="hp-n">مفيش تحديات لسه — ابدأ تحدي من تبويب تحديات.</p>')+
+    hpSec('kh','📖','الختمة',c.khValid?(c.khDone?'✓':'متبقي'):'—',kh);
+  if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }
+}
+$('#homePl')&&$('#homePl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-hp]'); if(!b) return;
+  const id=b.dataset.hp; hpOpen.has(id)?hpOpen.delete(id):hpOpen.add(id);
+  try{localStorage.setItem('waqti.hp',JSON.stringify([...hpOpen]));}catch(_){}
+  const now=Date.now(),D=day(now); if(D&&D.times) renderDashboard(now,D,nextPrayer(now,D));
+});
+
 /* ---- Unified daily dashboard: reads the existing sections' state without duplicating it ---- */
 function renderDashboard(now,D,nx){
   if(!D||!D.times||!$('#homeStats'))return;
@@ -3689,6 +3807,7 @@ function renderDashboard(now,D,nx){
     const t=taskPending[0],sameTimer=!!(M&&String(M.id)===String(t.id)),otherTimer=!!(M&&String(M.id)!==String(t.id));
     focus.push({title:'مهمتك التالية: '+t.title,detail:'المتبقي '+dur(taskRemainingMinutes(t))+' · الأولوية '+(PRI[t.pri]||'متوسطة')+'.',button:sameTimer?'تابع المؤقت':(otherTimer?'راجع الخطة':'ابدأ المهمة'),go:otherTimer?'plan':null,action:otherTimer?null:'start-task',taskId:t.id});
   }
+  renderPlaylist(now,D,PD,pm,{key,wd,prayerDone,taskList,taskDone,due,awDone,pd,khValid,khDone,khPages,khDay});
   $('#homeFocus').innerHTML=focus.length?focus.slice(0,4).map(x=>{
     const attrs=x.go?'data-home-go="'+x.go+'"':(x.action==='start-task'?'data-home-action="start-task" data-home-task-id="'+esc(x.taskId)+'"':'data-home-action="'+x.action+'"');
     return '<div class="home-focus-item"><div><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></div><button class="mini-btn go" type="button" '+attrs+'>'+x.button+'</button></div>';
