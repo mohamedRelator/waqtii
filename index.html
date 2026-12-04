@@ -590,6 +590,12 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .opn-section{min-width:0;padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .opn-section h4{margin:0 0 5px;font-size:12px;color:#ffdf8e}
 .opn-section .opn-count{font-size:10px;opacity:.8;margin-inline-start:4px}
+.opn-accordion{border:1px solid rgba(255,223,142,.24);border-radius:13px;background:rgba(255,255,255,.055);overflow:hidden}
+.opn-accordion>summary{display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 11px;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:#ffdf8e}
+.opn-accordion>summary::-webkit-details-marker{display:none}.opn-accordion>summary:after{content:'＋';margin-inline-start:auto;font-size:19px;color:#ffdf8e}.opn-accordion[open]>summary:after{content:'−'}
+.opn-accordion[open]>summary{border-bottom:1px solid rgba(255,223,142,.18)}.opn-accordion-body{padding:9px;display:grid;gap:8px}.opn-accordion .opn-list{font-size:12px}
+.opn-go{justify-self:start;min-height:32px;border:1px solid rgba(255,223,142,.35);border-radius:9px;background:rgba(255,255,255,.08);color:#ffdf8e;padding:5px 10px;font:inherit;font-size:11px;cursor:pointer}
+.task-date-field{display:grid;gap:6px}.task-date-field input{max-width:100%}
 .opn-list{display:grid;gap:4px;font-size:11px;line-height:1.45}
 .opn-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
 .opn-row span:first-child{min-width:0;overflow-wrap:anywhere}
@@ -1018,6 +1024,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           <div class="chips" id="priChips"></div>
         </fieldset>
       </div>
+      <div class="field task-date-field"><label for="tSpecificDate">تذكير بالمهمة في يوم محدد (اختياري — بدون تحديد ساعة)</label><input id="tSpecificDate" type="date"><small class="hint">ستظهر المهمة في خطة ذلك اليوم وملخصه فقط. اتركه فارغًا للمهام العادية أو استخدم التكرار الأسبوعي.</small></div>
       <fieldset class="field repeat-task-field">
         <legend>تكرار المهمة (اختياري)</legend>
         <div class="dayrow" id="taskRepeatDays">
@@ -1850,6 +1857,7 @@ const OPN_V=[[29,45,45],[20,14,14],[2,238,238],[23,1,2],[70,34,35],[87,14,15],[1
 function closeOpn(){ $('#opn').hidden=true; }
 let opnPending=true;
 let opnView=null;
+function prayerDoneCount(states){return states.filter(x=>x[1]==='on').length;}
 function renderOpenSummary(){
   const now=Date.now(), D=day(now);
   if(!D||!D.times) return;
@@ -1884,9 +1892,20 @@ function renderOpenSummary(){
     '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="khatma" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>ختمة القرآن</h4><div class="opn-list"><div class="opn-row"><span>ورد اليوم · '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'تم الإنجاز':'لم يتم بعد')+'</span><span class="opn-state '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'':'pending')+'">'+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'✓ مكتمل':'متبقي')+'</span></div><div class="opn-row"><span>الصفحات المقررة اليوم</span><span class="opn-state">'+(khDateDiff(khState().start,taskDayKey())+1>=1&&khDateDiff(khState().start,taskDayKey())+1<=khTotalDays(khState().start)?' '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).start)+' – '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).end):'لا يوجد ورد اليوم')+'</span></div></div></section></div>';
-  const menu=$('#opnExtra').querySelector('.opn-menu');
-  const panels=$('#opnExtra').querySelectorAll('[data-opn-panel]');
-  if(opnView){menu.hidden=true;panels.forEach(p=>p.hidden=p.dataset.opnPanel!==opnView);}
+  const pdAll=P[taskKey]||(P[taskKey]={});
+  const allAwRows=(W||[]).map(w=>{const n=Number(pdAll[w.id])||0,done=wDone(w,pdAll),isDue=Array.isArray(w.days)&&w.days.includes(taskWd);const status=done?'✓ مكتمل':(isDue?(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target)+' · متبقي':'متبقي'):'ليس مقررًا اليوم');return '<div class="opn-row"><span>'+esc(w.title)+(w.note?' · '+esc(w.note):'')+'</span><span class="opn-state '+(done?'':(isDue?'pending':''))+'">'+status+'</span></div>';}).join('');
+  const activeChallenges=(typeof JIHAD_STATE!=='undefined'&&JIHAD_STATE&&Array.isArray(JIHAD_STATE.challenges))?JIHAD_STATE.challenges.filter(c=>!c.archived):[];
+  const challengeRows=activeChallenges.map(c=>{const log=(c.logs||{})[taskKey],dueNow=typeof jihadOrdinalInRange==='function'&&jihadOrdinalInRange(c,taskKey),done=typeof jihadSuccess==='function'&&jihadSuccess(c,log);const state=done?'✓ مكتمل':log&&log.status==='missed'?'لم يكتمل':dueNow?'بانتظار تسجيلك':'مستمر في أيامه';return '<div class="opn-row"><span>'+esc(c.title)+' · '+AR(c.days||0)+' يوم</span><span class="opn-state '+(done?'':(dueNow?'pending':(log&&log.status==='missed'?'missed':'')))+'">'+state+'</span></div>';}).join('');
+  const kh=khState(),khN=khDateDiff(kh.start,taskKey)+1,khValid=khN>=1&&khN<=khTotalDays(kh.start),khDone=khValid&&!!kh.done[String(khN)],khR=khValid?khRange(khN):null;
+  const qWird=(S.qiyam&&S.qiyam.wird||'').trim(),qDuas=(S.qiyam&&S.qiyam.duas||'').trim(),mInfo=missedPrev(now,D);
+  $('#opnExtra').innerHTML=
+    '<details class="opn-accordion" open><summary>🕌 الصلوات <span class="opn-count">'+AR(prayerDoneCount(st))+' / ٥</span></summary><div class="opn-accordion-body"><div class="opn-list">'+prayerRows+'</div></div></details>'+
+    '<details class="opn-accordion"><summary>🕰️ صلوات اليوم السابق <span class="opn-count">'+(mInfo?prevBadge(mInfo):'لا توجد بيانات مسجلة')+'</span></summary><div class="opn-accordion-body"><div class="opn-list">'+prevListHTML(mInfo)+'</div>'+missCardHTML(mInfo,false)+'</div></details>'+
+    '<details class="opn-accordion"><summary>🤲 الأوراد كاملة <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+' اليوم</span></summary><div class="opn-accordion-body"><div class="opn-list">'+(allAwRows||'<div class="opn-empty">لم تضف أورادًا بعد</div>')+'</div><button class="opn-go" type="button" data-opn-go="aw">فتح الأوراد</button></div></details>'+
+    '<details class="opn-accordion"><summary>🗓️ خطة اليوم <span class="opn-count">'+AR(taskDone)+' / '+AR(taskList.length)+'</span></summary><div class="opn-accordion-body"><div class="opn-list">'+(taskRows||'<div class="opn-empty">لا توجد مهام مخططة لهذا اليوم</div>')+'</div><button class="opn-go" type="button" data-opn-go="plan">فتح الخطة</button></div></details>'+
+    '<details class="opn-accordion"><summary>🔥 التحديات <span class="opn-count">'+AR(activeChallenges.length)+' نشط</span></summary><div class="opn-accordion-body"><div class="opn-list">'+(challengeRows||'<div class="opn-empty">لم تبدأ أي تحدٍ بعد</div>')+'</div><button class="opn-go" type="button" data-opn-go="jihad">فتح التحديات</button></div></details>'+
+    '<details class="opn-accordion"><summary>📖 ختمة القرآن <span class="opn-count">'+(khValid?(khDone?'تم ورد اليوم':'ورد اليوم متبقٍ'):'غير محددة')+'</span></summary><div class="opn-accordion-body"><div class="opn-list"><div class="opn-row"><span>'+(khValid?'صفحات اليوم '+AR(khR.start)+' – '+AR(khR.end):'لا يوجد ورد محدد لهذا اليوم')+'</span><span class="opn-state '+(khDone?'':'pending')+'">'+(khDone?'✓ مكتمل':'متبقي')+'</span></div></div><button class="opn-go" type="button" data-opn-go="khatma">فتح مساعد الختمة</button></div></details>'+
+    '<details class="opn-accordion"><summary>🌙 قيام الليل <span class="opn-count">'+(qWird?'ورد محدد':'')+'</span></summary><div class="opn-accordion-body"><div class="opn-list">'+(qWird?'<div>'+esc(qWird)+'</div>':'<div class="opn-empty">لم تحدد وردًا لقيام الليل</div>')+(qDuas?'<div>دعواتك: '+esc(qDuas)+'</div>':'')+'</div><button class="opn-go" type="button" data-opn-go="qiyam">فتح قيام الليل</button></div></details>';
 }
 function showOpen(){
   if(!opnPending) return;
@@ -1905,6 +1924,8 @@ $('#opnExtra').addEventListener('click',e=>{
   const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
   if(v){opnView=v.dataset.opnView;renderOpenSummary();return;}
   if(b){opnView=null;renderOpenSummary();return;}
+  const go=e.target.closest('[data-opn-go]');
+  if(go){const dest=go.dataset.opnGo;closeOpn();if(dest==='aw'){setTab('aw');setAw('mine');}else if(dest==='khatma'){setTab('aw');setAw('khatma');}else setTab(dest);window.scrollTo(0,0);return;}
   const prayer=e.target.closest('[data-opn-prayer]'), prayerRow=e.target.closest('[data-opn-prayer-row]');
   if(prayer||prayerRow){
     const source=prayer||prayerRow, k=source.dataset.opnPrayer||source.dataset.opnPrayerRow, dateKey=source.dataset.date||todayKey();
@@ -2529,16 +2550,18 @@ $('#taskForm').addEventListener('submit',e=>{
   if(!(totalMinutes>=15&&totalMinutes<=900)){msg.textContent='المدة من 15 دقيقة إلى 15 ساعة';return}
   const hours=totalMinutes/60;
   msg.textContent='';
-  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),viewKey=planDay===1?addTaskDate(taskDayKey(),1):taskDayKey(),pri=$('input[name=pri]:checked').value;
-  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
-  else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
-  $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
+  const repeatDays=[...$('#taskRepeatDays').querySelectorAll('input:checked')].map(x=>Number(x.value)),pickedDate=$('#tSpecificDate').value,viewKey=pickedDate||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey()),pri=$('input[name=pri]:checked').value;
+  if(pickedDate&&pickedDate<taskDayKey()){msg.textContent='اختار اليوم الحالي أو يومًا قادمًا.';return;}
+  if(pickedDate&&repeatDays.length){msg.textContent='اختار يومًا محددًا أو تكرارًا أسبوعيًا، مش الاتنين معًا.';return;}
+  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;old.createdOn=viewKey;old.scheduledDate=pickedDate||'';old.createdAt=viewKey===taskDayKey()?Date.now():0;if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
+  else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,scheduledDate:pickedDate||'',createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
+  $('#tTitle').value='';$('#tSpecificDate').value='';durationHours.value='1';durationMinutes.value='0';$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false);saveAll();renderTasks();refresh();
 });
-$('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
+$('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();$('#tSpecificDate').value='';durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
-  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
+  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;$('#tSpecificDate').value=t.scheduledDate||'';const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
   if(planDay===1&&e.target.closest('.chk')){toast('تقدر تسجل إنجاز المهمة لما ييجي يومها.');return;}
   if(e.target.closest('.start')){ if(planDay===1){toast('المؤقت يبدأ في يوم المهمة.');return;} if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
   if(e.target.closest('.chk')){
