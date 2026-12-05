@@ -949,6 +949,16 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 .reserve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
 .reserve-row select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit}
 .tl.reserve{border-style:dashed}
+.fd-box{display:grid;gap:8px;margin-bottom:12px}
+.fd-box textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;resize:vertical;line-height:1.7}
+.fd-hint{margin:0 0 8px;color:var(--ink2);font-size:13px;line-height:1.7}
+.fd-i{padding:8px 10px;gap:8px}.fd-i.sel{border-style:solid;border-color:var(--accent);background:rgba(242,184,75,.12)}
+.fd-pick{flex:1;display:flex;align-items:center;gap:10px;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer;padding:4px}
+.fd-pick i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;border:1px solid var(--accent);font-weight:800}
+.fd-i.sel .fd-pick i{background:var(--accent);color:var(--on-accent)}
+.fd-pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-dur{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;max-width:110px}
+.fd-add{width:100%;margin-top:10px}.fd-add:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -2458,21 +2468,44 @@ function taskCanConfirm(t){
  return taskQueueElapsedMinutes(Date.now())>=taskDoneMinutesForDay()+taskRemainingMinutes(t);
 }
 function flexTasks(){ return T.filter(t=>t.flex&&!t.done&&!t.createdOn); }
+const flexSel=[];
 function renderFlex(){
   const el=$('#flexBox'); if(!el) return;
   const l=flexTasks();
-  el.innerHTML=l.length?'<h3 class="up-h">🌿 مهام مرنة (أي وقت فاضي)</h3><ul class="up-l">'+l.map(t=>'<li class="up-i"><div><b>'+esc(t.title)+'</b><small>'+dur(Math.round(t.hours*60))+' · '+(PRI[t.pri]||'متوسطة')+'</small></div><span class="up-b"><button type="button" class="mini-btn go" data-flex-add="'+esc(t.id)+'">أضفها لليوم</button><button type="button" class="mini-btn" data-flex-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></span></li>').join('')+'</ul>':'';
+  for(let i=flexSel.length-1;i>=0;i--) if(!l.some(t=>t.id===flexSel[i])) flexSel.splice(i,1);
+  const DUR=[15,30,45,60,90,120,180,240];
+  const keep=el.querySelector('#flexDump')?el.querySelector('#flexDump').value:'';
+  el.innerHTML='<h3 class="up-h">🧠 فضّي دماغك: إيه اللي ناوي عليه النهارده؟</h3>'+
+    '<div class="fd-box"><textarea id="flexDump" rows="3" placeholder="اكتب كل حاجة في بالك، سطر لكل حاجة&#10;مثال:&#10;أسمع كورس&#10;أروح الجيم&#10;أزور جدتي"></textarea><button type="button" class="btn primary" id="flexDumpGo">حطّهم في القايمة</button></div>'+
+    (l.length?'<p class="fd-hint">اضغط على المهام بالترتيب اللي عايز تعمله، وبعدين «أضف المختار لليوم». المهمة اللي مش عارف مدتها حدد لها تقدير تقريبي، وتقدر تغيّره.</p><ul class="up-l">'+
+    l.map(t=>{const n=flexSel.indexOf(t.id),mm=Math.round(t.hours*60);return '<li class="up-i fd-i'+(n>=0?' sel':'')+'"><button type="button" class="fd-pick" data-flex-pick="'+esc(t.id)+'" aria-pressed="'+(n>=0)+'"><i>'+(n>=0?(n+1):'＋')+'</i><b>'+esc(t.title)+'</b></button><select class="fd-dur" data-flex-dur="'+esc(t.id)+'" aria-label="المدة">'+DUR.map(v=>'<option value="'+v+'"'+(v===mm?' selected':'')+'>'+dur(v)+'</option>').join('')+(DUR.includes(mm)?'':'<option value="'+mm+'" selected>'+dur(mm)+'</option>')+'</select><button type="button" class="mini-btn" data-flex-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></li>';}).join('')+'</ul>'+
+    '<button type="button" class="btn primary fd-add" id="flexAddSel"'+(flexSel.length?'':' disabled')+'>أضف المختار لليوم'+(flexSel.length?' ('+AR(flexSel.length)+')':'')+'</button>':'');
+  const ta=el.querySelector('#flexDump'); if(ta&&keep) ta.value=keep;
 }
 function flexPull(id){
-  const t=T.find(x=>x.id===id); if(!t) return;
+  const i=T.findIndex(x=>x.id===id); if(i<0) return;
+  const t=T.splice(i,1)[0];
   t.createdOn=taskDayKey(); t.createdAt=Date.now(); t.wasFlex=true; delete t.flex;
-  saveAll(); renderTasks(); refresh(); toast('اتضافت لخطة النهارده ✓');
+  T.push(t);
 }
 document.addEventListener('click',e=>{
-  const a=e.target.closest&&e.target.closest('[data-flex-add]'); if(a){ flexPull(a.dataset.flexAdd); return; }
+  const a=e.target.closest&&e.target.closest('[data-flex-add]'); if(a){ flexPull(a.dataset.flexAdd); saveAll(); renderTasks(); refresh(); toast('اتضافت لخطة النهارده ✓'); return; }
+  const pk=e.target.closest&&e.target.closest('[data-flex-pick]'); if(pk){ const id=pk.dataset.flexPick,i=flexSel.indexOf(id); i>=0?flexSel.splice(i,1):flexSel.push(id); renderFlex(); return; }
+  if(e.target.id==='flexAddSel'){ const ids=flexSel.slice(); flexSel.length=0; ids.forEach(flexPull); saveAll(); renderTasks(); refresh(); toast('اتضافوا لخطة النهارده بالترتيب ✓'); return; }
+  if(e.target.id==='flexDumpGo'){
+    const ta=$('#flexDump'), lines=(ta.value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+    if(!lines.length){ toast('اكتب حاجة الأول'); return; }
+    lines.forEach(x=>T.push({id:mkId(),title:x.slice(0,80),hours:.5,done:false,doneOn:null,doneDates:[],repeatDays:[],createdOn:'',createdAt:0,pri:'mid',flex:true}));
+    ta.value=''; saveAll(); renderTasks(); refresh(); toast('اتحطّت '+AR(lines.length)+' في القايمة 🌿'); return;
+  }
   const d=e.target.closest&&e.target.closest('[data-flex-del]'); if(!d) return;
   const t=T.find(x=>x.id===d.dataset.flexDel); if(!t) return;
-  window.razAsk('تمسح المهمة المرنة دي؟','مسح').then(y=>{ if(y){ T.splice(T.indexOf(t),1); saveAll(); renderFlex(); refresh(); } });
+  window.razAsk('تمسح المهمة المرنة دي؟','مسح').then(y=>{ if(y){ T.splice(T.indexOf(t),1); const i=flexSel.indexOf(t.id); if(i>=0)flexSel.splice(i,1); saveAll(); renderFlex(); refresh(); } });
+});
+document.addEventListener('change',e=>{
+  const sel=e.target.closest&&e.target.closest('[data-flex-dur]'); if(!sel) return;
+  const t=T.find(x=>x.id===sel.dataset.flexDur); if(!t) return;
+  t.hours=(+sel.value)/60; saveAll(); renderFlex(); refresh();
 });
 function upcomingTasks(max){
   const today=taskDayKey();
