@@ -2006,7 +2006,7 @@ function renderOpenSummary(){
   const taskDone=taskList.filter(taskDoneToday).length;
   const taskRows=taskList.map(t=>{
     const done=taskDoneToday(t), failed=t.failedOn===taskKey||(t.failedDates||[]).includes(taskKey);
-    return '<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':'')+'</span><button type="button" class="opn-check" data-opn-task="'+esc(t.id)+'" aria-pressed="'+done+'" '+(failed?'disabled':'')+' aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(t.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':(failed?'missed':'pending'))+'">'+(done?'✓ تم':(failed?'لم يتم الإنجاز':dur(taskRemainingMinutes(t))+' متبقي'))+'</span></div>';
+    return '<div class="opn-row"><span>'+esc(t.title)+(t.repeatDays&&t.repeatDays.length?' · متكرر':'')+'</span><button type="button" class="opn-check" data-opn-task="'+esc(t.id)+'" aria-pressed="'+done+'" '+(failed?'disabled':'')+' aria-label="'+(done?'إلغاء إنجاز ':'إنجاز ')+esc(t.title)+'">'+(done?'✓':'')+'</button><span class="opn-state '+(done?'':(failed?'missed':'pending'))+'">'+(done?'✓ تم':(failed?'لم يتم الإنجاز':(M&&M.id===t.id?'شغّالة الآن':(taskSpentAll(t)>0?'اشتغلت '+dur(taskSpentAll(t)/60000):'لم تبدأ'))))+'</span></div>';
   }).join('');
   const pd=P[taskKey]||(P[taskKey]={}), due=(W||[]).filter(w=>Array.isArray(w.days)&&w.days.includes(taskWd));
   const awDone=due.filter(w=>wDone(w,pd)).length;
@@ -3891,7 +3891,7 @@ function renderPlaylist(now,D,PD,pm,c){
   // الأوراد
   const awRows=c.due.map(w=>{const n=Number(c.pd[w.id])||0,ok=wDone(w,c.pd);return hpRow(esc(w.title),ok?'ok':'',(w.target>0?AR(Math.min(n,w.target))+' / '+AR(w.target):(ok?'تم':'لسه')),'aw');}).join('')||'<p class="hp-n">مفيش أوراد النهارده.</p>';
   // الخطط
-  const tRows=c.taskList.map(t=>{const ok=taskDoneToday(t),bad=t.failedOn===tk||(t.failedDates||[]).includes(tk);return hpRow(esc(t.title),ok?'ok':bad?'no':'',ok?'تمت':bad?'فاتت':dur(taskRemainingMinutes(t))+' متبقي','plan');}).join('');
+  const tRows=c.taskList.map(t=>{const ok=taskDoneToday(t),bad=t.failedOn===tk||(t.failedDates||[]).includes(tk);return hpRow(esc(t.title),ok?'ok':bad?'no':'',ok?'تمت':bad?'فاتت':(M&&M.id===t.id?'شغّالة الآن':(taskSpentAll(t)>0?'اشتغلت '+dur(taskSpentAll(t)/60000):'لم تبدأ')),'plan');}).join('');
   const up=upcomingTasks(5);
   const upH=up.length?'<div class="hp-sub">مواعيد جاية</div>'+up.map(t=>hpRow(esc(t.title),'',upDayLabel(t.createdOn),'plan')).join(''):'';
   const plan=(tRows||'<p class="hp-n">مفيش مهام النهارده.</p>')+upH;
@@ -3953,7 +3953,7 @@ function renderDashboard(now,D,nx){
   }
   if(taskPending.length){
     const t=taskPending[0],sameTimer=!!(M&&String(M.id)===String(t.id)),otherTimer=!!(M&&String(M.id)!==String(t.id));
-    focus.push({title:'مهمتك التالية: '+t.title,detail:'المتبقي '+dur(taskRemainingMinutes(t))+' · الأولوية '+(PRI[t.pri]||'متوسطة')+'.',button:sameTimer?'تابع المؤقت':(otherTimer?'راجع الخطة':'ابدأ المهمة'),go:otherTimer?'plan':null,action:otherTimer?null:'start-task',taskId:t.id});
+    focus.push({title:'مهمتك التالية: '+t.title,detail:(taskSpentAll(t)>0?'اشتغلت '+dur(taskSpentAll(t)/60000)+' · ':'لم تبدأ · ')+'الأولوية '+(PRI[t.pri]||'متوسطة')+'.',button:sameTimer?'تابع المؤقت':(otherTimer?'راجع الخطة':'ابدأ المهمة'),go:otherTimer?'plan':null,action:otherTimer?null:'start-task',taskId:t.id});
   }
   renderPlaylist(now,D,PD,pm,{key,wd,prayerDone,taskList,taskDone,due,awDone,pd,khValid,khDone,khPages,khDay});
   $('#homeFocus').innerHTML=focus.length?focus.slice(0,4).map(x=>{
