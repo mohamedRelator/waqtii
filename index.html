@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>رزمن</title>
+<title>صعود</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0B1735">
@@ -769,7 +769,7 @@ body{background:radial-gradient(110% 46% at 50% -8%,color-mix(in srgb,var(--c3) 
 .kh-reader-page{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.kh-reader-page #khText{font-size:var(--kh-reader-font,22px);line-height:2.15}
 .kh-font-controls{display:flex;gap:5px;align-items:center}.kh-font-controls .mini-btn{min-width:38px;padding-inline:8px;font-weight:700}
 
-/* ===== هوية رزمن: التنبيهات والحوارات (كحلي + ذهبي) ===== */
+/* ===== هوية صعود: التنبيهات والحوارات (كحلي + ذهبي) ===== */
 .toast{background:linear-gradient(135deg,#17306b,#0b1735);color:#f5f0e4;border:1px solid rgba(242,184,75,.6);box-shadow:0 8px 26px rgba(8,17,43,.38);padding:10px 20px;font-weight:600;max-width:min(88vw,420px);text-align:center;line-height:1.6;animation:rzToast .28s ease both}
 @keyframes rzToast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 .ov{background:rgba(6,12,32,.82)}
@@ -932,6 +932,20 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
 .flex-now p{margin:2px 0 8px;color:var(--ink2);font-size:13.5px}
 .flex-sug{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .flex-sug span{flex:1;font-weight:700}.flex-sug small{color:var(--ink2)}.flex-sug i{font-style:normal;color:#1f9d55;font-weight:800}
+/* ===== هوية «لحظات النجاح»: لون اليوم يتغيّر مع لحظة الصلاة ===== */
+body{--m1:#f5b46b;--m2:#f2d37a}
+body[data-moment=morning]{--m1:#ff9d5c;--m2:#ffd37a}
+body[data-moment=noon]{--m1:#f2c14b;--m2:#ffe9a8}
+body[data-moment=afternoon]{--m1:#e8964a;--m2:#f2c14b}
+body[data-moment=dusk]{--m1:#a674d9;--m2:#f08a7a}
+body[data-moment=night]{--m1:#3a5fc0;--m2:#7a64c9}
+body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:radial-gradient(120% 100% at 50% 0%,var(--m1),transparent 70%),linear-gradient(180deg,var(--m2),transparent);opacity:.34;pointer-events:none;z-index:-1;transition:opacity .6s}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.26}}
+:root[data-theme=dark] body::before{opacity:.26}
+.brand{display:flex;flex-direction:column;align-items:center;gap:2px}
+.brand-name{text-align:center;line-height:1.15;margin-top:2px}
+.brand-name b{display:block;font-family:var(--font-display);font-size:18px;letter-spacing:.3px;color:var(--ink)}
+.brand-name small{display:block;font-size:10.5px;color:var(--accent);letter-spacing:.4px;font-weight:700}
 </style>
 </head>
 <body>
@@ -939,7 +953,7 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
 
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
-    <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="رزمن"></div>
+    <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="صعود"><div class="brand-name"><b>صعود</b><small>Ascend · لحظات النجاح</small></div></div>
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small><em class="hb-l">الشرح</em></button>
     <button class="help-btn" id="helpBtn" type="button" hidden aria-hidden="true" tabindex="-1">🤲 الحقني</button>
     <button class="summary-btn" id="summaryBtn" type="button"><span class="hb-i">📋</span> ملخص سريع</button>
@@ -950,7 +964,7 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
 
   <div class="install" id="install" hidden>
     <div>
-      <b>ثبّت أيقونة رزمن على هاتفك</b>
+      <b>ثبّت أيقونة صعود على هاتفك</b>
       <div class="small">تظهر على الشاشة الرئيسية وتفتح مثل أي تطبيق.</div>
       <div class="small" id="installSteps" hidden></div>
       <div class="small">النسخة المثبتة من الويب لا ترنّ والتطبيق مقفول. المنبهات الحقيقية في تطبيق أندرويد (APK).</div>
@@ -1255,7 +1269,7 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
   </section>
 
   <div class="guide-modal" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guide-card">
-    <div class="barrow"><h2 id="guideTitle">شرح برنامج رزمن</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
+    <div class="barrow"><h2 id="guideTitle">شرح برنامج صعود</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
     <p class="guide-intro">دليل بسيط يساعدك تستفيد من كل جزء في البرنامج.</p>
     <section><h3>١. الصلوات ومواقيتها</h3><p>يعرض البرنامج الصلاة القادمة والوقت المتبقي ومواقيت الصلوات الخمس والشروق. اضغط «لم تصلِّ» بعد أداء الصلاة لتأكيدها، ويمكنك إلغاء التأكيد بالضغط مرة أخرى. اللون الأخضر يعني أنك أكدت الصلاة.</p></section>
     <section><h3>٢. التنبيهات والأذان</h3><p>من الإعدادات اختر المحافظة وطريقة الحساب، وفعّل تنبيه كل صلاة. يمكنك ضبط التنبيه قبل الصلاة، كما يوجد تذكير تلقائي للصلاة التي لم تؤكدها، ويتكرر حسب المدة المحددة.</p></section>
@@ -2583,7 +2597,13 @@ function renderPlan(now,D){
     ? '<div class="unplaced"><b>'+(tom?'لم يتسع بكرة:':'لم يتسع اليوم:')+'</b><ul>'+plan.unplaced.map(u=>'<li>'+esc(u.task.title)+' <span class="num">('+dur(u.rem)+')</span>'+(tom||(u.task.repeatDays&&u.task.repeatDays.length)?'':' <button class="mini-btn" type="button" data-carry-task="'+esc(u.task.id)+'">ترحيل للغد</button>')+'</li>').join('')+'</ul>'+(tom?'لن تُرحّل المهام تلقائيًا.':'المهام غير المكتملة تظل في سجل اليوم، والترحيل للغد باختيارك فقط.')+'</div>'
     : '';
 }
+function applyMoment(now,D){
+  const t=D&&D.times; if(!t) return;
+  const m=now<t.fajr?'night':now<t.dhuhr?'morning':now<t.asr?'noon':now<t.maghrib?'afternoon':now<t.isha?'dusk':'night';
+  if(document.body.dataset.moment!==m) document.body.dataset.moment=m;
+}
 function renderAll(now,D,nx){
+  applyMoment(now,D);
   renderDates(now,D); renderHero(now,D,nx); renderArc(now,D,nx); renderRows(now,D,nx); renderPlan(now,D); renderQiyam(now,D); renderAwrad();
 }
 
@@ -3084,7 +3104,7 @@ function jihadAddAlarms(list,now){
     byDate[dt.getTime()].names.push(c.title);
    }
   });
-  Object.keys(byDate).forEach(function(k){var item=byDate[k],names=item.names.slice(0,4).map(function(x){return '«'+x+'»';}).join('، '),more=item.names.length>4?'، وتحديات أخرى':'';list.push({at:item.at,kind:'habit',title:'موعد متابعة تحدياتك',text:'قبل موعد نومك بربع ساعة: هل أتممت '+names+more+' النهارده؟ افتح رزمن وسجّل نتيجة كل تحدٍ.'});});
+  Object.keys(byDate).forEach(function(k){var item=byDate[k],names=item.names.slice(0,4).map(function(x){return '«'+x+'»';}).join('، '),more=item.names.length>4?'، وتحديات أخرى':'';list.push({at:item.at,kind:'habit',title:'موعد متابعة تحدياتك',text:'قبل موعد نومك بربع ساعة: هل أتممت '+names+more+' النهارده؟ افتح صعود وسجّل نتيجة كل تحدٍ.'});});
  }catch(e){}
 }
 function jihadDateKey(offset){
@@ -3208,7 +3228,7 @@ function syncNative(){
     }
     NAG_SYNC(list,now,c,mth,base);
     jihadAddAlarms(list,now);
-    try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح رزمن وابدأها.'}); }); }catch(e){}
+    try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح صعود وابدأها.'}); }); }catch(e){}
     if(M&&!M.paused&&!M.fin&&M.endAt>now) list.push({at:M.endAt,kind:'timer',title:'انتهى وقت: '+M.title,text:'أحسنت، أتممت جلستك'});
     list.sort((a,b)=>a.at-b.at);
     for(const a of list){const k=['nag','prayer','qiyam'].includes(a.kind)?a.kind:'';if(k){const f=soundField(k);a.tone=S[f.tone]||'chime';a.adhanAsset=(S[f.id]||'').startsWith('custom:')?'':(S[f.id]||'');}}
