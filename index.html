@@ -1136,7 +1136,6 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
     <div class="chips daychips" id="dayChips"></div>
     <ul class="tasks" id="tasks"></ul>
     <div id="upcomingBox"></div>
-    <div id="flexBox"></div>
     <div class="exrow" id="exrow"></div>
 
     <h2>جدولك حول الصلوات</h2>
@@ -2773,16 +2772,10 @@ $('#taskForm').addEventListener('submit',e=>{
   if(pickKey&&repeatDays.length){msg.textContent='اختار تكرار أسبوعي أو يوم محدد، مش الاتنين';return}
   if(pickKey&&keyNum(pickKey)<keyNum(taskDayKey())){msg.textContent='اختار يوم النهارده أو بعده';return}
   const atTime='';
-  const isFlex=!pickKey&&!repeatDays.length&&!editingTaskId;
-  if(isFlex&&!editingTaskId){
-    T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays:[],createdOn:'',createdAt:0,pri:pri,flex:true});
-    $('#tTitle').value=''; durationHours.value='0'; durationMinutes.value='30';
-    saveAll(); renderTasks(); refresh(); toast('اتضافت للقايمة ✓'); return;
-  }
   const viewKey=pickKey||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey());
   if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.atTime=atTime;delete old.notBefore;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
   else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri,atTime:atTime});
-  if($('#tDate'))$('#tDate').value=''; if($('#tAt'))$('#tAt').value='';
+  toast(pickKey?'اتضافت ليوم '+pickKey.split('-').reverse().join('/')+' ✓':'اتضافت لمهام اليوم ✓'); if($('#tDate'))$('#tDate').value=''; if($('#tAt'))$('#tAt').value='';
   if(pickKey&&keyNum(pickKey)>keyNum(taskDayKey()))toast('اتسجّلت المهمة ليوم '+pickKey+' ✓');
   $('#tTitle').value=''; durationHours.value='0'; durationMinutes.value='30'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
@@ -4147,6 +4140,7 @@ $('#tmrMin').addEventListener('click',()=>{ tmrHid=true; updateTimer(Date.now())
 $('#tmrMini').addEventListener('click',()=>{ tmrHid=false; updateTimer(Date.now()); });
 
 for(const t of T) if(t.done&&!t.doneOn) t.doneOn=todayKey();
+for(const t of T) if(t.flex&&!t.createdOn){ t.createdOn=taskDayKey(); t.createdAt=Date.now(); t.wasFlex=true; delete t.flex; }
 if(M&&!M.dayKey)M.dayKey=taskDayKey();
 if(M&&!M.sw){ const rem=Math.max(0,M.paused?(M.left||0):(M.fin?0:(M.endAt||0)-Date.now())); M={id:M.id,title:M.title,sw:1,startedAt:Date.now(),acc:Math.max(0,(M.total||0)-rem),dayKey:M.dayKey,paused:!!M.paused}; }
 renderDhList(); renderAwrad(); if(M) lockScreen();
