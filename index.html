@@ -946,6 +946,9 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 .brand-name{text-align:center;line-height:1.15;margin-top:2px}
 .brand-name b{display:block;font-family:var(--font-display);font-size:18px;letter-spacing:.3px;color:var(--ink)}
 .brand-name small{display:block;font-size:10.5px;color:var(--accent);letter-spacing:.4px;font-weight:700}
+.reserve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
+.reserve-row select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit}
+.tl.reserve{border-style:dashed}
 </style>
 </head>
 <body>
@@ -1099,6 +1102,11 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
         <input id="tDate" type="date">
         <small class="small">مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.</small>
       </div>
+      <div class="field">
+        <label for="tAt">🕒 ساعة البدء (اختياري)</label>
+        <input id="tAt" type="time">
+        <small class="small">لو ليها وقت ثابت (زي درس الساعة ٥)، التطبيق يحجزه في الجدول ويرتّب باقي المهام حواليه. سيبه فاضي لو مرنة.</small>
+      </div>
       <label class="flex-opt"><input type="checkbox" id="tFlex"><span><b>🌿 مهمة مرنة</b> — من غير يوم ولا ميعاد (زي كورس تسمعه): تستنى في قايمة، والتطبيق يقترحها لما يبقى عندك وقت فاضي.</span></label>
       <div class="formrow">
         <button class="btn primary" id="taskSubmit" type="submit">أضف للخطة</button>
@@ -1115,6 +1123,9 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
     <div class="exrow" id="exrow"></div>
 
     <h2>جدولك حول الصلوات</h2>
+    <label class="reserve-row" for="reserveSel">🛟 احتياطي للطوارئ كل يوم:
+      <select id="reserveSel"><option value="0">بدون</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option><option value="60">ساعة</option></select>
+    </label>
     <div class="tcard" id="timeCard" hidden></div>
     <div class="flex-now" id="flexNow" hidden></div>
     <div class="flex-now" id="flexNow" hidden></div>
@@ -1603,31 +1614,70 @@ function buildPlan(o){
   }
   if(cur<dayEnd) wins.push([cur,dayEnd]);
   const planStart=Math.max(dayStart,Math.ceil(o.now/(5*MIN))*5*MIN);
-  const freeWins=wins;
   const rank={high:0,mid:1,low:2};
-  const q=o.tasks.map((t,i)=>({t,i,rem:Math.round(t.hours*60),started:false}))
-    .filter(a=>!a.t.done&&a.rem>0)
-    .sort((a,b)=>((rank[a.t.pri]!==undefined?rank[a.t.pri]:1)-(rank[b.t.pri]!==undefined?rank[b.t.pri]:1))||a.i-b.i);
   const items=blocks.map(b=>({type:'prayer',k:b.k,start:b.at,from:b.start,end:b.end,ord:b.start}));
-  let qi=0,free=0,planned=0;
-  for(const w of freeWins){
+  let free=0,planned=0;
+  for(const w of wins){ const ws=Math.max(w[0],planStart); if(w[1]>ws) free+=(w[1]-ws)/MIN; }
+  /* مهام بساعة ثابتة: تتحجز في مكانها أولًا */
+  const fixed=o.tasks.filter(t=>t.fixedAt&&!t.done&&Math.round(t.hours*60)>0).map(t=>({t,rem:Math.round(t.hours*60)})).sort((a,b)=>a.t.fixedAt-b.t.fixedAt);
+  const leftovers=[], lost=[];
+  let fw=wins.map(w=>[w[0],w[1]]);
+  for(const f of fixed){
+    let at=Math.max(f.t.fixedAt,planStart), placed=false;
+    for(let k=0;k<fw.length&&!placed;k++){
+      const w=fw[k]; if(w[1]<=at) continue;
+      const st=Math.max(at,w[0]); const avail=(w[1]-st)/MIN;
+      if(avail<Math.min(10,f.rem)) continue;
+      const len=Math.min(f.rem,Math.floor(avail));
+      items.push({type:'task',task:f.t,start:st,end:st+len*MIN,cont:false,fixed:true,ord:st});
+      planned+=len; placed=true;
+      const rest=[]; if(st>w[0]) rest.push([w[0],st]); if(st+len*MIN<w[1]) rest.push([st+len*MIN,w[1]]);
+      fw.splice(k,1,...rest);
+      if(len<f.rem) leftovers.push({t:f.t,rem:f.rem-len,started:true});
+    }
+    if(!placed) lost.push({task:f.t,rem:f.rem});
+  }
+  /* احتياطي للطوارئ: آخر دقائق فاضية في اليوم لا تُحجز لمهام */
+  let res=Math.max(0,Math.round(+o.reserve||0));
+  if(res>0){
+    for(let k=fw.length-1;k>=0&&res>0;k--){
+      const w=fw[k], ws=Math.max(w[0],planStart); if(w[1]<=ws) continue;
+      const cut=Math.min(res,Math.floor((w[1]-ws)/MIN)); if(cut<=0) continue;
+      items.push({type:'reserve',start:w[1]-cut*MIN,end:w[1],ord:w[1]-cut*MIN});
+      w[1]-=cut*MIN; res-=cut;
+    }
+  }
+  const q=o.tasks.filter(t=>!t.fixedAt).map((t,i)=>({t,i,rem:Math.round(t.hours*60),started:false,nb:+t.notBefore||0}))
+    .filter(a=>!a.t.done&&a.rem>0)
+    .concat(leftovers.map((l,i)=>({t:l.t,i:1e6+i,rem:l.rem,started:true,nb:0})))
+    .sort((a,b)=>((rank[a.t.pri]!==undefined?rank[a.t.pri]:1)-(rank[b.t.pri]!==undefined?rank[b.t.pri]:1))||a.i-b.i);
+  fw.sort((a,b)=>a[0]-b[0]);
+  for(const w of fw){
     let ws=Math.max(w[0],planStart); const we=w[1];
     if(we<=ws) continue;
-    free+=(we-ws)/MIN;
-    while(qi<q.length){
-      const a=q[qi], avail=(we-ws)/MIN;
+    while(true){
+      let idx=q.findIndex(a=>a.rem>0&&a.nb<=ws);
+      if(idx<0){
+        let best=-1;
+        for(let k=0;k<q.length;k++){ const a=q[k]; if(a.rem>0&&a.nb<we-10*MIN&&(best<0||a.nb<q[best].nb)) best=k; }
+        if(best<0) break;
+        const nbs=Math.ceil(q[best].nb/(5*MIN))*5*MIN;
+        if(nbs<=ws) break;
+        if(nbs-ws>=10*MIN) items.push({type:'gap',start:ws,end:nbs,ord:ws});
+        ws=nbs; continue;
+      }
+      const a=q[idx], avail=(we-ws)/MIN;
       if(avail<Math.min(10,a.rem)) break;
       const len=Math.min(a.rem,Math.floor(avail));
       if(len<=0) break;
       items.push({type:'task',task:a.t,start:ws,end:ws+len*MIN,cont:a.started,ord:ws});
       a.started=true; ws+=len*MIN; a.rem-=len; planned+=len;
-      if(a.rem<=0) qi++;
     }
     if((we-ws)/MIN>=10) items.push({type:'gap',start:ws,end:we,ord:ws});
   }
   items.push({type:'sleep',start:dayEnd,end:dayEnd,ord:dayEnd});
   items.sort((a,b)=>a.ord-b.ord);
-  const unplaced=q.filter(a=>a.rem>0).map(a=>({task:a.t,rem:a.rem}));
+  const unplaced=q.filter(a=>a.rem>0).map(a=>({task:a.t,rem:a.rem})).concat(lost);
   return {items,free,planned,unplaced,dayStart,dayEnd,planStart};
 }
 /*</core>*/
@@ -2445,6 +2495,7 @@ document.addEventListener('click',e=>{
 });
 function renderTasks(){
   renderUpcoming(); renderFlex();
+  { const rs=$('#reserveSel'); if(rs&&rs.dataset.b!=='1'){ rs.dataset.b='1'; rs.value=String(+S.reserve||0); rs.addEventListener('change',()=>{ S.reserve=+rs.value; saveAll(); refresh(); }); } }
   const rk={high:0,mid:1,low:2}, today=taskDayKey(), key=planDay===1?addTaskDate(today,1):today, wd=weekdayForTaskKey(key);
   $('#taskListHeading').textContent=planDay===1?'مهام بكرة':'مهام اليوم';
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
@@ -2459,9 +2510,9 @@ function renderTasks(){
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" '+(failed?'disabled':'')+' aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
-    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +(t.atTime?'<span class="tag">🕒 '+esc(t.atTime)+'</span>':'')+((+t.notBefore>Date.now())?'<span class="tag">مؤجلة لـ '+fmtTime(+t.notBefore,cityOf().tz)+'</span>':'')+(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
     +((done||t.failedOn===key||(t.failedDates||[]).includes(key)||planDay===1)?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'المؤقت جارٍ':'مؤقت (اختياري)')+'</button>')
-    +'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
+    +((done||failed||planDay===1)?'':'<button class="mini-btn" type="button" data-a="later" aria-label="أجّل ساعة">أجّل ساعة</button>')+'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
   $('#exrow').innerHTML=(planDay===0&&T.some(t=>t.example))
@@ -2534,6 +2585,7 @@ function renderTimeCard(plan,now,tom,tz){
   const allocated=Math.min(elapsed,used);
   const waiting=Math.max(0,Math.min(10,elapsed-allocated-covered));
   const waste=Math.max(0,elapsed-allocated-covered-10);
+  window.__waste=Math.round(waste);
   const future=Math.max(0,available-elapsed);
   const status=waste>0?'انتهت مدة المهمة ومهلة السماح؛ الوقت بعدها يُسجَّل ضائعًا.':(waiting>0?'أنت داخل مدة المهمة أو مهلة السماح البالغة ١٠ دقائق.':'لم يمر وقت غير محسوب حتى الآن.');
   el.innerHTML=
@@ -2549,6 +2601,10 @@ function renderTimeCard(plan,now,tom,tz){
     '<p class="time-foot">المؤقت اختياري. تُحتسب مدة المهمة بعد تأكيد إنجازها، وتُمنح مهلة سماح ١٠ دقائق قبل بدء احتساب التأخير وقتًا ضائعًا.</p>';
   el.hidden=false;
 }
+function fixedAtMs(t,tz,y,m,d){
+  const m2=/^(\d{1,2}):(\d{2})$/.exec(t.atTime||''); if(!m2) return 0;
+  return localToMs(tz,y,m,d,+m2[1],+m2[2]);
+}
 function renderPlan(now,D){
   const tz=D.tz;
   const tom=planDay===1;
@@ -2562,13 +2618,13 @@ function renderPlan(now,D){
   const nextDay=Object.assign({},D,{times:nextTimes,y:nextDate.getUTCFullYear(),m:nextDate.getUTCMonth()+1,d:nextDate.getUTCDate()});
   const todayTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?t.repeatDays.includes(wd):t.createdOn===todayKey
-  )&&!taskDoneToday(t)&&t.failedOn!==todayKey&&!(t.failedDates||[]).includes(todayKey)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
-  const today=buildPlan({times:currentTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(currentDay),tasks:todayTasks});
+  )&&!taskDoneToday(t)&&t.failedOn!==todayKey&&!(t.failedDates||[]).includes(todayKey)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60,fixedAt:fixedAtMs(t,tz,y,m,d),notBefore:(+t.notBefore>now)?+t.notBefore:0}));
+  const today=buildPlan({reserve:+S.reserve||0,times:currentTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(currentDay),tasks:todayTasks});
   const tomorrowKey=nextDate.getUTCFullYear()+'-'+String(nextDate.getUTCMonth()+1).padStart(2,'0')+'-'+String(nextDate.getUTCDate()).padStart(2,'0');
   const tomorrowTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?(t.repeatDays.includes(tomorrowWd)&&!(t.doneDates||[]).includes(tomorrowKey)):t.createdOn===tomorrowKey
-  )).filter(t=>!(t.repeatDays&&t.repeatDays.length?(t.doneDates||[]).includes(tomorrowKey):!!t.done)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60}));
-  const tomorrow=buildPlan({times:nextTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(nextDay),tasks:tomorrowTasks});
+  )).filter(t=>!(t.repeatDays&&t.repeatDays.length?(t.doneDates||[]).includes(tomorrowKey):!!t.done)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60,fixedAt:fixedAtMs(t,tz,nextDay.y,nextDay.m,nextDay.d)}));
+  const tomorrow=buildPlan({reserve:+S.reserve||0,times:nextTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(nextDay),tasks:tomorrowTasks});
   const plan=tom?tomorrow:today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span><span>مخطط: <b class="num">'+dur(plan.planned)+'</b></span>';
   const un=plan.unplaced.reduce((a,u)=>a+u.rem,0);
@@ -2576,7 +2632,7 @@ function renderPlan(now,D){
   $('#stats').innerHTML=st;
   renderTimeCard(plan,now,tom,tz);
   { const box=$('#flexNow'); if(box){ const left=Math.round((plan.free||0)-(plan.planned||0)), fl=flexTasks().filter(t=>Math.round(t.hours*60)<=left).sort((a,b)=>({high:0,mid:1,low:2}[a.pri]??1)-({high:0,mid:1,low:2}[b.pri]??1)).slice(0,3);
-    if(!tom&&left>=15&&fl.length){ box.hidden=false; box.innerHTML='<b>🌿 عندك '+dur(left)+' فاضيين النهارده</b><p>تحب تلحق حاجة من مهامك المرنة؟</p>'+fl.map(t=>'<button type="button" class="flex-sug" data-flex-add="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><small>'+dur(Math.round(t.hours*60))+'</small><i>＋ لليوم</i></button>').join(''); }
+    if(!tom&&left>=15&&fl.length){ box.hidden=false; const ws=window.__waste||0; box.innerHTML='<b>🌿 عندك '+dur(left)+' فاضيين النهارده</b><p>'+(ws>=15?'ضاع منك '+dur(ws)+' النهارده — تحب تعوّضه بحاجة من مهامك المرنة؟':'تحب تلحق حاجة من مهامك المرنة؟')+'</p>'+fl.map(t=>'<button type="button" class="flex-sug" data-flex-add="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><small>'+dur(Math.round(t.hours*60))+'</small><i>＋ لليوم</i></button>').join(''); }
     else { box.hidden=true; box.innerHTML=''; } } }
   let h='';
   for(const it of plan.items){
@@ -2585,7 +2641,9 @@ function renderPlan(now,D){
       h+='<li class="tl prayer'+(past?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>الأذان</small></div><div class="tl-body"><div class="tl-name">صلاة '+NAMES[it.k]+'</div><div class="tl-sub num">انتهاء الوقت المخصص '+fmtTime(it.end,tz)+' · بلا مهام في هذا الوقت'+(on?' · تنبيه قبلها بـ '+S.lead+' د':'')+'</div></div></li>';
     }else if(it.type==='task'){
       const t=it.task;
-      h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+esc(t.title)+(it.cont?' (تكملة)':(t.spill?' (متبقي من اليوم)':''))+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+'</div></div></li>';
+      h+='<li class="tl task '+t.pri+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">'+(it.fixed?'🕒 ':'')+esc(t.title)+(it.cont?' (تكملة)':(t.spill?' (متبقي من اليوم)':''))+'</div><div class="tl-sub"><span class="num">'+dur((it.end-it.start)/60000)+'</span>'+'</div></div></li>';
+    }else if(it.type==='reserve'){
+      h+='<li class="tl gap reserve"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">🛟 احتياطي للطوارئ</div><div class="tl-sub num">'+dur((it.end-it.start)/60000)+' محجوزة لأي طارئ، ولو ما حصلش تبقى وقت حر</div></div></li>';
     }else if(it.type==='gap'){
       h+='<li class="tl gap"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>حتى '+fmtTime(it.end,tz)+'</small></div><div class="tl-body"><div class="tl-name">وقت حر</div><div class="tl-sub num">'+dur((it.end-it.start)/60000)+' للراحة أو الأهل أو ذكر</div></div></li>';
     }else{
@@ -2718,7 +2776,9 @@ $('#taskForm').addEventListener('submit',e=>{
   const pickKey=(($('#tDate')&&$('#tDate').value)||'').split('-').map(Number).filter(Boolean).join('-');
   if(pickKey&&repeatDays.length){msg.textContent='اختار تكرار أسبوعي أو يوم محدد، مش الاتنين';return}
   if(pickKey&&keyNum(pickKey)<keyNum(taskDayKey())){msg.textContent='اختار يوم النهارده أو بعده';return}
+  const atTime=($('#tAt')&&$('#tAt').value)||'';
   const isFlex=!!($('#tFlex')&&$('#tFlex').checked);
+  if(isFlex&&atTime){msg.textContent='المهمة المرنة من غير ساعة ثابتة';return}
   if(isFlex&&(pickKey||repeatDays.length)){msg.textContent='المهمة المرنة من غير تكرار ولا يوم محدد';return}
   if(isFlex&&!editingTaskId){
     T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays:[],createdOn:'',createdAt:0,pri:pri,flex:true});
@@ -2726,9 +2786,9 @@ $('#taskForm').addEventListener('submit',e=>{
     saveAll(); renderTasks(); refresh(); toast('اتحطّت في المهام المرنة 🌿'); return;
   }
   const viewKey=pickKey||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey());
-  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
-  else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
-  if($('#tDate'))$('#tDate').value='';
+  if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.atTime=atTime;delete old.notBefore;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
+  else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri,atTime:atTime});
+  if($('#tDate'))$('#tDate').value=''; if($('#tAt'))$('#tAt').value='';
   if(pickKey&&keyNum(pickKey)>keyNum(taskDayKey()))toast('اتسجّلت المهمة ليوم '+pickKey+' ✓');
   $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
@@ -2736,7 +2796,12 @@ $('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskFo
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
-  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
+  if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;if($('#tAt'))$('#tAt').value=t.atTime||'';const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
+  if(e.target.closest('[data-a=later]')){
+    if(t.atTime){ const p=t.atTime.split(':').map(Number), tot=(p[0]*60+p[1]+60)%1440; t.atTime=String(Math.floor(tot/60)).padStart(2,'0')+':'+String(tot%60).padStart(2,'0'); }
+    else { t.notBefore=Math.max(Date.now(),+t.notBefore||0)+3600000; }
+    saveAll(); renderTasks(); refresh(); toast('اتأجّلت ساعة، وباقي المهام اتظبطت حواليها ✓'); return;
+  }
   if(planDay===1&&e.target.closest('.chk')){toast('تقدر تسجل إنجاز المهمة لما ييجي يومها.');return;}
   if(e.target.closest('.start')){ if(planDay===1){toast('المؤقت يبدأ في يوم المهمة.');return;} if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
   if(e.target.closest('.chk')){
