@@ -959,6 +959,8 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 .fd-pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fd-dur{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;max-width:110px}
 .fd-add{width:100%;margin-top:10px}.fd-add:disabled{opacity:.5}
+.adv{margin:2px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:2px 12px}.adv>summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--ink2)}.adv[open]>summary{margin-bottom:6px}
+#taskForm .formrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -1085,20 +1087,30 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
     <form class="panel" id="taskForm" autocomplete="off">
       <div class="field">
         <label for="tTitle">اسم المهمة</label>
-        <input id="tTitle" type="text" maxlength="80" placeholder="مثال: مراجعة تقرير المشروع">
+        <input id="tTitle" type="text" maxlength="80" placeholder="مثال: أسمع كورس">
       </div>
-      <div class="two">
-        <div class="field">
+      <div class="field">
           <label>كم المدة؟</label>
           <div class="duration-pickers">
             <label class="duration-unit"><span>ساعات</span><select id="tDurationHours" aria-label="عدد الساعات"></select></label>
             <label class="duration-unit"><span>دقائق</span><select id="tDurationMinutes" aria-label="عدد الدقائق"></select></label>
           </div>
         </div>
+      <details class="adv">
+        <summary>خيارات أكتر</summary>
         <fieldset class="field">
           <legend>الأولوية</legend>
           <div class="chips" id="priChips"></div>
         </fieldset>
+      <div class="field">
+        <label for="tAt">🕒 ساعة البدء (اختياري)</label>
+        <input id="tAt" type="time">
+        <small class="small">لو ليها وقت ثابت (زي درس الساعة ٥)، التطبيق يحجزه في الجدول ويرتّب باقي المهام حواليه. سيبه فاضي لو مرنة.</small>
+      </div>
+      <div class="field">
+        <label for="tDate">أو: في يوم محدد (مرة واحدة، اختياري)</label>
+        <input id="tDate" type="date">
+        <small class="small">مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.</small>
       </div>
       <fieldset class="field repeat-task-field">
         <legend>تكرار المهمة (اختياري)</legend>
@@ -1107,24 +1119,17 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
         </div>
         <small class="small">اترك الأيام بدون تحديد لو المهمة لمرة واحدة. المتكرر يظهر في أيامه ولا يُرحّل.</small>
       </fieldset>
-      <div class="field">
-        <label for="tDate">أو: في يوم محدد (مرة واحدة، اختياري)</label>
-        <input id="tDate" type="date">
-        <small class="small">مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.</small>
-      </div>
-      <div class="field">
-        <label for="tAt">🕒 ساعة البدء (اختياري)</label>
-        <input id="tAt" type="time">
-        <small class="small">لو ليها وقت ثابت (زي درس الساعة ٥)، التطبيق يحجزه في الجدول ويرتّب باقي المهام حواليه. سيبه فاضي لو مرنة.</small>
-      </div>
-      <label class="flex-opt"><input type="checkbox" id="tFlex"><span><b>🌿 مهمة مرنة</b> — من غير يوم ولا ميعاد (زي كورس تسمعه): تستنى في قايمة، والتطبيق يقترحها لما يبقى عندك وقت فاضي.</span></label>
+        <label class="reserve-row" for="reserveSel">🛟 احتياطي للطوارئ كل يوم
+          <select id="reserveSel"><option value="0">بدون</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option><option value="60">ساعة</option></select>
+        </label>
+      </details>
       <div class="formrow">
-        <button class="btn primary" id="taskSubmit" type="submit">أضف للخطة</button>
+        <button class="btn primary" id="taskSubmit" type="submit">أضف لليوم</button>
+        <button class="btn" id="taskPool" type="button">احفظ في قايمتي</button>
         <button class="btn" id="taskCancelEdit" type="button" hidden>إلغاء التعديل</button>
         <span class="msg" id="formMsg" role="status"></span>
       </div>
     </form>
-    <p class="hint">تقدر تسجل إنجاز المهمة بعد مرور مدتها من غير ما تشغّل المؤقت؛ تشغيل المؤقت اختياري.</p>
     <h2 id="taskListHeading">مهام اليوم</h2>
     <div class="chips daychips" id="dayChips"></div>
     <ul class="tasks" id="tasks"></ul>
@@ -1133,9 +1138,6 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
     <div class="exrow" id="exrow"></div>
 
     <h2>جدولك حول الصلوات</h2>
-    <label class="reserve-row" for="reserveSel">🛟 احتياطي للطوارئ كل يوم:
-      <select id="reserveSel"><option value="0">بدون</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option><option value="60">ساعة</option></select>
-    </label>
     <div class="tcard" id="timeCard" hidden></div>
     <div class="flex-now" id="flexNow" hidden></div>
     <div class="flex-now" id="flexNow" hidden></div>
@@ -2474,13 +2476,9 @@ function renderFlex(){
   const l=flexTasks();
   for(let i=flexSel.length-1;i>=0;i--) if(!l.some(t=>t.id===flexSel[i])) flexSel.splice(i,1);
   const DUR=[15,30,45,60,90,120,180,240];
-  const keep=el.querySelector('#flexDump')?el.querySelector('#flexDump').value:'';
-  el.innerHTML='<h3 class="up-h">🧠 فضّي دماغك: إيه اللي ناوي عليه النهارده؟</h3>'+
-    '<div class="fd-box"><textarea id="flexDump" rows="3" placeholder="اكتب كل حاجة في بالك، سطر لكل حاجة&#10;مثال:&#10;أسمع كورس&#10;أروح الجيم&#10;أزور جدتي"></textarea><button type="button" class="btn primary" id="flexDumpGo">حطّهم في القايمة</button></div>'+
-    (l.length?'<p class="fd-hint">اضغط على المهام بالترتيب اللي عايز تعمله، وبعدين «أضف المختار لليوم». المهمة اللي مش عارف مدتها حدد لها تقدير تقريبي، وتقدر تغيّره.</p><ul class="up-l">'+
+  el.innerHTML=l.length?'<h3 class="up-h">🗂 قايمتي</h3><p class="fd-hint">اضغط على اللي عايزه بالترتيب، وبعدين «أضف المختار لليوم». مفيش وقت بيتحجز غير لما تضيفه.</p><ul class="up-l">'+
     l.map(t=>{const n=flexSel.indexOf(t.id),mm=Math.round(t.hours*60);return '<li class="up-i fd-i'+(n>=0?' sel':'')+'"><button type="button" class="fd-pick" data-flex-pick="'+esc(t.id)+'" aria-pressed="'+(n>=0)+'"><i>'+(n>=0?(n+1):'＋')+'</i><b>'+esc(t.title)+'</b></button><select class="fd-dur" data-flex-dur="'+esc(t.id)+'" aria-label="المدة">'+DUR.map(v=>'<option value="'+v+'"'+(v===mm?' selected':'')+'>'+dur(v)+'</option>').join('')+(DUR.includes(mm)?'':'<option value="'+mm+'" selected>'+dur(mm)+'</option>')+'</select><button type="button" class="mini-btn" data-flex-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></li>';}).join('')+'</ul>'+
-    '<button type="button" class="btn primary fd-add" id="flexAddSel"'+(flexSel.length?'':' disabled')+'>أضف المختار لليوم'+(flexSel.length?' ('+AR(flexSel.length)+')':'')+'</button>':'');
-  const ta=el.querySelector('#flexDump'); if(ta&&keep) ta.value=keep;
+    '<button type="button" class="btn primary fd-add" id="flexAddSel"'+(flexSel.length?'':' disabled')+'>أضف المختار لليوم'+(flexSel.length?' ('+AR(flexSel.length)+')':'')+'</button>':'';
 }
 function flexPull(id){
   const i=T.findIndex(x=>x.id===id); if(i<0) return;
@@ -2492,12 +2490,6 @@ document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('[data-flex-add]'); if(a){ flexPull(a.dataset.flexAdd); saveAll(); renderTasks(); refresh(); toast('اتضافت لخطة النهارده ✓'); return; }
   const pk=e.target.closest&&e.target.closest('[data-flex-pick]'); if(pk){ const id=pk.dataset.flexPick,i=flexSel.indexOf(id); i>=0?flexSel.splice(i,1):flexSel.push(id); renderFlex(); return; }
   if(e.target.id==='flexAddSel'){ const ids=flexSel.slice(); flexSel.length=0; ids.forEach(flexPull); saveAll(); renderTasks(); refresh(); toast('اتضافوا لخطة النهارده بالترتيب ✓'); return; }
-  if(e.target.id==='flexDumpGo'){
-    const ta=$('#flexDump'), lines=(ta.value||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
-    if(!lines.length){ toast('اكتب حاجة الأول'); return; }
-    lines.forEach(x=>T.push({id:mkId(),title:x.slice(0,80),hours:.5,done:false,doneOn:null,doneDates:[],repeatDays:[],createdOn:'',createdAt:0,pri:'mid',flex:true}));
-    ta.value=''; saveAll(); renderTasks(); refresh(); toast('اتحطّت '+AR(lines.length)+' في القايمة 🌿'); return;
-  }
   const d=e.target.closest&&e.target.closest('[data-flex-del]'); if(!d) return;
   const t=T.find(x=>x.id===d.dataset.flexDel); if(!t) return;
   window.razAsk('تمسح المهمة المرنة دي؟','مسح').then(y=>{ if(y){ T.splice(T.indexOf(t),1); const i=flexSel.indexOf(t.id); if(i>=0)flexSel.splice(i,1); saveAll(); renderFlex(); refresh(); } });
@@ -2810,13 +2802,13 @@ $('#taskForm').addEventListener('submit',e=>{
   if(pickKey&&repeatDays.length){msg.textContent='اختار تكرار أسبوعي أو يوم محدد، مش الاتنين';return}
   if(pickKey&&keyNum(pickKey)<keyNum(taskDayKey())){msg.textContent='اختار يوم النهارده أو بعده';return}
   const atTime=($('#tAt')&&$('#tAt').value)||'';
-  const isFlex=!!($('#tFlex')&&$('#tFlex').checked);
-  if(isFlex&&atTime){msg.textContent='المهمة المرنة من غير ساعة ثابتة';return}
-  if(isFlex&&(pickKey||repeatDays.length)){msg.textContent='المهمة المرنة من غير تكرار ولا يوم محدد';return}
+  const isFlex=!!window.__toPool; window.__toPool=false;
+  if(isFlex&&atTime){msg.textContent='القايمة من غير ساعة ثابتة';return}
+  if(isFlex&&(pickKey||repeatDays.length)){msg.textContent='القايمة من غير تكرار ولا يوم محدد';return}
   if(isFlex&&!editingTaskId){
     T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays:[],createdOn:'',createdAt:0,pri:pri,flex:true});
-    $('#tFlex').checked=false; $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0';
-    saveAll(); renderTasks(); refresh(); toast('اتحطّت في المهام المرنة 🌿'); return;
+    $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0';
+    saveAll(); renderTasks(); refresh(); toast('اتحفظت في قايمتك 🗂'); return;
   }
   const viewKey=pickKey||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey());
   if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.atTime=atTime;delete old.notBefore;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
@@ -2825,6 +2817,7 @@ $('#taskForm').addEventListener('submit',e=>{
   if(pickKey&&keyNum(pickKey)>keyNum(taskDayKey()))toast('اتسجّلت المهمة ليوم '+pickKey+' ✓');
   $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
+$('#taskPool').addEventListener('click',()=>{ window.__toPool=true; $('#taskForm').requestSubmit(); });
 $('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();durationHours.value='1';durationMinutes.value='0';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
 $('#tasks').addEventListener('click',e=>{
   const li=e.target.closest('.task'); if(!li) return;
