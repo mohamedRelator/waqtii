@@ -140,7 +140,7 @@ input[type=text],input[type=number],input[type=time],select,textarea{
 .ttitle{font-weight:500;overflow-wrap:anywhere}
 .task.done .ttitle{text-decoration:line-through;color:var(--ink2)}
 .tmeta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--ink2)}
-.pri{font-weight:600}
+.pri{font-weight:600}.fd-pick .pri{font-size:12px;margin-inline-start:auto;flex:none}.pri-field{margin:2px 0 8px}
 .pri.high{color:var(--hi)} .pri.mid{color:var(--mid)} .pri.low{color:#d6a000}
 .tag{border:1px dashed var(--ink2);border-radius:6px;padding:0 6px}
 .del{border:0;background:transparent;color:var(--ink2);font-size:24px;line-height:1;width:38px;height:38px;border-radius:8px;cursor:pointer}
@@ -1096,9 +1096,13 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
             <label class="duration-unit"><span>دقائق</span><select id="tDurationMinutes" aria-label="عدد الدقائق"></select></label>
           </div>
         </div>
+      <fieldset class="field pri-field">
+        <legend>الأولوية</legend>
+        <div class="chips" id="priChips"></div>
+        <small class="small">المهام العالية بتتقدّم في الجدول وفي قايمة المهام.</small>
+      </fieldset>
       <details class="adv">
         <summary>خيارات أكتر</summary>
-        <div hidden><div class="chips" id="priChips"></div></div>
       <div class="field">
         <label for="tDate">أو: في يوم محدد (مرة واحدة، اختياري)</label>
         <input id="tDate" type="date">
@@ -2455,15 +2459,15 @@ function taskCanConfirm(t){
  if(tasks.some(function(x){return !taskDoneToday(x)&&!(x.failedOn===k||(x.failedDates||[]).includes(k))&&(rank[x.pri]===undefined?1:rank[x.pri])<r;}))return false;
  return taskQueueElapsedMinutes(Date.now())>=taskDoneMinutesForDay()+taskRemainingMinutes(t);
 }
-function flexTasks(){ return T.filter(t=>t.flex&&!t.done&&!t.createdOn); }
+function flexTasks(){ const rk={high:0,mid:1,low:2}; return T.map((t,i)=>({t,i})).filter(o=>o.t.flex&&!o.t.done&&!o.t.createdOn).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i).map(o=>o.t); }
 const flexSel=[];
 function renderFlex(){
   const el=$('#flexBox'); if(!el) return;
   const l=flexTasks();
   for(let i=flexSel.length-1;i>=0;i--) if(!l.some(t=>t.id===flexSel[i])) flexSel.splice(i,1);
   const DUR=[15,30,45,60,90,120,180,240];
-  el.innerHTML=l.length?'<h3 class="up-h">🗂 قايمة الجدول</h3><p class="fd-hint">اضغط على أي مهمة عشان تدخل جدول النهارده ورا اللي قبلها.</p><ul class="up-l">'+
-    l.map(t=>'<li class="up-i fd-i"><button type="button" class="fd-pick" data-flex-add="'+esc(t.id)+'"><i>＋</i><b>'+esc(t.title)+'</b></button><button type="button" class="mini-btn" data-flex-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></li>').join('')+'</ul>':'';
+  el.innerHTML=l.length?'<h3 class="up-h">🗂 قايمة الجدول</h3><p class="fd-hint">اضغط ＋ على أي مهمة عشان تدخل جدول النهارده. الأعلى أولوية بتتقدّم لوحدها.</p><ul class="up-l">'+
+    l.map(t=>'<li class="up-i fd-i"><button type="button" class="fd-pick" data-flex-add="'+esc(t.id)+'"><i>＋</i><b>'+esc(t.title)+'</b><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span></button><button type="button" class="mini-btn" data-flex-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></li>').join('')+'</ul>':'';
 }
 function flexPull(id){
   const i=T.findIndex(x=>x.id===id); if(i<0) return;
@@ -2520,7 +2524,7 @@ function renderTasks(){
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" '+(failed?'disabled':'')+' aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+dur(taskRemainingMinutes(t))+' متبقي</span>'
     +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
-    +((done||t.failedOn===key||(t.failedDates||[]).includes(key)||planDay===1)?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'المؤقت جارٍ':'مؤقت (اختياري)')+'</button>')
+    +((done||t.failedOn===key||(t.failedDates||[]).includes(key)||planDay===1)?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية…':'▶ ابدأ')+'</button>')
     +'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
   }).join('');
   $('#tasks').innerHTML=h;
@@ -2807,7 +2811,7 @@ $('#tasks').addEventListener('click',e=>{
     saveAll(); renderTasks(); refresh(); toast('اتأجّلت ساعة، وباقي المهام اتظبطت حواليها ✓'); return;
   }
   if(planDay===1&&e.target.closest('.chk')){toast('تقدر تسجل إنجاز المهمة لما ييجي يومها.');return;}
-  if(e.target.closest('.start')){ if(planDay===1){toast('المؤقت يبدأ في يوم المهمة.');return;} if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else startTimer(t.id); return; }
+  if(e.target.closest('.start')){ if(planDay===1){toast('المؤقت يبدأ في يوم المهمة.');return;} if(M&&M.id===t.id){ tmrHid=false; updateTimer(Date.now()); } else { const mm=Math.round(taskRemainingMinutes(t)); window.razAsk('هتبدأ «'+t.title+'» دلوقتي، ووقتها ('+dur(mm)+') هيتحسب من اللحظة دي. تبدأ؟','ابدأ').then(function(ok){ if(!ok) return; t.startedAt=Date.now(); if(!t.createdAt) t.createdAt=t.startedAt; startTimer(t.id); }); } return; }
   if(e.target.closest('.chk')){
     const today=taskDayKey();
     if(taskDoneToday(t)){
