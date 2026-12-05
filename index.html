@@ -2813,7 +2813,7 @@ $('#tasks').addEventListener('click',e=>{
     else{toast('لسه مدة المهمة ما اكتملتش حسب الوقت المتاح وأولوياتك.');return;}
   }
   else if(e.target.closest('.del')){
-    window.razAsk('هل أنت متأكد من حذف المهمة «'+t.title+'»؟','حذف').then(function(ok){ if(!ok) return; T=T.filter(x=>x!==t); saveAll(); renderTasks(); refresh(); });
+    window.razAsk('هل أنت متأكد من حذف المهمة «'+t.title+'»؟','حذف').then(function(ok){ if(!ok) return; if(M&&M.id===t.id){ M=null; tmrHid=false; stopRing(); unlockScreen(); } T=T.filter(x=>x!==t); saveAll(); renderTasks(); refresh(); updateTimer(Date.now()); });
     return;
   }
   else return;
@@ -4094,6 +4094,7 @@ function endTimer(markDone,discard){
 function updateTimer(now){
   const ov=$('#tmr'), mini=$('#tmrMini');
   if(!M){ ov.hidden=true; mini.hidden=true; return; }
+  if(!T.some(x=>x.id===M.id)){ M=null; tmrHid=false; stopRing(); unlockScreen(); saveAll(); ov.hidden=true; mini.hidden=true; return; }
   const t=T.find(x=>x.id===M.id), prior=t?taskSpentAll(t):0, total=prior+segMs(now);
   ov.hidden=tmrHid;
   mini.hidden=!tmrHid;
