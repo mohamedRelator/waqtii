@@ -140,7 +140,7 @@ input[type=text],input[type=number],input[type=time],select,textarea{
 .ttitle{font-weight:500;overflow-wrap:anywhere}
 .task.done .ttitle{text-decoration:line-through;color:var(--ink2)}
 .tmeta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--ink2)}
-.pri{font-weight:600}.fd-pick .pri{font-size:12px;margin-inline-start:auto;flex:none}.pri-field{margin:2px 0 8px}
+.pri{font-weight:600}.tmr-alarm{margin:2px 0 10px;text-align:center}.tmr-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.tmr-chips button{min-height:40px;padding:6px 14px;border:1px solid rgba(242,184,75,.7);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13.5px;cursor:pointer}.tmr-chips button.off{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.75)}.tmr-chips button:active{transform:scale(.96)}.fd-pick .pri{font-size:12px;margin-inline-start:auto;flex:none}.pri-field{margin:2px 0 8px}
 .pri.high{color:var(--hi)} .pri.mid{color:var(--mid)} .pri.low{color:#d6a000}
 .tag{border:1px dashed var(--ink2);border-radius:6px;padding:0 6px}
 .del{border:0;background:transparent;color:var(--ink2);font-size:24px;line-height:1;width:38px;height:38px;border-radius:8px;cursor:pointer}
@@ -1385,6 +1385,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
       <div class="ov-count num" id="tmrCount"></div>
       <div class="bar" aria-hidden="true"><i id="tmrBar"></i></div>
       <div class="ov-sub" id="tmrSub"></div>
+      <div class="tmr-alarm"><button class="btn" id="tmrAlarmBtn" type="button">⏰ مؤقت تنازلي (اختياري)</button><div class="tmr-chips" id="tmrAlarmPick" hidden></div></div>
       <button class="btn primary big" id="tmrMain" type="button">إيقاف مؤقت</button>
       <div class="two2">
         <button class="btn" id="tmrPlus" type="button">+10 دقائق</button>
@@ -2584,7 +2585,7 @@ function renderTimeCard(plan,now,tom,tz){
   },0)+((M&&M.dayKey===key)?segMs(now)/MIN:0);
   const allocated=Math.min(elapsed,Math.round(used));
   const running=!!(M&&!M.paused);
-  const waste=Math.max(0,elapsed-allocated-10);
+  const waste=Math.max(0,elapsed-allocated);
   window.__waste=Math.round(waste);
   const future=Math.max(0,available-elapsed);
   const status=running?'جلسة شغّالة دلوقتي، ووقتها بيتحسب مستغل.':(waste>0?'وقت من غير مهمة بيتحسب ضائع. ابدأ مهمة لتوقفه.':'لسه ما فيش وقت ضائع.');
@@ -2598,7 +2599,7 @@ function renderTimeCard(plan,now,tom,tz){
       '<div class="time-stat future"><span>الوقت المتبقي</span><b>'+dur(future)+'</b></div>'+
     '</div>'+
     '<div class="twarn'+(waste>=60?' bad':(waste===0?' ok':''))+'">'+status+'</div>'+
-    '<p class="time-foot">اضغط ▶ ابدأ عند أي مهمة، ووقتها الفعلي هو اللي بيتحسب مستغل. أول ١٠ دقايق مهلة.</p>';
+    '<p class="time-foot">اضغط ▶ ابدأ عند أي مهمة، ووقتها الفعلي هو اللي بيتحسب مستغل.</p>';
   el.hidden=false;
 }
 function fixedAtMs(t,tz,y,m,d){
@@ -3286,6 +3287,7 @@ function syncNative(){
     }
     NAG_SYNC(list,now,c,mth,base);
     jihadAddAlarms(list,now);
+    if(M&&M.alarmMs&&!M.alarmDone&&!M.paused){ const at=Date.now()+(M.alarmMs-segMs(Date.now())); if(at>now) list.push({at:at,kind:'timer',title:'انتهى المؤقت: '+M.title,text:'المؤقت التنازلي خلص، ووقت المهمة لسه شغّال'}); }
     try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح صعود وابدأها.'}); }); }catch(e){}
     
     list.sort((a,b)=>a.at-b.at);
@@ -4099,7 +4101,12 @@ function updateTimer(now){
   $('#tmrTitle').textContent=M.title;
   $('#tmrCount').textContent=hms(total);
   const bar=$('#tmrBar'); if(bar&&bar.parentNode) bar.parentNode.hidden=true;
-  $('#tmrSub').textContent=prior>0?'بتكمّل على وقتك اللي اشتغلته قبل كده ('+dur(prior/60000)+')':'الوقت بيتحسب من لحظة ما بدأت';
+  const aLeft=M.alarmMs?M.alarmMs-segMs(now):0;
+  if(M.alarmMs&&!M.alarmDone&&!M.paused&&aLeft<=0){ M.alarmDone=true; M.ringing=true; saveAll(); ringTimer(); tmrHid=false; ov.hidden=false; mini.hidden=true; }
+  const aOn=!!(M.alarmMs&&!M.alarmDone);
+  $('#tmrSub').textContent=M.ringing?'انتهى المؤقت التنازلي. العدّ لسه شغّال.':(aOn?'المؤقت التنازلي: متبقي '+hms(Math.max(0,aLeft)):(prior>0?'بتكمّل على وقتك اللي اشتغلته قبل كده ('+dur(prior/60000)+')':'الوقت بيتحسب من لحظة ما بدأت'));
+  $('#tmrAlarmBtn').textContent=M.ringing?'🔕 إيقاف الجرس':(aOn?'⏰ تغيير المؤقت التنازلي':'⏰ مؤقت تنازلي (اختياري)');
+  if(M.ringing) $('#tmrEye').textContent='⏰ انتهى المؤقت';
   $('#tmrMain').textContent=M.paused?'استئناف':'إيقاف مؤقت';
   $('#tmrPlus').hidden=false; $('#tmrPlus').textContent='⏹ إيقاف وحفظ الوقت';
   $('#tmrDone').hidden=false; $('#tmrDone').textContent='✓ أنهيت المهمة'; $('#tmrMin').hidden=false;
@@ -4107,6 +4114,21 @@ function updateTimer(now){
   $('#tmrMiniT').textContent=M.title+(M.paused?' (متوقف)':'');
   $('#tmrMiniC').textContent=hms(total);
 }
+const ALARM_OPTS=[15,30,45,60,90,120,180];
+$('#tmrAlarmBtn').addEventListener('click',()=>{
+  if(!M) return;
+  if(M.ringing){ stopRing(); M.ringing=false; saveAll(); updateTimer(Date.now()); return; }
+  const box=$('#tmrAlarmPick');
+  box.innerHTML=ALARM_OPTS.map(m=>'<button type="button" data-am="'+m+'">'+dur(m)+'</button>').join('')+(M.alarmMs&&!M.alarmDone?'<button type="button" class="off" data-am="0">✕ إلغاء المؤقت</button>':'');
+  box.hidden=!box.hidden;
+});
+$('#tmrAlarmPick').addEventListener('click',e=>{
+  const b=e.target.closest('[data-am]'); if(!b||!M) return;
+  const m=+b.dataset.am; stopRing(); M.ringing=false;
+  if(m>0){ M.alarmMs=segMs(Date.now())+m*60000; M.alarmDone=false; toast('المؤقت التنازلي '+dur(m)+' اتضبط، والعدّ لسه شغّال.'); }
+  else { delete M.alarmMs; M.alarmDone=false; }
+  $('#tmrAlarmPick').hidden=true; saveAll(); refresh(); updateTimer(Date.now());
+});
 $('#tmrMain').addEventListener('click',()=>{
   if(!M) return;
   if(M.paused){ M.startedAt=Date.now(); M.paused=false; }
