@@ -925,6 +925,13 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
 
 .top #helpBtn{display:none!important}
 @media(max-width:430px){.top{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.flex-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:2px 0 12px;border:1px dashed var(--accent);border-radius:12px;background:var(--surface2);font-size:13.5px;line-height:1.7;cursor:pointer}
+.flex-opt input{margin-top:5px;accent-color:var(--accent)}
+.up-b{display:flex;gap:6px;flex:none}
+.flex-now{margin:0 0 14px;padding:12px 14px;border:1px solid #1f9d55;border-radius:14px;background:rgba(31,157,85,.08)}
+.flex-now p{margin:2px 0 8px;color:var(--ink2);font-size:13.5px}
+.flex-sug{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.flex-sug span{flex:1;font-weight:700}.flex-sug small{color:var(--ink2)}.flex-sug i{font-style:normal;color:#1f9d55;font-weight:800}
 </style>
 </head>
 <body>
@@ -1078,6 +1085,7 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
         <input id="tDate" type="date">
         <small class="small">مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.</small>
       </div>
+      <label class="flex-opt"><input type="checkbox" id="tFlex"><span><b>🌿 مهمة مرنة</b> — من غير يوم ولا ميعاد (زي كورس تسمعه): تستنى في قايمة، والتطبيق يقترحها لما يبقى عندك وقت فاضي.</span></label>
       <div class="formrow">
         <button class="btn primary" id="taskSubmit" type="submit">أضف للخطة</button>
         <button class="btn" id="taskCancelEdit" type="button" hidden>إلغاء التعديل</button>
@@ -1089,10 +1097,13 @@ button.hp-r{cursor:pointer}.hp-s{font-style:normal;width:22px;height:22px;border
     <div class="chips daychips" id="dayChips"></div>
     <ul class="tasks" id="tasks"></ul>
     <div id="upcomingBox"></div>
+    <div id="flexBox"></div>
     <div class="exrow" id="exrow"></div>
 
     <h2>جدولك حول الصلوات</h2>
     <div class="tcard" id="timeCard" hidden></div>
+    <div class="flex-now" id="flexNow" hidden></div>
+    <div class="flex-now" id="flexNow" hidden></div>
     <div class="stats" id="stats"></div>
     <ol class="tl-list" id="timeline"></ol>
     <div id="unplaced"></div>
@@ -2382,6 +2393,23 @@ function taskCanConfirm(t){
  if(tasks.some(function(x){return !taskDoneToday(x)&&!(x.failedOn===k||(x.failedDates||[]).includes(k))&&(rank[x.pri]===undefined?1:rank[x.pri])<r;}))return false;
  return taskQueueElapsedMinutes(Date.now())>=taskDoneMinutesForDay()+taskRemainingMinutes(t);
 }
+function flexTasks(){ return T.filter(t=>t.flex&&!t.done&&!t.createdOn); }
+function renderFlex(){
+  const el=$('#flexBox'); if(!el) return;
+  const l=flexTasks();
+  el.innerHTML=l.length?'<h3 class="up-h">🌿 مهام مرنة (أي وقت فاضي)</h3><ul class="up-l">'+l.map(t=>'<li class="up-i"><div><b>'+esc(t.title)+'</b><small>'+dur(Math.round(t.hours*60))+' · '+(PRI[t.pri]||'متوسطة')+'</small></div><span class="up-b"><button type="button" class="mini-btn go" data-flex-add="'+esc(t.id)+'">أضفها لليوم</button><button type="button" class="mini-btn" data-flex-del="'+esc(t.id)+'" aria-label="حذف">🗑</button></span></li>').join('')+'</ul>':'';
+}
+function flexPull(id){
+  const t=T.find(x=>x.id===id); if(!t) return;
+  t.createdOn=taskDayKey(); t.createdAt=Date.now(); t.wasFlex=true; delete t.flex;
+  saveAll(); renderTasks(); refresh(); toast('اتضافت لخطة النهارده ✓');
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('[data-flex-add]'); if(a){ flexPull(a.dataset.flexAdd); return; }
+  const d=e.target.closest&&e.target.closest('[data-flex-del]'); if(!d) return;
+  const t=T.find(x=>x.id===d.dataset.flexDel); if(!t) return;
+  window.razAsk('تمسح المهمة المرنة دي؟','مسح').then(y=>{ if(y){ T.splice(T.indexOf(t),1); saveAll(); renderFlex(); refresh(); } });
+});
 function upcomingTasks(max){
   const today=taskDayKey();
   return T.filter(t=>!t.example&&!(t.repeatDays&&t.repeatDays.length)&&t.createdOn&&keyNum(t.createdOn)>keyNum(today)&&!t.done).sort((a,b)=>keyNum(a.createdOn)-keyNum(b.createdOn)).slice(0,max||50);
@@ -2402,7 +2430,7 @@ document.addEventListener('click',e=>{
   window.razAsk('تمسح المهمة دي؟','مسح المهمة').then(y=>{ if(y){ T.splice(T.indexOf(t),1); saveAll(); renderUpcoming(); refresh(); } });
 });
 function renderTasks(){
-  renderUpcoming();
+  renderUpcoming(); renderFlex();
   const rk={high:0,mid:1,low:2}, today=taskDayKey(), key=planDay===1?addTaskDate(today,1):today, wd=weekdayForTaskKey(key);
   $('#taskListHeading').textContent=planDay===1?'مهام بكرة':'مهام اليوم';
   const visible=T.map((t,i)=>({t,i})).filter(o=>{
@@ -2533,6 +2561,9 @@ function renderPlan(now,D){
   if(un>0) st+='<span>لم يتسع: <b class="num">'+dur(un)+'</b></span>';
   $('#stats').innerHTML=st;
   renderTimeCard(plan,now,tom,tz);
+  { const box=$('#flexNow'); if(box){ const left=Math.round((plan.free||0)-(plan.planned||0)), fl=flexTasks().filter(t=>Math.round(t.hours*60)<=left).sort((a,b)=>({high:0,mid:1,low:2}[a.pri]??1)-({high:0,mid:1,low:2}[b.pri]??1)).slice(0,3);
+    if(!tom&&left>=15&&fl.length){ box.hidden=false; box.innerHTML='<b>🌿 عندك '+dur(left)+' فاضيين النهارده</b><p>تحب تلحق حاجة من مهامك المرنة؟</p>'+fl.map(t=>'<button type="button" class="flex-sug" data-flex-add="'+esc(t.id)+'"><span>'+esc(t.title)+'</span><small>'+dur(Math.round(t.hours*60))+'</small><i>＋ لليوم</i></button>').join(''); }
+    else { box.hidden=true; box.innerHTML=''; } } }
   let h='';
   for(const it of plan.items){
     if(it.type==='prayer'){
@@ -2667,6 +2698,13 @@ $('#taskForm').addEventListener('submit',e=>{
   const pickKey=(($('#tDate')&&$('#tDate').value)||'').split('-').map(Number).filter(Boolean).join('-');
   if(pickKey&&repeatDays.length){msg.textContent='اختار تكرار أسبوعي أو يوم محدد، مش الاتنين';return}
   if(pickKey&&keyNum(pickKey)<keyNum(taskDayKey())){msg.textContent='اختار يوم النهارده أو بعده';return}
+  const isFlex=!!($('#tFlex')&&$('#tFlex').checked);
+  if(isFlex&&(pickKey||repeatDays.length)){msg.textContent='المهمة المرنة من غير تكرار ولا يوم محدد';return}
+  if(isFlex&&!editingTaskId){
+    T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays:[],createdOn:'',createdAt:0,pri:pri,flex:true});
+    $('#tFlex').checked=false; $('#tTitle').value=''; durationHours.value='1'; durationMinutes.value='0';
+    saveAll(); renderTasks(); refresh(); toast('اتحطّت في المهام المرنة 🌿'); return;
+  }
   const viewKey=pickKey||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey());
   if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
   else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri});
