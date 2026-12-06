@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
-        String suffix = "nag".equals(pendingAdhanKind) ? "nag" : ("qiyam".equals(pendingAdhanKind) ? "qiyam" : "prayer");
+        String suffix = "task".equals(pendingAdhanKind) ? "task" : ("nag".equals(pendingAdhanKind) ? "nag" : ("qiyam".equals(pendingAdhanKind) ? "qiyam" : "prayer"));
         AlarmScheduler.prefs(this).edit()
                 .putString("adhanUri_" + suffix, uri.toString())
                 .putString("adhanName_" + suffix, name)
@@ -397,6 +397,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void clearAdhan(String kind) {
+            String suffix = "task".equals(kind) ? "task" : ("nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
+            AlarmScheduler.prefs(MainActivity.this).edit().remove("adhanUri_" + suffix).remove("adhanName_" + suffix)
+                    .remove("adhanAsset_" + suffix).remove("adhanAssetName_" + suffix).apply();
+        }
+
+        @JavascriptInterface
         public String getLaunchAction() {
             String a = pendingAction;
             pendingAction = "";
@@ -405,13 +412,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAdhanName(String kind) {
-            String suffix = "nag".equals(kind) ? "nag" : "prayer";
+            String suffix = "task".equals(kind) ? "task" : ("nag".equals(kind) ? "nag" : "prayer");
             return AlarmScheduler.prefs(MainActivity.this).getString("adhanName_" + suffix, "");
         }
 
         @JavascriptInterface
         public void pickAdhan(String kind) {
-            pendingAdhanKind = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
+            pendingAdhanKind = "task".equals(kind) ? "task" : ("nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
