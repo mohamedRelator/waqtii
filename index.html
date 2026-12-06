@@ -1021,6 +1021,7 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
 .hb-add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.hb-fl{cursor:pointer;display:inline-flex;align-items:center}
 .hb-form{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);margin:0 0 12px}.hb-fa{display:flex;gap:8px}
 .hb-empty{text-align:center;padding:22px 8px;color:var(--ink2)}
+.hb-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.hb-chips::-webkit-scrollbar{display:none}.hb-chip{flex:0 0 auto;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.hb-chip.on{background:linear-gradient(135deg,var(--m1,#0d9488),var(--m2,#2b6cb0));color:#fff;border-color:transparent}.hb-plus{color:var(--accent)}
 .hb-pv{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}.hb-pv-card{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:10px}
 .hb-pv-card iframe{width:100%;height:68vh;border:0;border-radius:10px}.hb-pv-c{display:grid;gap:8px;justify-items:center;text-align:center}.hb-pv-c img,.hb-pv-c video{max-width:100%;max-height:64vh;border-radius:10px}.hb-pv-c audio{width:100%}
 </style>
@@ -4898,6 +4899,7 @@ const ICON={folder:'📁',link:'🔗',note:'📝',file:'📄'};
 function fileIcon(n){const m=n.mime||'';return m.startsWith('image/')?'🖼️':m.startsWith('audio/')?'🎧':m.startsWith('video/')?'🎞️':m==='application/pdf'?'📕':'📄'}
 function sz(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
 
+function chips(k){return '<div class="hb-chips">'+H[k].map(x=>'<button type="button" class="hb-chip'+(x.id===V[k].p?' on':'')+'" data-act="switch-p" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'<button type="button" class="hb-chip hb-plus" data-act="all">＋</button></div>'}
 function render(k){
   const root=$('#tab-'+k);if(!root)return;const c=CFG[k],v=V[k],p=P(k);let h='';
   if(!p){
@@ -4906,12 +4908,12 @@ function render(k){
      +'<form class="hb-new" data-new="'+k+'"><input type="text" class="hb-in" maxlength="40" placeholder="'+esc(c.ph)+'" aria-label="'+esc(c.ph)+'"><button class="btn primary" type="submit">إنشاء</button></form>';
     h+=H[k].length?'<div class="hb-list">'+H[k].map(p=>{const n=p.nodes.filter(x=>x.type!=='folder').length;return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-p" data-id="'+p.id+'"><span class="hb-ic">'+c.ico+'</span><span class="hb-t">'+esc(p.name)+'</span><small>'+n+' عنصر</small></button><button type="button" class="folder-delete" data-act="del-p" data-id="'+p.id+'">حذف</button></div>'}).join('')+'</div>':'<p class="small hb-empty">'+c.empty+'</p>';
   }else if(!v.s){
-    h+='<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+c.ico+' '+esc(p.name)+'</h2></div>'
+    h+=chips(k)+'<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+c.ico+' '+esc(p.name)+'</h2></div>'
      +'<div class="hb-secs">'+p.secs.map(s=>'<div class="hb-sec"><button type="button" class="hb-sb" data-act="open-s" data-id="'+s.id+'"><span class="hb-si">'+s.i+'</span><b>'+esc(s.n)+'</b><small>'+countSec(p,s.id)+' عنصر</small></button><button type="button" class="hb-x" data-act="del-s" data-id="'+s.id+'" aria-label="حذف القسم">حذف</button></div>').join('')
      +'<button type="button" class="hb-sb hb-addsec" data-act="form" data-f="sec"><span class="hb-si">＋</span><b>قسم جديد</b></button></div>';
     if(v.form==='sec') h+='<form class="hb-form" data-save="sec"><input class="hb-in" name="n" maxlength="30" placeholder="اسم القسم" autofocus><div class="hb-fa"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="cancel">إلغاء</button></div></form>';
   }else{
-    const s=S(k);const trail=v.path.map(id=>p.nodes.find(n=>n.id===id)).filter(Boolean);
+    h+=chips(k);const s=S(k);const trail=v.path.map(id=>p.nodes.find(n=>n.id===id)).filter(Boolean);
     h+='<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+s.i+' '+esc(s.n)+'</h2></div>';
     h+='<div class="hb-crumbs"><button type="button" data-act="crumb" data-i="0">'+esc(p.name)+'</button>'+trail.map((f,i)=>'<span>›</span><button type="button" data-act="crumb" data-i="'+(i+1)+'">'+esc(f.name)+'</button>').join('')+'</div>';
     h+='<div class="hb-add"><button type="button" class="mini-btn" data-act="form" data-f="folder">📁 مجلد</button><button type="button" class="mini-btn" data-act="form" data-f="link">🔗 لينك</button><button type="button" class="mini-btn" data-act="form" data-f="note">📝 مذكرة</button><label class="mini-btn hb-fl">📄 ملف<input type="file" multiple hidden data-hbfile="'+k+'"></label></div>';
@@ -4959,6 +4961,8 @@ async function addFiles(k,files){
 function onClick(k,e){
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=V[k],p=P(k),id=b.dataset.id;
   if(a==='open-p'){v.p=id;v.s=null;v.path=[];v.form=null}
+  else if(a==='switch-p'){v.p=id;v.s=null;v.path=[];v.form=null;v.note=null}
+  else if(a==='all'){v.p=null;v.s=null;v.path=[];v.form=null}
   else if(a==='back'){if(v.path.length)v.path.pop();else if(v.s)v.s=null;else v.p=null;v.form=null;v.note=null}
   else if(a==='open-s'){v.s=id;v.path=[];v.form=null}
   else if(a==='open-f'){v.path.push(id);v.form=null}
