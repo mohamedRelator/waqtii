@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>صعود</title>
+<title>Ascend</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0B1735">
@@ -971,6 +971,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 .fd-add{width:100%;margin-top:10px}.fd-add:disabled{opacity:.5}
 .adv{margin:2px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:2px 12px}.adv>summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--ink2)}.adv[open]>summary{margin-bottom:6px}
 #taskForm .formrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gen .seg [data-tab=times],.gen .seg [data-tab=tawba],.gen .seg [data-tab=qiyam],.gen .seg [data-tab=aw],.gen .seg [data-tab=quran],.gen .home-prayer,.gen #hdate,.gen #subnav,.gen #helpBtn,.gen .opn-grid,.gen .opn-src,.gen [data-opn-view=prev],.gen [data-opn-view=awrad],.gen [data-opn-view=prayers],.gen [data-opn-view=khatma],.gen .gl-conf-x{display:none!important}
 </style>
 </head>
 <body>
@@ -978,7 +979,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
-    <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="صعود"><div class="brand-name"><b>صعود</b><small>Ascend · لحظات النجاح</small></div></div>
+    <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="Ascend"><div class="brand-name"><b>Ascend</b><small>اصعد بوقتك</small></div></div>
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small><em class="hb-l">الشرح</em></button>
     <button class="help-btn" id="helpBtn" type="button" hidden aria-hidden="true" tabindex="-1">🤲 الحقني</button>
     <button class="summary-btn" id="summaryBtn" type="button"><span class="hb-i">📋</span> ملخص سريع</button>
@@ -989,7 +990,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 
   <div class="install" id="install" hidden>
     <div>
-      <b>ثبّت أيقونة صعود على هاتفك</b>
+      <b>ثبّت أيقونة Ascend على هاتفك</b>
       <div class="small">تظهر على الشاشة الرئيسية وتفتح مثل أي تطبيق.</div>
       <div class="small" id="installSteps" hidden></div>
       <div class="small">النسخة المثبتة من الويب لا ترنّ والتطبيق مقفول. المنبهات الحقيقية في تطبيق أندرويد (APK).</div>
@@ -1138,7 +1139,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
     <div id="upcomingBox"></div>
     <div class="exrow" id="exrow"></div>
 
-    <h2>جدولك حول الصلوات</h2>
+    <h2>جدول يومك</h2>
     <div class="tcard" id="timeCard" hidden></div>
     <div class="stats" id="stats"></div>
     <ol class="tl-list" id="timeline"></ol>
@@ -1228,21 +1229,22 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
       </div>
     </div>
     <div class="kh-cheer" id="khCheer" hidden role="dialog" aria-modal="true" aria-labelledby="khCheerTitle">
-      <div class="kh-cheer-card"><div class="kh-cheer-icon">🌿📖</div><h2 id="khCheerTitle">أسبوع مبارك مع القرآن</h2><p id="khCheerCardText">ما شاء الله! أتممت أسبوعًا من ملازمة كتاب الله. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.</p><blockquote>«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه» — رواه مسلم.</blockquote><blockquote>«خيركم من تعلّم القرآن وعلّمه» — رواه البخاري.</blockquote><p>لا تستقلّ القليل، وداوم على وردك، واستعن بالله ولا تعجز. نسأل الله أن يجعل القرآن ربيع قلبك ونور صدرك.</p><button type="button" class="btn primary" id="khCheerClose">الحمد لله، سأواصل</button></div>
+      <div class="kh-cheer-card"><div class="kh-cheer-icon">🌿📖</div><h2 id="khCheerTitle">أسبوع مبارك مع القرآن</h2><p id="khCheerCardText">أحسنت! أتممت أسبوعًا من ملازمة كتاب الله. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.</p><blockquote>«اقرؤوا القرآن؛ فإنه يأتي يوم القيامة شفيعًا لأصحابه» — رواه مسلم.</blockquote><blockquote>«خيركم من تعلّم القرآن وعلّمه» — رواه البخاري.</blockquote><p>لا تستقلّ القليل، وداوم على وردك، واستعن بالله ولا تعجز. نسأل الله أن يجعل القرآن ربيع قلبك ونور صدرك.</p><button type="button" class="btn primary" id="khCheerClose">الحمد لله، سأواصل</button></div>
     </div>
   </section>
 
   <section id="tab-set" hidden>
     <h2>الإعدادات</h2>
     <div class="panel setgrid">
-      <div class="field"><label for="city">المحافظة</label><select id="city"></select></div>
-      <div class="field"><label for="method">طريقة الحساب</label><select id="method"></select></div>
+      <div class="field" hidden><label for="city">المحافظة</label><select id="city"></select></div>
+      <div class="field"><label for="wake">ميعاد الاستيقاظ</label><input id="wake" type="time" value="07:00"></div>
+      <div class="field" hidden><label for="method">طريقة الحساب</label><select id="method"></select></div>
       <div class="two">
-        <div class="field"><label for="lead">التنبيه قبل الصلاة بـ</label><select id="lead"></select></div>
+        <div class="field" hidden><label for="lead">lead</label><select id="lead"></select></div>
         <div class="field"><label for="sleep">موعد النوم</label><input id="sleep" type="time" value="23:00"></div>
-        <div class="field"><label for="iqama">المدة المخصصة لإتمام الصلاة بعد الأذان</label><select id="iqama"></select></div>
+        <div class="field" hidden><label for="iqama">iqama</label><select id="iqama"></select></div>
       </div>
-      <fieldset class="field" id="nagBox">
+      <fieldset class="field" id="nagBox" hidden>
         <legend>تذكير الصلاة (لو ما أكّدت إنك صليت)</legend>
         <div class="radios"><label class="chip"><input type="checkbox" id="nagOn"><span>فعّل التذكير المتكرر</span></label></div>
         <div class="two">
@@ -1251,7 +1253,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
         </div>
         <p class="hint">بعد المدة المحددة من الأذان، لو ما ضغطتش «صليت ✓» هيظهر تنبيه صوتي ويتكرر. بيقف أول ما تؤكد الصلاة أو يدخل وقت الصلاة التالية.</p>
       </fieldset>
-      <details class="sound-settings" id="soundSettings">
+      <details class="sound-settings" id="soundSettings" hidden>
         <summary>اختيار صوت التنبيه وتعديله</summary>
         <div class="sound-settings-body">
           <details class="sound-subsettings">
@@ -1282,7 +1284,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
           </details>
         </div>
       </details>
-      <fieldset class="field">
+      <fieldset class="field" hidden>
         <legend>تعديل المواقيت بالدقائق</legend>
         <div class="offs" id="offs"></div>
         <p class="hint">لو موقيتك المحلي أو مسجدك مختلف دقيقة أو اثنتين، اكتب الفرق هنا (مثلاً 2 أو -1).</p>
@@ -1291,17 +1293,15 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
   </section>
 
   <div class="guide-modal" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guide-card">
-    <div class="barrow"><h2 id="guideTitle">شرح برنامج صعود</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
+    <div class="barrow"><h2 id="guideTitle">شرح برنامج Ascend</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
     <p class="guide-intro">دليل بسيط يساعدك تستفيد من كل جزء في البرنامج.</p>
-    <section><h3>١. الصلوات ومواقيتها</h3><p>يعرض البرنامج الصلاة القادمة والوقت المتبقي ومواقيت الصلوات الخمس والشروق. اضغط «لم تصلِّ» بعد أداء الصلاة لتأكيدها، ويمكنك إلغاء التأكيد بالضغط مرة أخرى. اللون الأخضر يعني أنك أكدت الصلاة.</p></section>
-    <section><h3>٢. التنبيهات والأذان</h3><p>من الإعدادات اختر المحافظة وطريقة الحساب، وفعّل تنبيه كل صلاة. يمكنك ضبط التنبيه قبل الصلاة، كما يوجد تذكير تلقائي للصلاة التي لم تؤكدها، ويتكرر حسب المدة المحددة.</p></section>
-    <section><h3>٣. قيام الليل</h3><p>يعرض وقت القيام والثلث الأخير من الليل وخطة القيام. يمكنك بدء جلسة القيام، وقراءة فضل قيام الليل، واختيار ورد قرآني، واستخدام الأدعية الجاهزة أو كتابة مناجاتك الخاصة.</p></section>
-    <section><h3>٤. التوبة</h3><p>مساحة للتذكير بالتوبة والاستغفار وتجديد النية والرجوع إلى الله.</p></section>
-    <section><h3>٥. خطة اليوم</h3><p>أضف مهامك وحدد مدتها وأولويتها، ثم تابع جدول اليوم حول أوقات الصلاة، وعلّم المهام التي أنجزتها.</p></section>
-    <section><h3>٦. الأوراد والمصحف</h3><p>نظّم أورادك وأذكارك، وافتح المصحف للقراءة والمتابعة.</p></section>
-    <section><h3>٧. الخزنة</h3><p>احفظ اللينكات في مجلدات، واكتب المذكرات والبوستات داخل مجلدات، واحفظ ملفاتك وصورك وPDF في مجلدات منفصلة. يمكنك إعادة تسمية الملفات وفتح الصور وPDF داخل البرنامج.</p></section>
-    <section><h3>٨. الإعدادات</h3><p>اختر محافظتك وطريقة حساب المواقيت والتنبيه قبل الصلاة والمدة المخصصة لإتمام الصلاة بعد الأذان. راجع المواقيت مع مسجدك المحلي إذا احتجت إلى تعديل دقائق بسيطة.</p></section>
-    <p class="guide-foot">اجعل البرنامج معينًا لك على الطاعة وتنظيم يومك، واستعن بالله في كل خطوة.</p>
+    <section><h3>١. ضبط يومك</h3><p>من الإعدادات ⚙️ حدّد ميعاد استيقاظك وميعاد نومك. كل الوقت بينهم هو وقتك المتاح، والبرنامج بيحسبه ويعرضه لك.</p></section>
+    <section><h3>٢. خطة اليوم</h3><p>أضف مهامك بأولوية (عالية، متوسطة، منخفضة)، واختار يوم أو ساعة لو عايز. ابدأ المهمة بزر «ابدأ» والبرنامج يحسب وقتها الفعلي بالستوب ووتش، وتقدر توقف وتكمل بعدين.</p></section>
+    <section><h3>٣. الوقت المستغل والضائع</h3><p>أي وقت بتشتغل فيه على مهمة بيتحسب مستغل. الوقت اللي بيعدي من غير مهمة بيتحسب ضائع، ومبيرجعش لو أضفت مهمة بعدها.</p></section>
+    <section><h3>٤. المؤقت التنازلي</h3><p>تقدر تحط مؤقت تنازلي فوق الستوب ووتش، ويرن لما الوقت يخلص.</p></section>
+    <section><h3>٥. التحديات</h3><p>ابدأ تحدي والتزم بيه يوم بيوم وتابع تقدمك.</p></section>
+    <section><h3>٦. الخزنة</h3><p>احفظ اللينكات والمذكرات والملفات في مجلدات، وكلها محمية داخل الخزنة.</p></section>
+    <p class="guide-foot">اصعد بوقتك خطوة خطوة.</p>
   </div></div>
   <div class="rd" id="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
     <div class="rd-head">
@@ -1338,11 +1338,11 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
         <circle cx="60" cy="72" r="38" fill="url(#gMed)"/><circle cx="60" cy="72" r="30" fill="none" stroke="#fff6d0" stroke-width="2.500" opacity=".8"/>
         <path class="tick" d="M43 73l12 12 23-26" fill="none" stroke="#7a4d00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <div class="gl-big" id="glBig">ما شاء الله!</div>
+      <div class="gl-big" id="glBig">أحسنت!</div>
       <div class="gl-task" id="glTask"></div>
       <div class="gl-msg" id="glMsg"></div>
       <div class="gl-stat" id="glStat"></div>
-      <button class="gl-ok" id="glOk" type="button">الحمد لله</button>
+      <button class="gl-ok" id="glOk" type="button">تمام</button>
     </div>
   </div>
 
@@ -1699,12 +1699,13 @@ function buildPlan(o){
 const $=s=>document.querySelector(s);
 const NAT=window.WaqtiNative||null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P5=['fajr','dhuhr','asr','maghrib','isha'];
+const GEN=true; document.documentElement.classList.add('gen');
+const P5=GEN?[]:['fajr','dhuhr','asr','maghrib','isha'];
 const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 const PRI={high:'عالية',mid:'متوسطة',low:'منخفضة'};
 const IQAMA_OPTS=[15,20,25,30,35,40,45];
 
-const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:25,sleep:'23:00',tone:'chime',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
+const DEF={city:'zagazig',method:'egypt',asr:1,lead:5,iqama:25,sleep:'23:00',wake:'07:00',tone:'chime',preTone:'chime',preAdhanId:'',nagTone:'chime',nagAdhanId:'',qiyam:{on:true,lead:60,wird:'',duas:''},
   alerts:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},
   off:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}};
 const KEY='waqti.v1';
@@ -1883,6 +1884,7 @@ function nagSoundStop(){
 }
 function hideNag(){ $('#nag').hidden=true; nagCur=null; clearInterval(nagTimer); nagSoundStop(); stopRing(); }
 function checkNag(now,D){
+  if(GEN) return;
   /* Missed-prayer reminders are delivered by the scheduled notification queue only. */
   return;
   const list=dueNags(now,D);
@@ -1920,7 +1922,7 @@ function showVirt(k){
   const pm=prayedMap(PD?PD.dateKey:todayKey()), c=P5.filter(x=>pm[x]).length;
   $('#virtN').textContent=m.h+' · صلاة '+NAMES[k]+(m.n?' · '+m.n:'');
   $('#virtDots').innerHTML=P5.map(x=>'<i class="'+(pm[x]?'on':'')+'"></i>').join('');
-  if(c===5) $('#virtH').textContent='ما شاء الله! أتممت صلوات يومك';
+  if(c===5) $('#virtH').textContent='أحسنت! أتممت صلوات يومك';
   $('#virt').hidden=false;
   if(soundOn&&AC) sparkle();
 }
@@ -1944,7 +1946,7 @@ function sparkle(){
     }); }catch(e){}
 }
 /* ---- تهنئة إنجاز المهمة ---- */
-const GL_MSG=["إنت عليك السعي، والتوفيق من عند ربنا.","ربنا شايف تعبك، حتى لو محدش شايفه.","اعمل اللي عليك، وسيب التدبير على ربنا.","متشغلش بالك بالنتيجة، اشغل نفسك بالسعي.","ربنا قادر يبدّل تعبك بفرحة.","﴿وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ﴾","اسعَ، وادعي، واطمئن لتدبير ربنا.","اللي ربنا كاتبهولك هيجيلك في وقته.","متيأسش، ربنا قادر يفتحلك أبواب مقفولة.","خليك مطمئن، ربنا أعلم بالخير ليك.","﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا﴾","إنت بتسعى، وربنا بيدبّر الأمر كله.","متخافش من بكرة، واستعن بربنا.","يمكن اللي جاي أحسن بكتير مما تتمنى.","احمد ربنا على خطوتك، واستعن بيه على اللي جاي.","«احرص على ما ينفعك، واستعن بالله ولا تعجز».","متستسلمش، كل يوم فرصة جديدة.","ربنا مطّلع على قلبك، وعالم بسعيك.","مش كل تأخير حرمان، يمكن فيه حكمة وخير.","سلّم أمرك لله، فهو أعلم بما يصلح لك.","﴿وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ﴾","خُد بالأسباب، وتوكّل على رب الأسباب.","لو ربنا أراد، مفيش مستحيل.","متحملش نفسك نتيجة مش في إيدك.. ربنا يختارلك الخير، حتى لو مش شايفه دلوقتي.","﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾","ابدأ باسم الله، وكمّل مستعين بيه.","اللي فات بقدر الله، واللي جاي بتدبيره.","ربنا قادر يعوّضك عن كل تعب.","الحمد لله على السعي، ونسأله القبول والتوفيق."];
+const GL_MSG=["خطوة كمان في الطريق الصح.","كل إنجاز صغير بيبني اللي بعده.","أحسنت، كمّل بنفس النَّفَس.","وقتك بيتحول لنتيجة.","ثبات النهارده هو نجاح بكرة.","إنت أقرب لهدفك من امبارح.","استمر، الصعود بيحصل خطوة خطوة.","اللي بدأته النهارده هتشكر نفسك عليه."];
 let glLast=-1;
 function fancyCele(title){
   if(!$('#glory')||typeof CEL==='undefined') return false;
@@ -1954,7 +1956,7 @@ function fancyCele(title){
   const all=T.length>0&&T.every(t=>t.done);
   $('#glBig').textContent=all?'خلّصت كل مهامك! '+c.e:c.t+' '+c.e;
   $('#glTask').textContent=title?'«'+title+'»':'';
-  $('#glMsg').textContent=all?'ما شاء الله! يوم كامل من الإنجاز — تقبّل الله منك وبارك في وقتك.':c.m;
+  $('#glMsg').textContent=all?'أحسنت! يوم كامل من الإنجاز — تقبّل الله منك وبارك في وقتك.':c.m;
   $('#glStat').innerHTML='أنجزت <b class="num">'+AR(dn)+'</b> من <b class="num">'+AR(tot)+'</b> مهام اليوم<div class="bar" aria-hidden="true"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div>';
   const cols=['#ffd36b','#ffefb0','#2fb392','#8be0c6','#ff8f6b','#ffffff','#c9a0ff'];
   let cf=''; for(let n=0;n<46;n++){ const dx=Math.round(Math.random()*160-80); cf+='<s style="left:'+Math.round(Math.random()*100)+'%;background:'+cols[n%cols.length]+';--dx:'+dx+'px;--rot:'+Math.round(Math.random()*900-450)+'deg;animation-duration:'+(2.6+Math.random()*2.4).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s"></s>'; }
@@ -2027,6 +2029,7 @@ function renderOpenSummary(){
     '<div class="opn-panel" data-opn-panel="awrad" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>أوراد اليوم <span class="opn-count">'+AR(awDone)+' / '+AR(due.length)+'</span></h4><div class="opn-list">'+(awRows||'<div class="opn-empty">لم تضف أورادًا لهذا اليوم</div>')+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="prayers" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>حالة الصلوات</h4><div class="opn-list">'+prayerRows+'</div></section></div>'+
     '<div class="opn-panel" data-opn-panel="khatma" hidden><button class="opn-back" type="button" data-opn-back>رجوع</button><section class="opn-section"><h4>ختمة القرآن</h4><div class="opn-list"><div class="opn-row"><span>ورد اليوم · '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'تم الإنجاز':'لم يتم بعد')+'</span><span class="opn-state '+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'':'pending')+'">'+(khState().done[String(khDateDiff(khState().start,taskDayKey())+1)]?'✓ مكتمل':'متبقي')+'</span></div><div class="opn-row"><span>الصفحات المقررة اليوم</span><span class="opn-state">'+(khDateDiff(khState().start,taskDayKey())+1>=1&&khDateDiff(khState().start,taskDayKey())+1<=khTotalDays(khState().start)?' '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).start)+' – '+AR(khRange(khDateDiff(khState().start,taskDayKey())+1).end):'لا يوجد ورد اليوم')+'</span></div></div></section></div>';
+  if(GEN){ $('#opnT').textContent='ملخص يومك'; $('#opnNote').textContent=''; }
   const menu=$('#opnExtra').querySelector('.opn-menu');
   const panels=$('#opnExtra').querySelectorAll('[data-opn-panel]');
   if(opnView){menu.hidden=true;panels.forEach(p=>p.hidden=p.dataset.opnPanel!==opnView);}
@@ -2037,7 +2040,8 @@ function showOpen(){
     const D=day(Date.now()); if(!D||!D.times){setTimeout(showOpen,900);return;}
     if(!$('#virt').hidden||!$('#glory').hidden||!$('#nag').hidden||!$('#tmr').hidden){setTimeout(showOpen,900);return;}
     const v=OPN_V.filter(r=>qv(r[0],r[1],r[2])); const r=v[Math.floor(Math.random()*v.length)];
-    if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
+    if(GEN){ $('#opnV').textContent='اليوم فرصة جديدة. ابدأ بأول خطوة.'; $('#opnSrc').textContent=''; }
+    else if(r){ $('#opnV').textContent='﴿ '+qv(r[0],r[1],r[2])+' ﴾'; $('#opnSrc').textContent=qref(r[0],r[1],r[2]); }
     opnView=null; renderOpenSummary();
     $('#opn').hidden=false; opnPending=false;
   }catch(e){setTimeout(showOpen,1200);}
@@ -2162,6 +2166,7 @@ function prevListHTML(info){
 function prevBadge(info){const n=info?info.left.length:0;return n?'⚠ '+AR(n)+' فائتة':'✓ تمام';}
 let prevOpen=false;
 function renderMissBox(now,D){
+  if(GEN) return;
   const el=$('#missBox'); if(!el) return;
   const info=missedPrev(now,D), n=info?info.left.length:0;
   el.innerHTML='<button type="button" id="prevBtn" class="prev-btn'+(n?' alert':'')+'" aria-expanded="'+prevOpen+'"><span>صلوات اليوم السابق</span><b class="prev-n">'+prevBadge(info)+'</b><i>'+(prevOpen?'︿':'﹀')+'</i></button>'
@@ -2193,7 +2198,7 @@ function renderDaySum(now,D){
   const quote=quotes[qIndex]||quotes[0];
   const allDone=done.length===5;
   if(allDone){
-    el.innerHTML='<div class="prayer-complete"><b>🌟 ما شاء الله! أتممت صلوات اليوم</b><p>الحمد لله الذي أعانك على ذكره وشكره وحسن عبادته. نسأل الله أن يتقبّل منك ويثبت قلبك.</p><p>﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾</p></div>';
+    el.innerHTML='<div class="prayer-complete"><b>🌟 أحسنت! أتممت صلوات اليوم</b><p>الحمد لله الذي أعانك على ذكره وشكره وحسن عبادته. نسأل الله أن يتقبّل منك ويثبت قلبك.</p><p>﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾</p></div>';
   }else{
     el.innerHTML='<div class="dsum prayer-welcome"><b>ملخص صلواتك اليوم</b>'
      +(done.length?'<div class="ds ok">✓ صليت: '+done.join('، ')+'</div>':'<div class="ds cur">لسه ما أكدتش أي صلاة النهارده.</div>')
@@ -2209,13 +2214,14 @@ function showDayEnd(done,missed){
   const pm=prayedMap(todayKey());
   $('#virtDots').innerHTML=P5.map(x=>'<i class="'+(pm[x]?'on':'')+'"></i>').join('');
   $('#virtBody').classList.remove('q');
-  $('#virtBody').innerHTML=(done.length?'<div>✓ صليت: '+done.join('، ')+'</div>':'')+(missed.length?'<div style="color:#ffb3a8;margin-top:6px">✗ الفائتة: '+missed.join('، ')+'</div><div style="margin-top:8px;font-size:16px">اقضِ ما فاتك الآن، وجدّد العهد مع ربك من بكرة. «إن الحسنات يذهبن السيئات»</div>':'<div style="margin-top:6px">ما شاء الله! حافظت على كل صلواتك اليوم.</div>');
+  $('#virtBody').innerHTML=(done.length?'<div>✓ صليت: '+done.join('، ')+'</div>':'')+(missed.length?'<div style="color:#ffb3a8;margin-top:6px">✗ الفائتة: '+missed.join('، ')+'</div><div style="margin-top:8px;font-size:16px">اقضِ ما فاتك الآن، وجدّد العهد مع ربك من بكرة. «إن الحسنات يذهبن السيئات»</div>':'<div style="margin-top:6px">أحسنت! حافظت على كل صلواتك اليوم.</div>');
   $('#virtSrc').textContent='';
   $('#virt').hidden=false;
 }
 
 const saved=loadAll();
 let S=Object.assign({},DEF,saved&&saved.S);
+if(GEN){S.iqama=0;if(!/^\d{1,2}:\d{2}$/.test(S.wake||''))S.wake='07:00';}
 if(!S.v1204){ S.iqama=25; S.nag=Object.assign({},NAG_DEF,S.nag,{every:30}); S.v1204=1; }
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
@@ -2241,12 +2247,27 @@ let P=saved&&saved.P&&typeof saved.P==='object'?saved.P:{};
 let BM=saved&&saved.BM||null;
 let M=saved&&saved.M&&saved.M.id?saved.M:null;
 
-const cityOf=()=>CITIES.find(c=>c.id===S.city)||CITIES[0];
+let __tz=null;try{__tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+const cityOf=()=>GEN?Object.assign({},CITIES[0],{tz:__tz||CITIES[0].tz}):(CITIES.find(c=>c.id===S.city)||CITIES[0]);
 
 /* ---- day data ---- */
 let cache={key:''};
+function genTimes(c,y,m,d){
+  const [h,mi]=String(S.wake||'07:00').split(':').map(Number);
+  const w=localToMs(c.tz,y,m,d,h||0,mi||0), t={};
+  for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']) t[k]=w;
+  return t;
+}
 function day(now){
   const c=cityOf(), p=ymd(c.tz,now);
+  if(GEN){
+    const key='G|'+[p.y,p.m,p.d,S.wake,c.tz].join('|');
+    if(cache.key!==key){
+      const nd=new Date(Date.UTC(p.y,p.m-1,p.d+1)), pd=new Date(Date.UTC(p.y,p.m-1,p.d-1));
+      cache={key,times:genTimes(c,p.y,p.m,p.d),tomorrow:genTimes(c,nd.getUTCFullYear(),nd.getUTCMonth()+1,nd.getUTCDate()),yesterday:genTimes(c,pd.getUTCFullYear(),pd.getUTCMonth()+1,pd.getUTCDate()),y:p.y,m:p.m,d:p.d,tz:c.tz,city:c,dateKey:p.y+'-'+p.m+'-'+p.d};
+    }
+    return cache;
+  }
   const key=[p.y,p.m,p.d,S.city,S.method,S.asr,JSON.stringify(S.off)].join('|');
   if(cache.key!==key){
     const mth=METHODS[S.method]||METHODS.egypt;
@@ -2365,7 +2386,7 @@ function showAlert(k,at,isTest){
 function dismissAlert(){ $('#ov').hidden=true; stopChime(); }
 function updateOverlay(now){ if(!$('#ov').hidden) $('#ovCount').textContent=hms(alertAt-now); }
 function checkAlerts(now,D){
-  if(NAT) return;
+  if(GEN||NAT) return;
   checkQiyam(now,D);
   for(const k of P5){
     if(!S.alerts[k]) continue;
@@ -2382,7 +2403,7 @@ function checkAlerts(now,D){
 function renderDates(now,D){
   try{
     $('#gdate').textContent=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:D.tz}).format(now);
-    $('#hdate').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:D.tz}).format(now);
+    if(!GEN) $('#hdate').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:D.tz}).format(now);
   }catch(e){}
 }
 function renderHero(now,D,nx){
@@ -2590,7 +2611,7 @@ function renderTimeCard(plan,now,tom,tz){
   const status=running?'جلسة شغّالة دلوقتي، ووقتها بيتحسب مستغل.':(waste>0?'وقت من غير مهمة بيتحسب ضائع. ابدأ مهمة لتوقفه.':'لسه ما فيش وقت ضائع.');
   el.innerHTML=
     '<div class="time-title">محاسبة وقت اليوم</div>'+
-    '<p class="time-explain">اليوم يبدأ بعد الفجر، ووقت الصلوات مستبعد.</p>'+
+    '<p class="time-explain">يومك بيبدأ من ميعاد صحيانك لحد ميعاد نومك، وكله وقت متاح.</p>'+
     '<div class="time-stats">'+
       '<div class="time-stat"><span>إجمالي وقتك المتاح</span><b>'+dur(available)+'</b></div>'+
       '<div class="time-stat"><span>الوقت المستغل</span><b>'+dur(allocated)+'</b></div>'+
@@ -2619,12 +2640,12 @@ function renderPlan(now,D){
   const todayTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?t.repeatDays.includes(wd):t.createdOn===todayKey
   )&&!taskDoneToday(t)&&t.failedOn!==todayKey&&!(t.failedDates||[]).includes(todayKey)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60,fixedAt:fixedAtMs(t,tz,y,m,d),notBefore:(+t.notBefore>now)?+t.notBefore:0}));
-  const today=buildPlan({reserve:0,times:currentTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(currentDay),tasks:[]});
+  const today=buildPlan({reserve:0,times:currentTimes,now,lead:S.lead,after:GEN?0:+S.iqama,sleepMs:sleepMs(currentDay),tasks:[]});
   const tomorrowKey=nextDate.getUTCFullYear()+'-'+String(nextDate.getUTCMonth()+1).padStart(2,'0')+'-'+String(nextDate.getUTCDate()).padStart(2,'0');
   const tomorrowTasks=T.filter(t=>!t.example&&(
     t.repeatDays&&t.repeatDays.length?(t.repeatDays.includes(tomorrowWd)&&!(t.doneDates||[]).includes(tomorrowKey)):t.createdOn===tomorrowKey
   )).filter(t=>!(t.repeatDays&&t.repeatDays.length?(t.doneDates||[]).includes(tomorrowKey):!!t.done)).map(t=>Object.assign({},t,{hours:taskRemainingMinutes(t)/60,fixedAt:fixedAtMs(t,tz,nextDay.y,nextDay.m,nextDay.d)}));
-  const tomorrow=buildPlan({reserve:0,times:nextTimes,now,lead:S.lead,after:+S.iqama,sleepMs:sleepMs(nextDay),tasks:[]});
+  const tomorrow=buildPlan({reserve:0,times:nextTimes,now,lead:S.lead,after:GEN?0:+S.iqama,sleepMs:sleepMs(nextDay),tasks:[]});
   const plan=tom?tomorrow:today;
   let st='<span>'+(planDay===1?'متاح بكرة':'متاح من الآن حتى النوم')+': <b class="num">'+dur(plan.free)+'</b></span>';
     $('#stats').innerHTML=st;
@@ -2632,6 +2653,7 @@ function renderPlan(now,D){
   let h='';
   for(const it of plan.items){
     if(it.type==='prayer'){
+      if(GEN) continue;
       const past=it.end<=now, on=!!S.alerts[it.k];
       h+='<li class="tl prayer'+(past?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'<small>الأذان</small></div><div class="tl-body"><div class="tl-name">صلاة '+NAMES[it.k]+(on?' <span class="tl-bell" title="تنبيه قبلها بـ '+S.lead+' د">🔔</span>':'')+'</div><div class="tl-sub num">تنتهي '+fmtTime(it.end,tz)+'</div></div></li>';
     }else if(it.type==='task'){
@@ -2642,7 +2664,7 @@ function renderPlan(now,D){
     }else if(it.type==='gap'){
       h+='<li class="tl gap"><div class="tl-time num">'+fmtTime(it.start,tz)+'</div><div class="tl-body"><div class="tl-name">وقت حر <span class="num">· '+dur((it.end-it.start)/60000)+'</span></div></div></li>';
     }else{
-      h+='<li class="tl sleep'+(it.start<=now?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'</div><div class="tl-body"><div class="tl-name">موعد النوم</div><div class="tl-sub">اختم يومك بالأذكار</div></div></li>';
+      h+='<li class="tl sleep'+(it.start<=now?' past':'')+'"><div class="tl-time num">'+fmtTime(it.start,tz)+'</div><div class="tl-body"><div class="tl-name">موعد النوم</div><div class="tl-sub">اختم يومك بهدوء</div></div></li>';
     }
   }
   $('#timeline').innerHTML=h;
@@ -2656,6 +2678,7 @@ function applyMoment(now,D){
   if(document.body.dataset.moment!==m) document.body.dataset.moment=m;
 }
 function renderAll(now,D,nx){
+  if(GEN){renderDates(now,D);renderPlan(now,D);return;}
   applyMoment(now,D);
   renderDates(now,D); renderHero(now,D,nx); renderArc(now,D,nx); renderRows(now,D,nx); renderPlan(now,D); renderQiyam(now,D); renderAwrad();
 }
@@ -2677,6 +2700,7 @@ function refresh(){ dirty=true; tick(); }
 
 /* ---- UI wiring ---- */
 function setTab(name){
+  if(GEN&&['times','tawba','qiyam','aw','quran'].includes(name)) name='summary';
   if(name==='set'){ window.openSetGate&&window.openSetGate(); return; }
   if(name==='vault'){ window.openVaultGate&&window.openVaultGate(); return; }
   const navName=(name==='tawba'||name==='qiyam')?'times':name;
@@ -2831,13 +2855,14 @@ initNagSettings();
 $('#lead').innerHTML=[3,5,10,15].map(n=>'<option value="'+n+'">'+n+' دقائق</option>').join('');
 $('#iqama').innerHTML=IQAMA_OPTS.map(n=>'<option value="'+n+'">'+n+' دقيقة</option>').join('');
 $('#offs').innerHTML=P5.map(k=>'<div class="field"><label for="off-'+k+'">'+NAMES[k]+'</label><input id="off-'+k+'" type="number" min="-30" max="30" step="1" inputmode="numeric" data-k="'+k+'"></div>').join('');
-$('#city').value=S.city; $('#method').value=S.method; $('#lead').value=String(S.lead); $('#iqama').value=String(S.iqama); $('#sleep').value=S.sleep;
+$('#city').value=S.city; $('#method').value=S.method; $('#lead').value=String(S.lead); $('#iqama').value=String(S.iqama); $('#sleep').value=S.sleep; $('#wake').value=S.wake||'07:00';
 for(const k of P5) $('#off-'+k).value=S.off[k];
 $('#city').addEventListener('change',e=>{S.city=e.target.value;saveAll();refresh()});
 $('#method').addEventListener('change',e=>{S.method=e.target.value;saveAll();refresh()});
 $('#lead').addEventListener('change',e=>{S.lead=+e.target.value;saveAll();refresh()});
 $('#iqama').addEventListener('change',e=>{S.iqama=+e.target.value;saveAll();refresh()});
 $('#sleep').addEventListener('change',e=>{if(e.target.value){S.sleep=e.target.value;saveAll();refresh()}});
+$('#wake').addEventListener('change',e=>{if(e.target.value){S.wake=e.target.value;saveAll();dirty=true;refresh()}});
 $('#offs').addEventListener('input',e=>{
   const k=e.target.dataset.k; if(!k) return;
   const v=parseInt(e.target.value,10);
@@ -2864,12 +2889,14 @@ function checkQiyam(now,D){
   }
 }
 function tickQiyam(now,D){
+  if(GEN) return;
   const q=qiyamTarget(now,D);
   if(q.active!==lastQs){lastQs=q.active;dirty=true}
   $('#qCount').textContent=hms((q.active?q.fajr:q.at)-now);
   if(sess&&!$('#sess').hidden) updateSess(now);
 }
 function renderQiyam(now,D){
+  if(GEN) return;
   const q=qiyamTarget(now,D), tz=D.tz;
   $('#qEyebrow').textContent=q.active?'وقت القيام الآن':'قيام الليلة القادمة';
   $('#qTime').textContent=fmtTime(q.at,tz);
@@ -3263,7 +3290,7 @@ function syncNative(){
   if(!NAT) return;
   try{
     const now=Date.now(), c=cityOf(), mth=METHODS[S.method]||METHODS.egypt, base=ymd(c.tz,now), list=[];
-    for(let i=0;i<30;i++){
+    for(let i=0;i<(GEN?0:30);i++){
       const dt=new Date(Date.UTC(base.y,base.m-1,base.d+i));
       const t=calcTimes(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),c.lat,c.lng,mth,+S.asr);
       if(!t) continue;
@@ -3278,7 +3305,7 @@ function syncNative(){
         if(at>now) list.push({at:at,kind:'prayer',title:'استعد لصلاة '+NAMES[k],text:'الأذان '+fmtTime(t[k],c.tz)+' · جدّد وضوءك'});
       }
     }
-    NAG_SYNC(list,now,c,mth,base);
+    if(!GEN) NAG_SYNC(list,now,c,mth,base);
     jihadAddAlarms(list,now);
     if(M&&M.alarmMs&&!M.alarmDone&&!M.paused){ const at=Date.now()+(M.alarmMs-segMs(Date.now())); if(at>now) list.push({at:at,kind:'timer',title:'انتهى المؤقت: '+M.title,text:'المؤقت التنازلي خلص، ووقت المهمة لسه شغّال'}); }
     try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح صعود وابدأها.'}); }); }catch(e){}
@@ -3295,7 +3322,7 @@ window.onNativeLaunch=a=>{
   else if(a==='nag'){ nagNextAt=0; setTab('times'); }
   else if(a==='habit'){ setTab('jihad'); }
   else if(a==='help'){ try{ hqOpen(); }catch(e){} }
-  else setTab('times');
+  else setTab(GEN?'summary':'times');
 };
 if(NAT){
   $('#soundbar').hidden=true;
@@ -3356,36 +3383,12 @@ function buzz(n){}
 
 /* ---- celebration when a task is completed ---- */
 const CEL=[
-  {e:"🌱",t:"خطوة طيبة",m:"إنت عليك السعي، والتوفيق من عند ربنا."},
-  {e:"🤍",t:"ربنا شايفك",m:"ربنا شايف تعبك، حتى لو محدش شايفه."},
-  {e:"🧭",t:"استمر",m:"اعمل اللي عليك، وسيب التدبير على ربنا."},
-  {e:"🎯",t:"اطمئن",m:"متشغلش بالك بالنتيجة، اشغل نفسك بالسعي."},
-  {e:"🌤️",t:"بإذن الله",m:"ربنا قادر يبدّل تعبك بفرحة."},
-  {e:"📖",t:"خطوة طيبة",m:"﴿وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ﴾"},
-  {e:"🤲",t:"ربنا شايفك",m:"اسعَ، وادعي، واطمئن لتدبير ربنا."},
-  {e:"⏳",t:"استمر",m:"اللي ربنا كاتبهولك هيجيلك في وقته."},
-  {e:"🔑",t:"اطمئن",m:"متيأسش، ربنا قادر يفتحلك أبواب مقفولة."},
-  {e:"🕊️",t:"بإذن الله",m:"خليك مطمئن، ربنا أعلم بالخير ليك."},
-  {e:"🌅",t:"خطوة طيبة",m:"﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا﴾"},
-  {e:"✨",t:"ربنا شايفك",m:"إنت بتسعى، وربنا بيدبّر الأمر كله."},
-  {e:"🌙",t:"استمر",m:"متخافش من بكرة، واستعن بربنا."},
-  {e:"🌈",t:"اطمئن",m:"يمكن اللي جاي أحسن بكتير مما تتمنى."},
-  {e:"🙏",t:"بإذن الله",m:"احمد ربنا على خطوتك، واستعن بيه على اللي جاي."},
-  {e:"📜",t:"خطوة طيبة",m:"«احرص على ما ينفعك، واستعن بالله ولا تعجز»."},
-  {e:"💪",t:"ربنا شايفك",m:"متستسلمش، كل يوم فرصة جديدة."},
-  {e:"👁️",t:"استمر",m:"ربنا مطّلع على قلبك، وعالم بسعيك."},
-  {e:"🌿",t:"اطمئن",m:"مش كل تأخير حرمان، يمكن فيه حكمة وخير."},
-  {e:"🤍",t:"بإذن الله",m:"سلّم أمرك لله، فهو أعلم بما يصلح لك."},
-  {e:"📖",t:"خطوة طيبة",m:"﴿وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ﴾"},
-  {e:"🛤️",t:"ربنا شايفك",m:"خُد بالأسباب، وتوكّل على رب الأسباب."},
-  {e:"⭐",t:"استمر",m:"لو ربنا أراد، مفيش مستحيل."},
-  {e:"💛",t:"اطمئن",m:"متحملش نفسك نتيجة مش في إيدك.. ربنا يختارلك الخير، حتى لو مش شايفه دلوقتي."},
-  {e:"🤲",t:"بإذن الله",m:"﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾"},
-  {e:"🚀",t:"خطوة طيبة",m:"ابدأ باسم الله، وكمّل مستعين بيه."},
-  {e:"🌄",t:"ربنا شايفك",m:"اللي فات بقدر الله، واللي جاي بتدبيره."},
-  {e:"🌻",t:"استمر",m:"ربنا قادر يعوّضك عن كل تعب."},
-  {e:"الحمد",t:"اطمئن",m:"الحمد لله على السعي، ونسأله القبول والتوفيق."},
-  {e:"🌼",t:"ربنا لا يضيع أجرك",m:"﴿إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾"}
+  {e:"🌱",t:"خطوة موفقة",m:"كل إنجاز صغير بيبني اللي بعده."},
+  {e:"🎯",t:"تركيز",m:"وقتك بيتحول لنتيجة."},
+  {e:"🧭",t:"استمر",m:"ثبات النهارده هو نجاح بكرة."},
+  {e:"💪",t:"أحسنت",m:"إنت أقرب لهدفك من امبارح."},
+  {e:"🚀",t:"صعود",m:"الصعود بيحصل خطوة خطوة."},
+  {e:"✨",t:"إنجاز",m:"اللي بدأته النهارده هتشكر نفسك عليه."}
 ];
 let celT=null, celLast=-1;
 function celHide(){ const el=$('#cele'); if(!el) return; el.hidden=true; el.innerHTML=''; clearTimeout(celT); }
@@ -3706,7 +3709,7 @@ function renderKhatma(){
 function showKhatmaCheer(week){
   $('#khCheerTitle').textContent=week===khTotalDays(khState().start)?'أتممت ختمة القرآن!':'أسبوع مبارك مع القرآن';
   const p=$('#khCheerCardText');
-  if(p)p.textContent=week===khTotalDays(khState().start)?'ما شاء الله! أتممت خطة الختمة كاملة. نسأل الله أن يتقبل منك ويجعل القرآن نورًا لك، وابدأ رحلة جديدة بعون الله.':'ما شاء الله! أتممت '+AR(week)+' أيام من ورد القرآن. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.';
+  if(p)p.textContent=week===khTotalDays(khState().start)?'أحسنت! أتممت خطة الختمة كاملة. نسأل الله أن يتقبل منك ويجعل القرآن نورًا لك، وابدأ رحلة جديدة بعون الله.':'أحسنت! أتممت '+AR(week)+' أيام من ورد القرآن. اثبت وواصل، فكل صفحة تقرؤها خطوة في طريق الخير.';
   $('#khCheer').hidden=false;
 }
 $('#khOpenToday').addEventListener('click',()=>{
@@ -3835,6 +3838,7 @@ function awRow(w,pd,off){
 }
 function daysText(w){return w.days.length===7?'كل يوم':w.days.slice().sort().map(d=>DAYN[d]).join('، ')}
 function renderAwrad(){
+  if(GEN) return;
   const pd=pday(), wd=taskWeekday();
   const due=W.filter(w=>w.days.includes(wd)), other=W.filter(w=>!w.days.includes(wd));
   const done=due.filter(w=>wDone(w,pd)).length;
@@ -3900,12 +3904,12 @@ function renderPlaylist(now,D,PD,pm,c){
   let jn=0;try{jn=(JIHAD_STATE.challenges||[]).filter(x=>!x.archived).length;}catch(e){}
   // الختمة
   const kh=c.khValid?hpRow('ورد اليوم',c.khDone?'ok':'','صفحات '+AR(c.khPages.start)+' – '+AR(c.khPages.end),null)+'<button class="mini-btn go" type="button" data-home-action="read-khatma">افتح الورد</button>':'<p class="hp-n">مفيش ورد محدد النهارده.</p>';
-  const html=
+  const html=(GEN?'':
     hpSec('pr','🕌','الصلوات',AR(c.prayerDone)+' / '+AR(5),rows+prev)+
-    hpSec('aw','🤲','الأوراد',AR(c.awDone)+' / '+AR(c.due.length),awRows)+
+    hpSec('aw','🤲','الأوراد',AR(c.awDone)+' / '+AR(c.due.length),awRows))+
     hpSec('pl','🗓️','الخطط',AR(c.taskDone)+' / '+AR(c.taskList.length),plan)+
     hpSec('jh','⚔️','التحديات',AR(jn),jh||'<p class="hp-n">مفيش تحديات لسه — ابدأ تحدي من تبويب تحديات.</p>')+
-    hpSec('kh','📖','الختمة',c.khValid?(c.khDone?'✓':'متبقي'):'—',kh);
+    (GEN?'':hpSec('kh','📖','الختمة',c.khValid?(c.khDone?'✓':'متبقي'):'—',kh));
   if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }
 }
 $('#homePl')&&$('#homePl').addEventListener('click',e=>{
@@ -3945,8 +3949,8 @@ function renderDashboard(now,D,nx){
     stat('الختمة',khValid?(khDone?'تم ورد اليوم':'ورد اليوم متبقٍ'):'لا يوجد ورد اليوم',khValid?'الصفحات '+AR(khPages.start)+' – '+AR(khPages.end):'راجع إعداد بداية الختمة','khatma');
   const focus=[];
   if(currentPrayer)focus.push({title:'ابدأ بصلاة '+NAMES[currentPrayer],detail:'حان وقتها الآن. بعد أدائها أكّدها من قسم الصلوات.',button:'افتح الصلوات',go:'times'});
-  if(q.active)focus.push({title:'وقت قيام الليل الآن',detail:'موعد التنبيه الذي حددته قد حان؛ افتح قسم القيام وابدأ على قدر استطاعتك.',button:'افتح قيام الليل',go:'qiyam'});
-  if(khValid&&!khDone)focus.push({title:'ورد القرآن اليوم',detail:'الصفحات '+AR(khPages.start)+' – '+AR(khPages.end)+' · '+AR(khPages.end-khPages.start+1)+' صفحة.',button:'افتح الورد',action:'read-khatma'});
+  if(!GEN&&q.active)focus.push({title:'وقت قيام الليل الآن',detail:'موعد التنبيه الذي حددته قد حان؛ افتح قسم القيام وابدأ على قدر استطاعتك.',button:'افتح قيام الليل',go:'qiyam'});
+  if(!GEN&&khValid&&!khDone)focus.push({title:'ورد القرآن اليوم',detail:'الصفحات '+AR(khPages.start)+' – '+AR(khPages.end)+' · '+AR(khPages.end-khPages.start+1)+' صفحة.',button:'افتح الورد',action:'read-khatma'});
   if(awPending.length){
     const w=awPending[0],n=Number(pd[w.id])||0;
     focus.push({title:'وردك التالي: '+w.title,detail:w.target>0?'أنجزت '+AR(Math.min(n,w.target))+' من '+AR(w.target)+' مرة.':'لم تسجل إتمام هذا الورد اليوم.',button:'افتح الأوراد',go:'aw'});

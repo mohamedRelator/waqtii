@@ -7,7 +7,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'app.waqti.amana'
+        applicationId 'app.ascend.time'
         minSdk 27
         targetSdk 34
         versionCode 1
