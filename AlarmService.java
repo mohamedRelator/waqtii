@@ -128,12 +128,12 @@ public class AlarmService extends Service {
     private void play(String kind) {
         releasePlayer();
         SharedPreferences p = AlarmScheduler.prefs(this);
-        String suffix = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
+        String suffix = ("task".equals(kind) || "timer".equals(kind) || "habit".equals(kind)) ? "task" : ("nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
         String tone = currentTone == null ? "chime" : currentTone;
         String adhanUri = p.getString("adhanUri_" + suffix, "prayer".equals(suffix) ? p.getString("adhanUri", null) : null);
         String asset = currentAsset == null ? ("prayer".equals(suffix) ? p.getString("adhanAsset", "") : "") : currentAsset;
         boolean haveAsset = !asset.isEmpty();
-        boolean useAdhan = "adhan".equals(tone) && (haveAsset || adhanUri != null);
+        boolean useAdhan = ("adhan".equals(tone) || "task".equals(suffix)) && (haveAsset || adhanUri != null);
 
         boolean started = false;
         if (useAdhan) {
