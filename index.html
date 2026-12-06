@@ -1041,6 +1041,7 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
 .gd-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}.gd-b{display:grid;justify-items:center;gap:2px;padding:14px 8px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.gd-b span{font-size:26px}.gd-b b{font-size:15px}.gd-b.train.on{background:linear-gradient(135deg,#0d9488,#2b6cb0);color:#fff;border-color:transparent}.gd-b.rest.on{background:linear-gradient(135deg,#6b7a99,#3b4a6b);color:#fff;border-color:transparent}
 .ac{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:8px 0;overflow:hidden}.ac-h{width:100%;display:flex;align-items:center;gap:8px;padding:12px 14px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}.ac-t{flex:1;min-width:0}.ac-n{font-size:12.5px;padding:2px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line)}.ac-h i{font-style:normal;transition:transform .2s}.ac.open>.ac-h i{transform:rotate(180deg)}.ac.open>.ac-h{border-bottom:1px solid var(--line)}.ac-b{padding:10px 12px;display:grid;gap:8px}.ac .ac{margin:4px 0;background:var(--surface2)}.gw-pre{flex-wrap:wrap;overflow:visible}.gw-pre .hb-chip{font-size:12.5px}
 .mini-btn.jt i{display:inline-block;font-style:normal;transition:transform .2s}.mini-btn.jt.on i{transform:rotate(180deg)}.mini-btn.jt.on,#jihadNewBtn.on{background:var(--accent);color:var(--on-accent);border-color:transparent}.jh-chips{display:flex;gap:6px;margin-top:6px}.jh-chips .mini-btn.on{background:var(--accent);color:var(--on-accent);border-color:transparent}.hj-yes{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:12.5px}
+.gw-cw{display:inline-flex;align-items:center;gap:2px}.gw-cx{border:0;background:transparent;color:#c0392b;font-size:14px;cursor:pointer;padding:2px 4px}.gw-p video{width:100%;height:100%;object-fit:cover;display:block}.gw-play{position:absolute;inset:auto auto 6px 6px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;font-size:11px;padding:2px 7px;pointer-events:none}.hb-fa .btn[disabled]{opacity:.5}
 </style>
 </head>
 <body>
@@ -4987,42 +4988,52 @@ function chips(k){return '<div class="hb-chips">'+H[k].map(x=>'<button type="but
 const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DS=['ح','ن','ث','ر','خ','ج','س'],ORD=[6,0,1,2,3,4,5];
 const LIB={'صدر':['بنش بريس','انكلاين دمبل بريس','دمبل فلاي','كيبل كروس أوفر','ضغط (بوش أب)','باراليل بار (ديبس)'],'ضهر':['سحب أمامي (لات بول داون)','سحب أرضي (سيتد رو)','بار بل رو','تي بار رو','عقلة (بول أب)','ديد ليفت'],'رجل':['سكوات','ليج بريس','ليج اكستنشن','ليج كيرل','لانجز','سمانة (كالف ريز)'],'كتف':['شولدر بريس','رفرفة جانبي','رفرفة أمامي','رفرفة خلفي','أرنولد بريس','شراجز'],'باي':['دمبل كيرل','بار كيرل','هامر كيرل','بريتشر كيرل'],'تراي':['تراي كيبل بوش داون','فرنش بريس','ديبس','ترايسيبس اكستنشن'],'بطن':['كرانش','بلانك','رفع الأرجل','روسيان تويست'],'ساعد':['ريست كيرل','ريفرس كيرل','فارمر ووك']};
 const PRE=[['صدر + تراي',['صدر','تراي']],['صدر + باي',['صدر','باي']],['ضهر + باي',['ضهر','باي']],['كتف + دراع',['كتف','باي','تراي']],['دراع كامل',['باي','تراي','ساعد']],['رجل + بطن',['رجل','بطن']]];
-function mediaTiles(p,secId){const ms=p.nodes.filter(n=>n.sec===secId&&n.type==='file');return ms.length?'<div class="gw-ph">'+ms.map(n=>'<div class="gw-p"><button type="button" data-act="open-file" data-id="'+n.id+'">'+((n.mime||'').startsWith('image/')?'<img data-fid="'+n.fid+'" alt="">':'<span class="gw-v">🎞️<small>'+esc((n.name||'').slice(0,14))+'</small></span>')+'</button><button type="button" class="gw-px" data-act="del-n" data-id="'+n.id+'" aria-label="حذف">✕</button></div>').join('')+'</div>':''}
+function mediaTiles(p,secId){const ms=p.nodes.filter(n=>n.sec===secId&&n.type==='file');return ms.length?'<div class="gw-ph">'+ms.map(n=>'<div class="gw-p"><button type="button" data-act="open-file" data-id="'+n.id+'">'+((n.mime||'').startsWith('image/')?'<img data-fid="'+n.fid+'" alt="">':'<video data-fid="'+n.fid+'" muted playsinline preload="metadata"></video><span class="gw-play">▶</span>')+'</button><button type="button" class="gw-px" data-act="del-n" data-id="'+n.id+'" aria-label="حذف">✕</button></div>').join('')+'</div>':''}
 function renForm(t,id,name,url){return '<form class="hb-form hb-ren" data-save="ren" data-t="'+t+'" data-id="'+id+'"><input class="hb-in" name="n" maxlength="60" value="'+esc(name||'')+'" placeholder="الاسم">'+(url!==undefined?'<input class="hb-in" name="u" dir="ltr" inputmode="url" value="'+esc(url||'')+'" placeholder="https://…">':'')+'<div class="hb-fa"><button class="btn primary" type="submit">حفظ التعديل</button><button class="btn" type="button" data-act="cancel">إلغاء</button></div></form>'}
 function wk(p,d){p.week=p.week||{};return p.week['d'+d]||(p.week['d'+d]={on:false,title:'',ex:[]})}
 function gymStrip(p,k){const today=new Date().getDay();return '<div class="gw-t">أيام تمرينك</div><div class="gw">'+ORD.map(d=>{const w=wk(p,d);return '<button type="button" class="gw-d'+(w.on?' on':'')+(d===today?' today':'')+'" data-act="gday" data-d="'+d+'"><b>'+DS[d]+'</b><small>'+esc((w.title||'').slice(0,8)||(w.on?'تمرين':'راحة'))+'</small></button>'}).join('')+'</div>'}
+function gymLib(p){if(!p.lib)p.lib=JSON.parse(JSON.stringify(LIB));return p.lib}
 function acc(v,key,title,count,body,def){const o=v.ac&&v.ac[key]!==undefined?v.ac[key]:!!def;return '<div class="ac'+(o?' open':'')+'"><button type="button" class="ac-h" data-act="ac" data-k="'+key+'" aria-expanded="'+o+'"><span class="ac-t">'+title+'</span>'+(count!==''&&count!=null?'<span class="ac-n">'+count+'</span>':'')+'<i aria-hidden="true">⌄</i></button>'+(o?'<div class="ac-b">'+body+'</div>':'')+'</div>'}
 function gymMus(p,w){if(!w.mus){w.mus=Object.keys(LIB).filter(m=>w.title&&w.title.indexOf(m)>=0)}return w.mus}
-function gymDay(p,k){const v=V[k],d=v.day,w=wk(p,d),mus=gymMus(p,w);
+function gymDay(p,k){const v=V[k],d=v.day,w=wk(p,d),mus=gymMus(p,w),lib=gymLib(p);
   let h='<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+DN[d]+'</h2></div>';
   const decided=w.on||w.set;
   h+='<div class="gd-seg" role="group" aria-label="نوع اليوم"><button type="button" class="gd-b train'+(decided&&w.on?' on':'')+'" data-act="gon" data-v="1"><span>💪</span><b>يوم تمرين</b></button><button type="button" class="gd-b rest'+(decided&&!w.on?' on':'')+'" data-act="gon" data-v="0"><span>😴</span><b>يوم راحة</b></button></div>';
   if(!decided){h+='<p class="small hb-empty">اختار نوع اليوم: تمرين ولا راحة.</p>';return h}
   if(!w.on){h+='<p class="small hb-empty">النهارده راحة 😴 — الجسم بيبني العضل وإنت بتستريح. لو غيّرت رأيك دوس «يوم تمرين».</p>';return h}
-  const pre='<div class="hb-chips gw-pre">'+PRE.map(([l,m])=>'<button type="button" class="hb-chip" data-act="gpre" data-i="'+PRE.findIndex(x=>x[0]===l)+'">'+l+'</button>').join('')+'</div>';
-  const chipsMu='<div class="hb-chips gw-mu">'+Object.keys(LIB).map(m=>'<button type="button" class="hb-chip'+(mus.includes(m)?' on':'')+'" data-act="gmu" data-m="'+m+'">'+(mus.includes(m)?'✓ ':'')+m+'</button>').join('')+'</div>';
+  const names=Object.keys(lib).concat(mus.filter(m=>!(m in lib))),ed=!!v.muEd;
+  const chipsMu='<div class="hb-chips gw-mu">'+names.map(m=>'<span class="gw-cw"><button type="button" class="hb-chip'+(mus.includes(m)?' on':'')+'" data-act="gmu" data-m="'+esc(m)+'" aria-pressed="'+mus.includes(m)+'">'+(mus.includes(m)?'✓ ':'')+esc(m)+'</button>'+(ed&&(m in lib)?'<button type="button" class="gw-cx" data-act="gmulib" data-m="'+esc(m)+'" aria-label="شيل من القايمة">✕</button>':'')+'</span>').join('')+'</div>';
+  const pre='<div class="hb-chips gw-pre">'+PRE.map((q,i)=>'<button type="button" class="hb-chip" data-act="gpre" data-i="'+i+'">'+q[0]+'</button>').join('')+'</div>';
   h+=acc(v,'mu','🎯 عضلات اليوم',mus.length?mus.join(' + '):'اختار',
-    '<p class="small">تقدر تختار أكتر من عضلة في نفس اليوم.</p>'+chipsMu+'<div class="gw-t">اختيارات سريعة</div>'+pre
-    +'<form class="hb-form" data-save="gtitle"><input class="hb-in" name="n" maxlength="30" placeholder="اسم مخصص لليوم (اختياري)" value="'+esc(w.tcustom?w.title:'')+'"><div class="hb-fa"><button class="btn primary" type="submit">حفظ الاسم</button></div></form>',true);
+    '<p class="small">اضغط على العضلة لاختيارها، واضغط تاني لإلغائها. تقدر تختار أكتر من عضلة.</p>'+chipsMu
+    +'<div class="gw-t">اختيارات سريعة</div>'+pre
+    +'<div class="hb-fa"><button type="button" class="btn primary" data-act="gsave"'+(mus.length?'':' disabled')+'>✓ حفظ وابدأ التمارين</button><button type="button" class="btn" data-act="gmued">'+(ed?'تم':'✏️ تعديل قايمة العضلات')+'</button></div>'
+    +(ed?'<form class="hb-form gw-add" data-save="gnewmu"><input class="hb-in" name="n" maxlength="20" placeholder="عضلة جديدة من عندك"><button class="btn primary" type="submit">＋</button></form>':'')
+    +'<form class="hb-form" data-save="gtitle"><input class="hb-in" name="n" maxlength="30" placeholder="اسم مخصص لليوم (اختياري)" value="'+esc(w.tcustom?w.title:'')+'"><div class="hb-fa"><button class="btn" type="submit">حفظ الاسم</button></div></form>',!mus.length);
   const exOf=m=>w.ex.filter(x=>x.mu===m);
   const exCard=x=>{const ms=p.nodes.filter(n=>n.sec==='x'+x.id&&n.type==='file').length;
     return acc(v,'x'+x.id,'<b>'+esc(x.n)+'</b>'+(x.s?' <small>'+esc(x.s)+'</small>':''),ms?'📎 '+ms:'',
      '<div class="gx-b"><label class="mini-btn hb-fl">📷🎞️ إضافة صور أو فيديوهات<input type="file" accept="image/*,video/*" multiple hidden data-hbfile="gym" data-ex="'+x.id+'"></label><button type="button" class="mini-btn" data-act="gx-ed" data-id="'+x.id+'">✏️ تعديل</button><button type="button" class="folder-delete" data-act="del-ex" data-id="'+x.id+'">حذف</button></div>'
      +(v.exEd===x.id?'<form class="hb-form" data-save="gexedit" data-id="'+x.id+'"><input class="hb-in" name="n" maxlength="40" value="'+esc(x.n)+'" placeholder="اسم التمرين"><input class="hb-in" name="s" maxlength="20" value="'+esc(x.s||'')+'" placeholder="3×12"><div class="hb-fa"><button class="btn primary" type="submit">حفظ التعديل</button><button class="btn" type="button" data-act="cancel">إلغاء</button></div></form>':'')
      +(mediaTiles(p,'x'+x.id)||'<p class="small hb-empty">لسه مفيش صور أو فيديوهات للتمرين ده.</p>'),false)};
-  mus.forEach(m=>{const have=w.ex.map(x=>x.n),list=exOf(m);
-    h+=acc(v,'g'+m,'🏋️ '+m,list.length?list.length+' تمارين':'',
-      '<div class="gw-t">اضغط لإضافة تمرين</div><div class="hb-chips gw-sg">'+LIB[m].map(n=>'<button type="button" class="hb-chip'+(have.includes(n)?' on':'')+'" data-act="gadd" data-n="'+esc(n)+'" data-m="'+m+'">'+(have.includes(n)?'✓ ':'＋ ')+esc(n)+'</button>').join('')+'</div>'
-      +(list.length?'<div class="gx-list">'+list.map(exCard).join('')+'</div>':'<p class="small hb-empty">لسه ما اخترتش تمارين لـ'+m+'.</p>'),true)});
-  const other=w.ex.filter(x=>!x.mu||!mus.includes(x.mu));
-  if(other.length) h+=acc(v,'goth','🏋️ تمارين أخرى',other.length+' تمارين','<div class="gx-list">'+other.map(exCard).join('')+'</div>',true);
-  h+=acc(v,'add','＋ تمرين من عندك','','<form class="hb-form gw-add" data-save="gex"><input class="hb-in" name="n" maxlength="40" placeholder="اسم التمرين"><input class="hb-in gw-s" name="s" maxlength="14" placeholder="3×12"><button class="btn primary" type="submit">＋</button></form>',false);
+  mus.forEach(m=>{const have=w.ex.filter(x=>x.mu===m).map(x=>x.n),list=exOf(m),le=v.libEd===m,sug=lib[m]||[];
+    const allNames=sug.concat(have.filter(n=>!sug.includes(n)));
+    h+=acc(v,'g'+m,'🏋️ '+esc(m),list.length?list.length+' تمارين':'',
+      '<div class="gw-t">اضغط على التمرين لاختياره، واضغط تاني لإلغائه</div><div class="hb-chips gw-sg">'+allNames.map(n=>'<span class="gw-cw"><button type="button" class="hb-chip'+(have.includes(n)?' on':'')+'" data-act="gadd" data-n="'+esc(n)+'" data-m="'+esc(m)+'" aria-pressed="'+have.includes(n)+'">'+(have.includes(n)?'✓ ':'')+esc(n)+'</button>'+(le&&sug.includes(n)?'<button type="button" class="gw-cx" data-act="gliblib" data-m="'+esc(m)+'" data-n="'+esc(n)+'" aria-label="شيل من القايمة">✕</button>':'')+'</span>').join('')+'</div>'
+      +'<form class="hb-form gw-add" data-save="gexm" data-m="'+esc(m)+'"><input class="hb-in" name="n" maxlength="40" placeholder="تمرين من عندك في '+esc(m)+'"><input class="hb-in gw-s" name="s" maxlength="14" placeholder="3×12"><button class="btn primary" type="submit">＋</button></form>'
+      +'<div class="hb-fa"><button type="button" class="mini-btn" data-act="glibed" data-m="'+esc(m)+'">'+(le?'تم':'✏️ تعديل قايمة '+esc(m))+'</button><button type="button" class="folder-delete" data-act="gmurm" data-m="'+esc(m)+'">حذف '+esc(m)+' من اليوم</button></div>'
+      +(list.length?'<div class="gx-list">'+list.map(exCard).join('')+'</div>':'<p class="small hb-empty">لسه ما اخترتش تمارين.</p>'),false)});
+  const other=w.ex.filter(x=>!x.mu);
+  if(other.length) h+=acc(v,'goth','🏋️ تمارين أخرى',other.length+' تمارين','<div class="gx-list">'+other.map(exCard).join('')+'</div>',false);
+  h+=acc(v,'add','＋ تمرين من عندك (من غير عضلة)','','<form class="hb-form gw-add" data-save="gex"><input class="hb-in" name="n" maxlength="40" placeholder="اسم التمرين"><input class="hb-in gw-s" name="s" maxlength="14" placeholder="3×12"><button class="btn primary" type="submit">＋</button></form>',false);
   const dm=p.nodes.filter(n=>n.sec==='d'+d&&n.type==='file').length;
   h+=acc(v,'dm','📷 صور وفيديوهات اليوم',dm?dm:'','<div class="hb-add"><label class="mini-btn hb-fl">📷🎞️ إضافة صور أو فيديوهات<input type="file" accept="image/*,video/*" multiple hidden data-hbfile="gym" data-day="1"></label></div>'+mediaTiles(p,'d'+d),false);
   return h;}
-async function thumbs(root){for(const im of root.querySelectorAll('img[data-fid]')){try{const f=await fget(im.dataset.fid);if(f)im.src=URL.createObjectURL(f.blob)}catch(e){}}}
+async function thumbs(root){for(const im of root.querySelectorAll('[data-fid]')){try{const f=await fget(im.dataset.fid);if(f){const u=URL.createObjectURL(f.blob);im.src=im.tagName==='VIDEO'?u+'#t=0.5':u}}catch(e){}}}
 function render(k){
-  const root=$('#tab-'+k);if(!root)return;const c=CFG[k],v=V[k],p=P(k);let h='';
+  const root=$('#tab-'+k);if(!root)return;const c=CFG[k],v=V[k];
+  if(k==='fun'){if(!H.fun.length){H.fun.push({id:uid(),name:'الترفيه',secs:c.secs.map(([i,n,t,a])=>({id:uid(),i:i,n:n,t:t,a:a})),nodes:[]});save()}if(!v.p||!H.fun.find(x=>x.id===v.p))v.p=H.fun[0].id}
+  const p=P(k);let h='';
   if(!p){
     v.p=null;v.s=null;v.path=[];
     h+='<h2>'+c.ico+' '+c.title+'</h2><p class="small hb-sub">'+c.sub+'</p>'
@@ -5031,7 +5042,7 @@ function render(k){
   }else if(k==='gym'&&v.day!=null&&!v.s){
     h+=chips(k)+gymDay(p,k);
   }else if(!v.s){
-    h+=chips(k)+(k==='gym'?gymStrip(p,k):'')+'<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+c.ico+' '+esc(p.name)+'</h2></div>'
+    h+=(k==='fun'?'':chips(k))+(k==='gym'?gymStrip(p,k):'')+'<div class="hb-bar">'+(k==='fun'?'':'<button type="button" class="mini-btn" data-act="back">← رجوع</button>')+'<h2>'+c.ico+' '+esc(k==='fun'?c.title:p.name)+'</h2></div>'
      +'<div class="hb-secs">'+p.secs.map(s=>'<div class="hb-sec"><button type="button" class="hb-sb" data-act="open-s" data-id="'+s.id+'"><span class="hb-si">'+s.i+'</span><b>'+esc(s.n)+'</b><small>'+countSec(p,s.id)+' عنصر</small></button><button type="button" class="hb-x" data-act="del-s" data-id="'+s.id+'" aria-label="حذف القسم">حذف</button><button type="button" class="hb-x hb-x2" data-act="ren" data-id="'+s.id+'" aria-label="تعديل اسم القسم">✏️</button></div>').join('')
      +'<button type="button" class="hb-sb hb-addsec" data-act="form" data-f="sec"><span class="hb-si">＋</span><b>قسم جديد</b></button></div>';
     const rs=p.secs.find(x=>x.id===v.ren);if(rs) h+=renForm('s',rs.id,rs.n);
@@ -5095,8 +5106,16 @@ function onClick(k,e){
   else if(a==='ac'){v.ac=v.ac||{};const kk=b.dataset.k,cur=b.getAttribute('aria-expanded')==='true';v.ac[kk]=!cur}
   else if(a==='gon'){const w=wk(p,v.day);w.on=b.dataset.v==='1';w.set=1;save()}
   else if(a==='gpre'){const w=wk(p,v.day),pr=PRE[+b.dataset.i];w.mus=pr[1].slice();if(!w.tcustom)w.title=w.mus.join(' + ');w.on=true;w.set=1;save()}
-  else if(a==='gmu'){const w=wk(p,v.day),m=b.dataset.m,ms=gymMus(p,w),i=ms.indexOf(m);if(i>=0)ms.splice(i,1);else ms.push(m);if(!w.tcustom)w.title=ms.join(' + ');if(ms.length){w.on=true;w.set=1}save()}
-  else if(a==='gadd'){const w=wk(p,v.day),nm=b.dataset.n,ex=w.ex.find(x=>x.n===nm);if(ex){tst('«'+nm+'» موجود بالفعل')}else{w.ex.push({id:uid(),n:nm,s:'',mu:b.dataset.m});w.on=true;save()}}
+  else if(a==='gmu'){const w=wk(p,v.day),m=b.dataset.m,ms=gymMus(p,w),i=ms.indexOf(m);v.ac=v.ac||{};v.ac.mu=true;if(i>=0){ms.splice(i,1);if(w.ex.some(x=>x.mu===m))tst('تمارين '+m+' محفوظة، ترجع لو اخترتها تاني')}else ms.push(m);if(!w.tcustom)w.title=ms.join(' + ');if(ms.length){w.on=true;w.set=1}save()}
+  else if(a==='gsave'){const w=wk(p,v.day),ms=gymMus(p,w);if(!ms.length){tst('اختار عضلة الأول');return}v.ac=v.ac||{};v.ac.mu=false;ms.forEach((m,i)=>{v.ac['g'+m]=i===0});w.set=1;save();tst('تمام — ابدأ اختار تمارين '+ms[0])}
+  else if(a==='gmued'){v.muEd=!v.muEd}
+  else if(a==='glibed'){v.libEd=v.libEd===b.dataset.m?null:b.dataset.m}
+  else if(a==='gmulib'){delete gymLib(p)[b.dataset.m];save()}
+  else if(a==='gliblib'){const L=gymLib(p),m=b.dataset.m;if(L[m])L[m]=L[m].filter(x=>x!==b.dataset.n);save()}
+  else if(a==='gmurm'){const m=b.dataset.m;ask('حذف «'+m+'» من اليوم وكل تمارينها وصورها وفيديوهاتها؟','حذف').then(async ok=>{if(!ok)return;const w=wk(p,v.day),ids=w.ex.filter(x=>x.mu===m).map(x=>x.id);await rmNodes(p,p.nodes.filter(n=>ids.some(i=>n.sec==='x'+i)).map(n=>n.id));w.ex=w.ex.filter(x=>x.mu!==m);const ms=gymMus(p,w),i=ms.indexOf(m);if(i>=0)ms.splice(i,1);if(!w.tcustom)w.title=ms.join(' + ');save();render(k);tst('تم الحذف')});return}
+  else if(a==='gadd'){const w=wk(p,v.day),nm=b.dataset.n,m=b.dataset.m,ex=w.ex.find(x=>x.n===nm&&x.mu===m);
+    if(ex){const has=p.nodes.some(n=>n.sec==='x'+ex.id);const del=async()=>{await rmNodes(p,p.nodes.filter(n=>n.sec==='x'+ex.id).map(n=>n.id));w.ex=w.ex.filter(x=>x.id!==ex.id);save();render(k)};if(has){ask('إلغاء «'+nm+'» هيمسح صوره وفيديوهاته. تكمل؟','إلغاء التمرين').then(ok=>{if(ok)del()});return}w.ex=w.ex.filter(x=>x.id!==ex.id);save()}
+    else{w.ex.push({id:uid(),n:nm,s:'',mu:m});w.on=true;w.set=1;save()}}
   else if(a==='ren'){v.ren=v.ren===id?null:id}
   else if(a==='back'){if(k==='gym'&&v.day!=null&&!v.s){v.day=null}else if(v.path.length)v.path.pop();else if(v.s)v.s=null;else v.p=null;v.form=null;v.note=null}
   else if(a==='open-s'){v.s=id;v.path=[];v.form=null}
@@ -5122,6 +5141,8 @@ function onSubmit(k,e){
   if(kind==='ren'){const t=f.dataset.t,id=f.dataset.id,nm=g('n');if(!nm){tst('اكتب الاسم');return}
     if(t==='p'){const q=H[k].find(x=>x.id===id);if(q)q.name=nm}else if(t==='s'){const q=p.secs.find(x=>x.id===id);if(q)q.n=nm}else if(t==='n'){const q=p.nodes.find(x=>x.id===id);if(q){q.name=nm;if(q.type==='link'&&g('u'))q.url=g('u')}}
     v.ren=null;save();tst('تم حفظ التعديل');render(k);return}
+  if(kind==='gexm'){const n=g('n'),m=f.dataset.m;if(!n)return;const L=gymLib(p);L[m]=L[m]||[];if(!L[m].includes(n))L[m].push(n);const w=wk(p,v.day);if(!w.ex.some(x=>x.n===n&&x.mu===m))w.ex.push({id:uid(),n:n,s:g('s'),mu:m});w.on=true;w.set=1;save();tst('اتضاف وتحفظ في قايمة '+m);render(k);return}
+  if(kind==='gnewmu'){const n=g('n');if(!n)return;const L=gymLib(p);if(!(n in L))L[n]=[];const w=wk(p,v.day),ms=gymMus(p,w);if(!ms.includes(n))ms.push(n);if(!w.tcustom)w.title=ms.join(' + ');w.on=true;w.set=1;save();render(k);return}
   if(kind==='gex'){const n=g('n');if(!n)return;wk(p,v.day).ex.push({id:uid(),n:n,s:g('s'),mu:''});wk(p,v.day).on=true;wk(p,v.day).set=1;save();render(k);return}
   if(kind==='sec'){const n=g('n');if(!n)return;p.secs.push({id:uid(),i:'📁',n:n})}
   else if(kind==='folder'){const n=g('n');if(!n)return;p.nodes.push({id:uid(),sec:s.id,parent:v.path[v.path.length-1]||null,type:'folder',name:n})}
