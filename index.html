@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ascend</title>
+<title>Razman</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0B1735">
@@ -972,6 +972,20 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 .adv{margin:2px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:2px 12px}.adv>summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--ink2)}.adv[open]>summary{margin-bottom:6px}
 #taskForm .formrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .gen .seg [data-tab=times],.gen .seg [data-tab=tawba],.gen .seg [data-tab=qiyam],.gen .seg [data-tab=aw],.gen .seg [data-tab=quran],.gen .home-prayer,.gen #hdate,.gen #subnav,.gen #helpBtn,.gen .opn-grid,.gen .opn-src,.gen [data-opn-view=prev],.gen [data-opn-view=awrad],.gen [data-opn-view=prayers],.gen [data-opn-view=khatma],.gen .gl-conf-x{display:none!important}
+
+.dp-native{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.dp{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.dp-d{flex:0 0 auto;scroll-snap-align:start;min-width:58px;display:grid;gap:1px;justify-items:center;padding:8px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.dp-d small{font-size:11px;color:var(--ink2)}.dp-d b{font-size:20px;line-height:1.1}.dp-d i{font-style:normal;font-size:11px;color:var(--ink2)}
+.dp-d.on{background:linear-gradient(135deg,var(--m1,#0d9488),var(--m2,#2b6cb0));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(0,0,0,.18)}.dp-d.on small,.dp-d.on i{color:rgba(255,255,255,.9)}
+.dp-d.more{min-width:70px;align-content:center;font-size:13px;font-weight:700}
+.dp-sel{font-size:12.5px;color:var(--ink2);margin-top:2px}
+input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-sizing:border-box}
+.pg-head{list-style:none;padding:4px 0}.pg-head button{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.pg-head .pg-t{flex:1}.pg-head .pg-n{font-size:12.5px;padding:2px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line)}.pg-head .pg-ch{transition:transform .2s;color:var(--ink2)}.pg-head.open .pg-ch{transform:rotate(180deg)}
+.pg-head.high button{border-inline-start:5px solid #d32f2f}.pg-head.mid button{border-inline-start:5px solid #f57c00}.pg-head.low button{border-inline-start:5px solid #f9c80e}
+.tag.at{background:rgba(13,148,136,.14);color:var(--accent)}
+.folder-row{display:flex;gap:6px;align-items:stretch}
 </style>
 </head>
 <body>
@@ -979,7 +993,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
-    <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="Ascend"><div class="brand-name"><b>Ascend</b><small>اصعد بوقتك</small></div></div>
+    <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="Razman"><div class="brand-name"><b>Razman</b><small>اصعد بوقتك</small></div></div>
     <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small><em class="hb-l">الشرح</em></button>
     <button class="help-btn" id="helpBtn" type="button" hidden aria-hidden="true" tabindex="-1">🤲 الحقني</button>
     <button class="summary-btn" id="summaryBtn" type="button"><span class="hb-i">📋</span> ملخص سريع</button>
@@ -990,7 +1004,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 
   <div class="install" id="install" hidden>
     <div>
-      <b>ثبّت أيقونة Ascend على هاتفك</b>
+      <b>ثبّت أيقونة Razman على هاتفك</b>
       <div class="small">تظهر على الشاشة الرئيسية وتفتح مثل أي تطبيق.</div>
       <div class="small" id="installSteps" hidden></div>
       <div class="small">النسخة المثبتة من الويب لا ترنّ والتطبيق مقفول. المنبهات الحقيقية في تطبيق أندرويد (APK).</div>
@@ -1116,8 +1130,13 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
         <summary>خيارات أكتر</summary>
       <div class="field">
         <label for="tDate">أو: في يوم محدد (مرة واحدة، اختياري)</label>
-        <input id="tDate" type="date">
+        <input id="tDate" type="date" class="dp-native" tabindex="-1" aria-hidden="true"><div class="dp" id="dpick"></div>
         <small class="small">مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.</small>
+      </div>
+      <div class="field">
+        <label for="tAt">🔔 نبّهني وثبّت المهمة في وقت (اختياري)</label>
+        <input id="tAt" type="time" class="tat">
+        <small class="small">لو عندك ميعاد معيّن (يوم كذا الساعة كذا)، حدّد الوقت وهييجيلك تنبيه في ميعاده وتتثبّت المهمة فيه في الجدول.</small>
       </div>
       <fieldset class="field repeat-task-field">
         <legend>تكرار المهمة (اختياري)</legend>
@@ -1293,7 +1312,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
   </section>
 
   <div class="guide-modal" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="guide-card">
-    <div class="barrow"><h2 id="guideTitle">شرح برنامج Ascend</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
+    <div class="barrow"><h2 id="guideTitle">شرح برنامج Razman</h2><button class="mini-btn" id="guideClose" type="button">إغلاق ✕</button></div>
     <p class="guide-intro">دليل بسيط يساعدك تستفيد من كل جزء في البرنامج.</p>
     <section><h3>١. ضبط يومك</h3><p>من الإعدادات ⚙️ حدّد ميعاد استيقاظك وميعاد نومك. كل الوقت بينهم هو وقتك المتاح، والبرنامج بيحسبه ويعرضه لك.</p></section>
     <section><h3>٢. خطة اليوم</h3><p>أضف مهامك بأولوية (عالية، متوسطة، منخفضة)، واختار يوم أو ساعة لو عايز. ابدأ المهمة بزر «ابدأ» والبرنامج يحسب وقتها الفعلي بالستوب ووتش، وتقدر توقف وتكمل بعدين.</p></section>
@@ -2226,10 +2245,10 @@ if(!S.v1204){ S.iqama=25; S.nag=Object.assign({},NAG_DEF,S.nag,{every:30}); S.v1
 S.alerts=Object.assign({},DEF.alerts,S.alerts);
 S.off=Object.assign({},DEF.off,S.off);
 S.qiyam=Object.assign({},DEF.qiyam,S.qiyam);
-S.qiyamTone=S.qiyamTone||'adhan'; if(typeof S.qiyamAdhanId!=='string') S.qiyamAdhanId='adhan/a03.mp3';
+S.qiyamTone=S.qiyamTone||'chime'; if(typeof S.qiyamAdhanId!=='string') S.qiyamAdhanId='';
 S.asr=1; /* إعداد ثابت لحساب العصر بعد إزالة الاختيارين من الواجهة */
-S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='adhan';S.preAdhanId='adhan/a03.mp3';}
-S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||''; if(!S.nagAdhan3DefaultApplied){S.nagTone='adhan';S.nagAdhanId='adhan/a03.mp3';S.nagAdhan3DefaultApplied=true;}
+S.preTone=S.preTone||S.tone||'chime'; S.preAdhanId=S.preAdhanId||S.adhanId||''; if(!S.preAdhanId){S.preTone='chime';}
+S.nagTone=S.nagTone||'chime'; S.nagAdhanId=S.nagAdhanId||''; if(!S.noAdhanMig){['qiyam','pre','nag'].forEach(k=>{const id=S[k+'AdhanId']||'';if(id.startsWith('adhan/')){S[k+'AdhanId']='';S[k+'Tone']='chime'}});S.noAdhanMig=1;}
 if(!S.sleepMig){ if(S.sleep==='22:30') S.sleep='23:00'; S.sleepMig=1; }
 S.nag=Object.assign({},NAG_DEF,S.nag); if(saved&&saved.S&&saved.S.nag&&saved.S.nag.every===10) S.nag.every=20; if(saved&&saved.S&&saved.S.nag&&saved.S.nag.start===20) S.nag.start=30;
 if(['belbeis','tenth','abukabir','faqus','minya','hehya','abuhammad'].includes(S.city)) S.city='zagazig';
@@ -2536,6 +2555,9 @@ document.addEventListener('click',e=>{
   const id=b.dataset.upDel, t=T.find(x=>String(x.id)===id); if(!t) return;
   window.razAsk('تمسح المهمة دي؟','مسح المهمة').then(y=>{ if(y){ T.splice(T.indexOf(t),1); saveAll(); renderUpcoming(); refresh(); } });
 });
+const prGrp={};
+window.__dpToday=()=>taskDayKey();window.__dpAdd=(k,n)=>addTaskDate(k,n);
+function atLabel(v){const p=String(v).split(':').map(Number);if(p.length<2||isNaN(p[0]))return v;const h=p[0]%12||12;return h+':'+String(p[1]).padStart(2,'0')+' '+(p[0]<12?'ص':'م')}
 function renderTasks(){
   renderUpcoming(); renderFlex();
   const rk={high:0,mid:1,low:2}, today=taskDayKey(), key=planDay===1?addTaskDate(today,1):today, wd=weekdayForTaskKey(key);
@@ -2547,14 +2569,23 @@ function renderTasks(){
     return t.createdOn===key;
   }).sort((a,b)=>((rk[a.t.pri]!==undefined?rk[a.t.pri]:1)-(rk[b.t.pri]!==undefined?rk[b.t.pri]:1))||a.i-b.i);
   const sorted=visible.map(o=>o.t);
-  const h=sorted.map(t=>{
+  const rowHTML=t=>{
     const done=taskDoneForKey(t,key), failed=t.failedOn===key||(t.failedDates||[]).includes(key);
     return '<li class="task has-start'+(done?' done':'')+'" data-id="'+t.id+'">'
     +'<button class="chk" type="button" role="checkbox" aria-checked="'+done+'" '+(failed?'disabled':'')+' aria-label="تم: '+esc(t.title)+'"></button>'
     +'<div><div class="ttitle">'+esc(t.title)+'</div><div class="tmeta"><span class="pri '+(t.pri||'mid')+'">'+(PRI[t.pri]||'متوسطة')+'</span><span class="num">'+(M&&M.id===t.id?'شغّالة الآن':(taskSpentAll(t)>0?'اشتغلت '+dur(taskSpentAll(t)/60000):'لم تبدأ'))+'</span>'
-    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+'</div></div>'
+    +(t.repeatDays&&t.repeatDays.length?'<span class="tag">متكررة · '+t.repeatDays.map(d=>DAYN[d]).join('، ')+'</span>':'')+((t.failedOn===key||(t.failedDates||[]).includes(key))?'<span class="tag">لم يتم الإنجاز</span>':'')+(t.example?'<span class="tag">مثال</span>':'')+(t.atTime?'<span class="tag at">🔔 '+atLabel(t.atTime)+'</span>':'')+'</div></div>'
     +((done||t.failedOn===key||(t.failedDates||[]).includes(key)||planDay===1)?'':'<button class="mini-btn go start" type="button" data-a="start"'+(M&&M.id!==t.id?' disabled title="مؤقت آخر جارٍ"':'')+'>'+(M&&M.id===t.id?'جارية…':(taskSpentAll(t)>0?'▶ كمّل':'▶ ابدأ'))+'</button>')
     +'<button class="mini-btn edit" type="button" aria-label="تعديل '+esc(t.title)+'">تعديل</button><button class="del" type="button" aria-label="حذف '+esc(t.title)+'">×</button></li>';
+  };
+  const GR=[['high','🔴','مهام الأولوية العالية'],['mid','🟠','مهام الأولوية المتوسطة'],['low','🟡','مهام الأولوية المنخفضة']];
+  const gOf=t=>t.pri==='high'||t.pri==='low'?t.pri:'mid';
+  const nonEmpty=GR.filter(g=>sorted.some(t=>gOf(t)===g[0])).length;
+  const h=GR.map(([k,ic,lb])=>{
+    const items=sorted.filter(t=>gOf(t)===k); if(!items.length) return '';
+    const open=prGrp[k]===undefined?nonEmpty===1:prGrp[k];
+    const nd=items.filter(t=>taskDoneForKey(t,key)).length;
+    return '<li class="pg-head '+k+(open?' open':'')+'" data-pg="'+k+'"><button type="button" aria-expanded="'+open+'"><span class="pg-ic">'+ic+'</span><span class="pg-t">'+lb+'</span><span class="pg-n">'+nd+' / '+items.length+'</span><span class="pg-ch">▾</span></button></li>'+(open?items.map(rowHTML).join(''):'');
   }).join('');
   $('#tasks').innerHTML=h;
   $('#exrow').innerHTML=(planDay===0&&T.some(t=>t.example))
@@ -2795,16 +2826,17 @@ $('#taskForm').addEventListener('submit',e=>{
   const pickKey=(($('#tDate')&&$('#tDate').value)||'').split('-').map(Number).filter(Boolean).join('-');
   if(pickKey&&repeatDays.length){msg.textContent='اختار تكرار أسبوعي أو يوم محدد، مش الاتنين';return}
   if(pickKey&&keyNum(pickKey)<keyNum(taskDayKey())){msg.textContent='اختار يوم النهارده أو بعده';return}
-  const atTime='';
+  const atTime=(($('#tAt')&&$('#tAt').value)||'').trim();
   const viewKey=pickKey||(planDay===1?addTaskDate(taskDayKey(),1):taskDayKey());
   if(editingTaskId){const old=T.find(x=>x.id===editingTaskId);if(old){old.title=title;old.hours=hours;old.atTime=atTime;delete old.notBefore;old.pri=pri;old.repeatDays=repeatDays;if(pickKey&&!repeatDays.length){old.createdOn=pickKey;old.createdAt=0;}if(!taskDoneForKey(old,viewKey))old.remainingMinutes=totalMinutes;}editingTaskId=null;$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;}
   else T.push({id:mkId(),title,hours,done:false,doneOn:null,doneDates:[],repeatDays,createdOn:viewKey,createdAt:viewKey===taskDayKey()?Date.now():0,pri:pri,atTime:atTime});
   toast(pickKey?'اتضافت ليوم '+pickKey.split('-').reverse().join('/')+' ✓':'اتضافت لمهام اليوم ✓'); if($('#tDate'))$('#tDate').value=''; if($('#tAt'))$('#tAt').value='';
   if(pickKey&&keyNum(pickKey)>keyNum(taskDayKey()))toast('اتسجّلت المهمة ليوم '+pickKey+' ✓');
-  $('#tTitle').value=''; durationHours.value='0'; durationMinutes.value='30'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
+  setTimeout(()=>window.dpRender&&window.dpRender(),0); $('#tTitle').value=''; durationHours.value='0'; durationMinutes.value='30'; $('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=false); saveAll(); renderTasks(); refresh();
 });
-$('#taskCancelEdit').addEventListener('click',()=>{editingTaskId=null;$('#taskForm').reset();durationHours.value='0';durationMinutes.value='30';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
+$('#taskCancelEdit').addEventListener('click',()=>{setTimeout(()=>window.dpRender&&window.dpRender(),0);editingTaskId=null;$('#taskForm').reset();durationHours.value='0';durationMinutes.value='30';$('#taskSubmit').textContent='أضف للخطة';$('#taskCancelEdit').hidden=true;});
 $('#tasks').addEventListener('click',e=>{
+  const pg=e.target.closest('[data-pg]'); if(pg){const k=pg.dataset.pg,cur=pg.classList.contains('open');prGrp[k]=!cur;renderTasks();return}
   const li=e.target.closest('.task'); if(!li) return;
   const t=T.find(x=>x.id===li.dataset.id); if(!t) return;
   if(e.target.closest('.edit')){editingTaskId=t.id;$('#tTitle').value=t.title;if($('#tAt'))$('#tAt').value=t.atTime||'';const mm=Math.max(15,Math.round(taskRemainingMinutes(t)));durationHours.value=String(Math.floor(mm/60));durationMinutes.value=String(mm%60);$('#priChips').querySelectorAll('input').forEach(x=>x.checked=x.value===(t.pri||'mid'));$('#taskRepeatDays').querySelectorAll('input').forEach(x=>x.checked=!!(t.repeatDays||[]).includes(+x.value));$('#taskSubmit').textContent='حفظ التعديلات';$('#taskCancelEdit').hidden=false;$('#tTitle').focus();return;}
@@ -3071,7 +3103,7 @@ function setSound(kind,tone,id){
   saveAll(); renderMu(kind); syncTone(kind); syncSoon();
 }
 ['prayer','nag','qiyam'].forEach(kind=>{
-  const radios=[['chime','بيب / جرس تنبيه الهاتف'],['adhan','أذان أو نغمة أختارها']];
+  const radios=[['chime','بيب / جرس تنبيه الهاتف'],['adhan','نغمة أختارها من الهاتف']];
   $('#'+kind+'ToneRadios').innerHTML=radios.map(([v,l])=>'<label class="chip"><input type="radio" name="'+kind+'Tone" value="'+v+'"><span>'+l+'</span></label>').join('');
   $('#'+kind+'ToneRadios').addEventListener('change',e=>{
     if(!e.target.matches('input')) return;
@@ -3183,7 +3215,7 @@ function jihadAddAlarms(list,now){
     byDate[dt.getTime()].names.push(c.title);
    }
   });
-  Object.keys(byDate).forEach(function(k){var item=byDate[k],names=item.names.slice(0,4).map(function(x){return '«'+x+'»';}).join('، '),more=item.names.length>4?'، وتحديات أخرى':'';list.push({at:item.at,kind:'habit',title:'موعد متابعة تحدياتك',text:'قبل موعد نومك بربع ساعة: هل أتممت '+names+more+' النهارده؟ افتح صعود وسجّل نتيجة كل تحدٍ.'});});
+  Object.keys(byDate).forEach(function(k){var item=byDate[k],names=item.names.slice(0,4).map(function(x){return '«'+x+'»';}).join('، '),more=item.names.length>4?'، وتحديات أخرى':'';list.push({at:item.at,kind:'habit',title:'موعد متابعة تحدياتك',text:'قبل موعد نومك بربع ساعة: هل أتممت '+names+more+' النهارده؟ افتح رزمن وسجّل نتيجة كل تحدٍ.'});});
  }catch(e){}
 }
 function jihadDateKey(offset){
@@ -3308,8 +3340,8 @@ function syncNative(){
     if(!GEN) NAG_SYNC(list,now,c,mth,base);
     jihadAddAlarms(list,now);
     if(M&&M.alarmMs&&!M.alarmDone&&!M.paused){ const at=Date.now()+(M.alarmMs-segMs(Date.now())); if(at>now) list.push({at:at,kind:'timer',title:'انتهى المؤقت: '+M.title,text:'المؤقت التنازلي خلص، ووقت المهمة لسه شغّال'}); }
-    try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح صعود وابدأها.'}); }); }catch(e){}
-    
+    try{ upcomingTasks(30).forEach(t=>{ const p=t.createdOn.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],9,0); if(at>now) list.push({at:at,kind:'habit',title:'مهمة النهارده: '+t.title,text:'اخترت المهمة دي ليوم النهارده. افتح رزمن وابدأها.'}); }); }catch(e){}
+    try{ const td=taskDayKey(); T.forEach(t=>{ if(t.example||!t.atTime) return; const m2=/^(\d{1,2}):(\d{2})$/.exec(t.atTime); if(!m2) return; for(let o=0;o<=7;o++){ const key=addTaskDate(td,o); const hit=(t.repeatDays&&t.repeatDays.length)?t.repeatDays.includes(weekdayForTaskKey(key)):keyNum(t.createdOn)===keyNum(key); if(!hit||taskDoneForKey(t,key)) continue; const p=key.split('-').map(Number), at=localToMs(c.tz,p[0],p[1],p[2],+m2[1],+m2[2]); if(at>now) list.push({at:at,kind:'habit',title:'تنبيه: '+t.title,text:'حان ميعاد مهمتك ('+atLabel(t.atTime)+'). افتح رزمن.'}); } }); }catch(e){}
     list.sort((a,b)=>a.at-b.at);
     for(const a of list){const k=['nag','prayer','qiyam'].includes(a.kind)?a.kind:'';if(k){const f=soundField(k);a.tone=S[f.tone]||'chime';a.adhanAsset=(S[f.id]||'').startsWith('custom:')?'':(S[f.id]||'');}}
      NAT.setAlarms(JSON.stringify({alarms:list}));
@@ -3466,10 +3498,10 @@ const HQ_STEPS=[
 ];
 let hqI=0, hqT=null, hqRotN=0;
 /* صوت الحقني: يشتغل فوراً مع ظهور الشاشة، ويقف عند الإغلاق */
-const HQ_SOUND='sounds/help.mp3';
+const HQ_SOUND='';
 let hqAud=null;
 function hqSoundStart(){
-  hqSoundStop();
+  hqSoundStop(); return;
   try{ const a=new Audio(HQ_SOUND); hqAud=a; a.play().catch(()=>{}); }catch(e){}
 }
 function hqSoundStop(){
@@ -4554,13 +4586,13 @@ function renderVaultLinks(){
   const el=$('#vaultPanel');
   if(!vOpen){
     el.innerHTML='<h3>اللينكات المحفوظة</h3><p class="small">احفظ لينكات الفيديوهات والمواقع في مجلدات حسب الموضوع (بيزنس، تعلّم، …).</p><div class="vrow"><input id="vfName" type="text" maxlength="40" placeholder="اسم مجلد جديد"><button class="btn primary" id="vfAdd" type="button">إنشاء مجلد</button></div>'+
-     (V.f.length?V.f.map(f=>'<button class="vf" data-snd="sub" data-f="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>'+toAr(f.l.length)+' لينك</small></button>').join(''):'<div class="vempty">لا توجد مجلدات بعد.</div>');
+     (V.f.length?V.f.map(f=>'<div class="folder-row"><button class="vf" data-snd="sub" data-f="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>فتح المجلد ←</small></button><button class="folder-delete" data-vfolder-del="'+f.id+'" type="button">حذف</button></div>').join(''):'<div class="vempty">لا توجد مجلدات بعد.</div>');
     return;
   }
   const f=V.f.find(x=>x.id===vOpen); if(!f){vOpen=null;return renderVaultLinks()}
-  el.innerHTML='<div class="barrow"><button class="btn" id="vBack" data-snd="back" type="button">رجوع</button><h3>'+esc(f.name)+'</h3><button class="btn" id="vDelF" data-snd="del" type="button">'+(vDel==='f'?'تأكيد الحذف':'حذف المجلد')+'</button></div>'+
+  el.innerHTML='<div class="barrow"><button class="btn" id="vBack" data-snd="back" type="button">رجوع</button><h3>'+esc(f.name)+'</h3></div>'+
    '<div class="vrow"><input id="vUrl" type="text" inputmode="url" dir="ltr" placeholder="الصق اللينك هنا"><button class="btn primary" id="vAdd" type="button">إضافة</button></div>'+
-   (f.l.length?f.l.map(l=>'<div class="vl"><'+(l.thumb?'img src="'+esc(l.thumb)+'" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=ph>▶</div>\'"':'div class="ph"')+'>'+(l.thumb?'':'▶</div>')+'<div class="m" data-open="'+l.id+'"><b>'+esc(l.title||host(l.url))+'</b><small>'+esc(l.url)+'</small></div><button class="x" data-snd="del" data-del="'+l.id+'" type="button" aria-label="حذف">✕</button></div>').join(''):'<div class="vempty">الصق أول لينك في هذا المجلد.</div>');
+   (f.l.length?f.l.map(l=>'<div class="vl"><'+(l.thumb?'img src="'+esc(l.thumb)+'" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=ph>▶</div>\'"':'div class="ph"')+'>'+(l.thumb?'':'▶</div>')+'<div class="m" data-open="'+l.id+'"><b>'+esc(l.title||host(l.url))+'</b><small>'+esc(l.url)+'</small></div><button class="mini-btn" data-snd="del" data-del="'+l.id+'" type="button">حذف</button></div>').join(''):'<div class="vempty">الصق أول لينك في هذا المجلد.</div>');
 }
 async function addLink(url){
   url=url.trim(); if(!/^https?:\/\//i.test(url)) { if(/^[\w-]+\.[\w.-]+/.test(url)) url='https://'+url; else return false }
@@ -4648,9 +4680,9 @@ $('#tab-vault').addEventListener('click',async e=>{
   const g=s=>e.target.closest(s);
   if(g('[data-vault]')){vaultSection=g('[data-vault]').dataset.vault;vOpen=null;noteEdit=null;noteFolder=null;fileFolder=null;renderVault();return}
   if(g('#vfAdd')){const i=$('#vfName'),n=i.value.trim();if(n){V.f.unshift({id:uid(),name:n,l:[]});saveV();renderVaultLinks()}}
-  else if(g('[data-f]')){vOpen=g('[data-f]').dataset.f;vDel=null;renderVaultLinks()}
+  else if(g('[data-f]')&&!g('[data-vfolder-del]')){vOpen=g('[data-f]').dataset.f;vDel=null;renderVaultLinks()}
   else if(g('#vBack')){vOpen=null;vDel=null;renderVaultLinks()}
-  else if(g('#vDelF')){if(await window.razAsk('هل أنت متأكد من حذف هذا المجلد وكل اللينكات التي بداخله؟','حذف المجلد')){V.f=V.f.filter(x=>x.id!==vOpen);vOpen=null;vDel=null;saveV()}renderVaultLinks()}
+  else if(g('[data-vfolder-del]')){const fid=g('[data-vfolder-del]').dataset.vfolderDel;if(await window.razAsk('هل أنت متأكد من حذف هذا المجلد وكل اللينكات التي بداخله؟','حذف المجلد')){V.f=V.f.filter(x=>x.id!==fid);saveV();toast('تم حذف المجلد ومحتوياته')}renderVaultLinks()}
   else if(g('#vAdd')){await addLink($('#vUrl').value)}
   else if(g('[data-del]')){const did=g('[data-del]').dataset.del;if(await window.razAsk('هل أنت متأكد من حذف هذا اللينك؟','حذف')){const f=V.f.find(x=>x.id===vOpen);f.l=f.l.filter(x=>x.id!==did);saveV();renderVaultLinks()}}
   else if(g('[data-open]')){const f=V.f.find(x=>x.id===vOpen),l=f.l.find(x=>x.id===g('[data-open]').dataset.open);if(l){if(NAT&&NAT.openUrl)NAT.openUrl(l.url);else window.open(l.url,'_blank')}}
@@ -4737,9 +4769,36 @@ $('#tab-vault').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const i
 })();
 </script>
 <script>
+(function(){
+const $=s=>document.querySelector(s);
+const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function pad(k){const p=String(k).split('-').map(Number);return p[0]+'-'+String(p[1]).padStart(2,'0')+'-'+String(p[2]).padStart(2,'0')}
+function render(){
+  const el=$('#dpick'),inp=$('#tDate'); if(!el||!inp||!window.__dpToday) return;
+  const t0=window.__dpToday(), cur=inp.value, days=[];
+  for(let i=0;i<14;i++) days.push(window.__dpAdd(t0,i));
+  let h=days.map((k,i)=>{const p=k.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+    return '<button type="button" class="dp-d'+(cur===pad(k)?' on':'')+'" data-k="'+pad(k)+'"><small>'+(i===0?'اليوم':i===1?'بكرة':DN[d.getUTCDay()])+'</small><b>'+p[2]+'</b><i>'+MN[p[1]-1]+'</i></button>'}).join('');
+  const inRange=days.map(pad).includes(cur);
+  h+='<button type="button" class="dp-d more'+(cur&&!inRange?' on':'')+'" data-more="1">📅<br>'+(cur&&!inRange?cur.split('-').reverse().join('/'):'تاريخ آخر')+'</button>';
+  el.innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#dpick .dp-d'); if(!b) return;
+  const inp=$('#tDate');
+  if(b.dataset.more){ try{inp.showPicker?inp.showPicker():inp.click()}catch(_){inp.focus()} return; }
+  inp.value=inp.value===b.dataset.k?'':b.dataset.k; render();
+});
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='tDate') render(); });
+window.dpRender=render;
+setInterval(()=>{ if(document.querySelector('#dpick')&&!document.querySelector('#dpick').children.length) render(); },700);
+})();
+</script>
+<script>
 /* ---------- language (ar / en) ---------- */
 (function(){
-const D={"اصعد بوقتك": "Rise with your time", "الشرح": "Guide", "ملخص سريع": "Quick summary", "الملخص": "Summary", "الصلوات": "Prayers", "خطة اليوم": "Day plan", "تحديات": "Challenges", "الأوراد": "Wird", "المصحف": "Quran", "مركز قيادة يومك": "Your day's command center", "ملخص يومك": "Your day summary", "الصلاة القادمة": "Next prayer", "متابعة الصلوات": "Prayer tracking", "يومك في قوائم": "Your day in lists", "اضغط على القائمة لتفتح أو تقفل": "Tap a list to open or close it", "الملخص يجمع حالة أقسامك ولا يستبدلها؛ سجّل الإنجاز من القسم المختص، وسيظهر أثره هنا تلقائيًا.": "The summary gathers the state of your sections without replacing them; log progress in the relevant section and it shows up here automatically.", "شرح البرنامج": "App guide", "الإعدادات": "Settings", "الخزنة": "Vault", "الأقسام": "Sections", "ثبّت أيقونة Ascend على هاتفك": "Install the Ascend icon on your phone", "تظهر على الشاشة الرئيسية وتفتح مثل أي تطبيق.": "It appears on your home screen and opens like any app.", "النسخة المثبتة من الويب لا ترنّ والتطبيق مقفول. المنبهات الحقيقية في تطبيق أندرويد (APK).": "The installed web version can't ring while the app is closed. Real alarms work in the Android app (APK).", "تثبيت": "Install", "الإضاءة نهارية أو ليلية": "Light or dark mode", "أصوات النقر": "Click sounds", "خططي اليوم": "Today's plans", "اليوم فرصة جديدة. ابدأ بأول خطوة.": "Today is a new chance. Start with the first step.", "حسناً": "OK", "إغلاق": "Close", "الخطط": "Plans", "التحديات": "Challenges", "ماذا تريد أن تنجز اليوم؟": "What do you want to get done today?", "اسم المهمة": "Task name", "الأولوية": "Priority", "عالية": "High", "متوسطة": "Medium", "منخفضة": "Low", "المهام العالية بتتقدّم في الجدول وفي قايمة المهام.": "High-priority tasks move up in the schedule and the task list.", "خيارات أكتر": "More options", "إضافة": "Add", "مهام اليوم": "Today's tasks", "اليوم": "Today", "بكرة": "Tomorrow", "لم تبدأ": "Not started", "مثال": "Example", "▶ ابدأ": "▶ Start", "تعديل": "Edit", "قراءة في كتاب نافع": "Read a useful book", "مراجعة تقرير العمل": "Review the work report", "مشاوير البيت والأولاد": "Household and kids errands", "مشي خفيف": "Light walk", "المهام المعلّمة «مثال» للتجربة فقط.": "Tasks marked “Example” are for trying out only.", "امسح الأمثلة": "Clear examples", "جدول يومك": "Your day schedule", "محاسبة وقت اليوم": "Today's time account", "يومك بيبدأ من ميعاد صحيانك لحد ميعاد نومك، وكله وقت متاح.": "Your day runs from wake-up to bedtime, and all of it is available time.", "إجمالي وقتك المتاح": "Total available time", "الوقت المستغل": "Time used", "الوقت الضائع": "Time wasted", "الوقت المتبقي": "Time remaining", "وقت من غير مهمة بيتحسب ضائع. ابدأ مهمة لتوقفه.": "Time without a task counts as wasted. Start a task to stop it.", "اضغط ▶ ابدأ عند أي مهمة، ووقتها الفعلي هو اللي بيتحسب مستغل.": "Press ▶ Start on any task; its actual time is what counts as used.", "متاح من الآن حتى النوم:": "Available from now until bedtime:", "وقت حر": "Free time", "موعد النوم": "Bedtime", "اختم يومك بهدوء": "End your day calmly", "مثال: أذاكر الكورس": "e.g. Study the course", "خطوة كل يوم": "One step every day", "ابدأ تحديًا وتابع التزامك يومًا بيوم.": "Start a challenge and track your commitment day by day.", "تحدياتك": "Your challenges", "＋ تحدٍ جديد": "＋ New challenge", "لسه ما عندكش تحديات. ابدأ من زر «تحدٍ جديد».": "No challenges yet. Start with the “New challenge” button.", "ميعاد الاستيقاظ": "Wake-up time", "كل حاجة محفوظة في مكانها، وتقدر ترجع لها وقت ما تحتاج.": "Everything is saved in place, and you can come back to it any time.", "اللينكات": "Links", "المذكرات": "Notes", "الملفات": "Files", "ملفات PDF وWord وغيرها": "PDF, Word and other files", "اللينكات المحفوظة": "Saved links", "احفظ لينكات الفيديوهات والمواقع في مجلدات حسب الموضوع (بيزنس، تعلّم، …).": "Save video and website links in folders by topic (business, learning, …).", "إنشاء مجلد": "Create folder", "لا توجد مجلدات بعد.": "No folders yet.", "اسم مجلد جديد": "New folder name", "اتضافت لمهام اليوم ✓": "Added to today's tasks ✓", "إلغاء": "Cancel", "ابدأ": "Start", "أو: في يوم محدد (مرة واحدة، اختياري)": "Or: on a specific day (once, optional)", "مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.": "E.g. a course or podcast released on a certain day: the task shows only that day and reminds you in the morning.", "تكرار المهمة (اختياري)": "Repeat task (optional)", "الأحد": "Sunday", "الإثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "الجمعة": "Friday", "السبت": "Saturday", "اترك الأيام بدون تحديد لو المهمة لمرة واحدة. المتكرر يظهر في أيامه ولا يُرحّل.": "Leave days unselected for a one-time task. Repeating tasks show on their days and aren't carried over.", "ابدأ تحديًا جديدًا": "Start a new challenge", "نوع العادة": "Habit type", "اسم العادة": "Habit name", "مدة التحدي بالأيام": "Challenge length in days", "إنشاء التحدي": "Create challenge", "مثال: تعلم اللغة الإنجليزية": "e.g. Learn English", "بناء عادة": "Build a habit", "التوقف عن عادة": "Quit a habit", "شرح برنامج Ascend": "Ascend guide", "إغلاق ✕": "Close ✕", "دليل بسيط يساعدك تستفيد من كل جزء في البرنامج.": "A simple guide to get the most from every part of the app.", "١. ضبط يومك": "1. Set up your day", "من الإعدادات ⚙️ حدّد ميعاد استيقاظك وميعاد نومك. كل الوقت بينهم هو وقتك المتاح، والبرنامج بيحسبه ويعرضه لك.": "In Settings ⚙️ set your wake-up and bedtime. All the time between them is your available time; the app calculates and shows it.", "٢. خطة اليوم": "2. Day plan", "أضف مهامك بأولوية (عالية، متوسطة، منخفضة)، واختار يوم أو ساعة لو عايز. ابدأ المهمة بزر «ابدأ» والبرنامج يحسب وقتها الفعلي بالستوب ووتش، وتقدر توقف وتكمل بعدين.": "Add your tasks with a priority (high, medium, low), and pick a day or time if you like. Start a task with “Start” and the app tracks its real time with a stopwatch; you can pause and resume later.", "٣. الوقت المستغل والضائع": "3. Time used and wasted", "أي وقت بتشتغل فيه على مهمة بيتحسب مستغل. الوقت اللي بيعدي من غير مهمة بيتحسب ضائع، ومبيرجعش لو أضفت مهمة بعدها.": "Any time you spend on a task counts as used. Time passing without a task counts as wasted, and doesn't come back if you add a task afterwards.", "٤. المؤقت التنازلي": "4. Countdown timer", "تقدر تحط مؤقت تنازلي فوق الستوب ووتش، ويرن لما الوقت يخلص.": "You can set a countdown timer above the stopwatch; it rings when time is up.", "٥. التحديات": "5. Challenges", "ابدأ تحدي والتزم بيه يوم بيوم وتابع تقدمك.": "Start a challenge, stick to it day by day and track your progress.", "٦. الخزنة": "6. Vault", "احفظ اللينكات والمذكرات والملفات في مجلدات، وكلها محمية داخل الخزنة.": "Save links, notes and files in folders, all protected inside the vault.", "اصعد بوقتك خطوة خطوة.": "Rise with your time, step by step.", "لسه وقت الصلاة ما دخلش": "It's not prayer time yet", "اتضافت لخطة النهارده ✓": "Added to today's plan ✓", "اتضافوا لخطة النهارده بالترتيب ✓": "Added to today's plan in order ✓", "اتأجّلت ساعة، وباقي المهام اتظبطت حواليها ✓": "Postponed an hour; other tasks adjusted around it ✓", "تقدر تسجل إنجاز المهمة لما ييجي يومها.": "You can log this task once its day comes.", "المؤقت يبدأ في يوم المهمة.": "The timer starts on the task's day.", "تم ترحيل المهمة للغد باختيارك.": "Task moved to tomorrow, as you chose.", "تم إنشاء التحدي. ربنا يثبتك.": "Challenge created. Stay strong.", "هذا اليوم خارج مدة التحدي.": "This day is outside the challenge period.", "اتحفظت المذكرة": "Note saved", "تم حذف المجلد ومحتوياته": "Folder and its contents deleted", "تم حذف المجلد وملفاته": "Folder and its files deleted", "تعذر فتح الملف": "Couldn't open the file", "لم يتم اختيار أي ملف": "No file selected", "أنشئ مجلدًا وافتحه أولًا": "Create and open a folder first", "تعذر تجهيز الملف للحفظ": "Couldn't prepare the file for saving", "تعذر تنزيل الملف": "Couldn't download the file", "اختر ملفًا أقل من 12 ميجا": "Choose a file under 12 MB", "مساحة التخزين ممتلئة؛ حاول تفريغ بعض المساحة.": "Storage is full; try freeing some space.", "تعذّر تشغيل الملف": "Couldn't play the file", "تعذر تجهيز أسماء الملفات": "Couldn't prepare file names", "تم حفظ النغمة لهذا التنبيه": "Tone saved for this alert", "تعذّر حفظ ملف الصوت": "Couldn't save the audio file", "حدّد": "Select", "الأعلى": "Top", "لسه مدة المهمة ما اكتملتش حسب الوقت المتاح وأولوياتك.": "The task's duration isn't complete yet given your available time and priorities.", "ابدأ مؤقت المهمة أولًا، ثم أكّد الإنجاز بعد انتهائه.": "Start the task timer first, then confirm completion once it ends.", "هناك مؤقت لمهمة أخرى جارٍ؛ تابع المؤقت الحالي أولًا.": "Another task's timer is running; continue the current timer first.", "عندك مهمة غير محفوظة في نموذج الخطة؛ أضفها أو امسح اسمها قبل تحويل الفكرة.": "You have an unsaved task in the plan form; add it or clear its name before converting the idea.", "التسجيل متاح من ربع ساعة قبل موعد نومك، ويظل متاحًا بعد ذلك.": "Logging is available from 15 minutes before bedtime and stays available afterwards.", "تعذّر تشغيل النغمة": "Couldn't play the tone", "تعذّر تشغيل الصوت": "Couldn't play the sound", "تعذّر فتح ملفات الهاتف": "Couldn't open phone files", "تم حفظ التعديل": "Edit saved", "تم حذف الورد": "Wird deleted", "اكتب محتوى المذكرة الأول": "Write the note's content first"};
+const D={"اصعد بوقتك": "Rise with your time", "الشرح": "Guide", "ملخص سريع": "Quick summary", "الملخص": "Summary", "الصلوات": "Prayers", "خطة اليوم": "Day plan", "تحديات": "Challenges", "الأوراد": "Wird", "المصحف": "Quran", "مركز قيادة يومك": "Your day's command center", "ملخص يومك": "Your day summary", "الصلاة القادمة": "Next prayer", "متابعة الصلوات": "Prayer tracking", "يومك في قوائم": "Your day in lists", "اضغط على القائمة لتفتح أو تقفل": "Tap a list to open or close it", "الملخص يجمع حالة أقسامك ولا يستبدلها؛ سجّل الإنجاز من القسم المختص، وسيظهر أثره هنا تلقائيًا.": "The summary gathers the state of your sections without replacing them; log progress in the relevant section and it shows up here automatically.", "شرح البرنامج": "App guide", "الإعدادات": "Settings", "الخزنة": "Vault", "الأقسام": "Sections", "ثبّت أيقونة Razman على هاتفك": "Install the Razman icon on your phone", "تظهر على الشاشة الرئيسية وتفتح مثل أي تطبيق.": "It appears on your home screen and opens like any app.", "النسخة المثبتة من الويب لا ترنّ والتطبيق مقفول. المنبهات الحقيقية في تطبيق أندرويد (APK).": "The installed web version can't ring while the app is closed. Real alarms work in the Android app (APK).", "تثبيت": "Install", "الإضاءة نهارية أو ليلية": "Light or dark mode", "أصوات النقر": "Click sounds", "خططي اليوم": "Today's plans", "اليوم فرصة جديدة. ابدأ بأول خطوة.": "Today is a new chance. Start with the first step.", "حسناً": "OK", "إغلاق": "Close", "الخطط": "Plans", "التحديات": "Challenges", "ماذا تريد أن تنجز اليوم؟": "What do you want to get done today?", "اسم المهمة": "Task name", "الأولوية": "Priority", "عالية": "High", "متوسطة": "Medium", "منخفضة": "Low", "المهام العالية بتتقدّم في الجدول وفي قايمة المهام.": "High-priority tasks move up in the schedule and the task list.", "خيارات أكتر": "More options", "إضافة": "Add", "مهام اليوم": "Today's tasks", "اليوم": "Today", "بكرة": "Tomorrow", "لم تبدأ": "Not started", "مثال": "Example", "▶ ابدأ": "▶ Start", "تعديل": "Edit", "قراءة في كتاب نافع": "Read a useful book", "مراجعة تقرير العمل": "Review the work report", "مشاوير البيت والأولاد": "Household and kids errands", "مشي خفيف": "Light walk", "المهام المعلّمة «مثال» للتجربة فقط.": "Tasks marked “Example” are for trying out only.", "امسح الأمثلة": "Clear examples", "جدول يومك": "Your day schedule", "محاسبة وقت اليوم": "Today's time account", "يومك بيبدأ من ميعاد صحيانك لحد ميعاد نومك، وكله وقت متاح.": "Your day runs from wake-up to bedtime, and all of it is available time.", "إجمالي وقتك المتاح": "Total available time", "الوقت المستغل": "Time used", "الوقت الضائع": "Time wasted", "الوقت المتبقي": "Time remaining", "وقت من غير مهمة بيتحسب ضائع. ابدأ مهمة لتوقفه.": "Time without a task counts as wasted. Start a task to stop it.", "اضغط ▶ ابدأ عند أي مهمة، ووقتها الفعلي هو اللي بيتحسب مستغل.": "Press ▶ Start on any task; its actual time is what counts as used.", "متاح من الآن حتى النوم:": "Available from now until bedtime:", "وقت حر": "Free time", "موعد النوم": "Bedtime", "اختم يومك بهدوء": "End your day calmly", "مثال: أذاكر الكورس": "e.g. Study the course", "خطوة كل يوم": "One step every day", "ابدأ تحديًا وتابع التزامك يومًا بيوم.": "Start a challenge and track your commitment day by day.", "تحدياتك": "Your challenges", "＋ تحدٍ جديد": "＋ New challenge", "لسه ما عندكش تحديات. ابدأ من زر «تحدٍ جديد».": "No challenges yet. Start with the “New challenge” button.", "ميعاد الاستيقاظ": "Wake-up time", "كل حاجة محفوظة في مكانها، وتقدر ترجع لها وقت ما تحتاج.": "Everything is saved in place, and you can come back to it any time.", "اللينكات": "Links", "المذكرات": "Notes", "الملفات": "Files", "ملفات PDF وWord وغيرها": "PDF, Word and other files", "اللينكات المحفوظة": "Saved links", "احفظ لينكات الفيديوهات والمواقع في مجلدات حسب الموضوع (بيزنس، تعلّم، …).": "Save video and website links in folders by topic (business, learning, …).", "إنشاء مجلد": "Create folder", "لا توجد مجلدات بعد.": "No folders yet.", "اسم مجلد جديد": "New folder name", "اتضافت لمهام اليوم ✓": "Added to today's tasks ✓", "إلغاء": "Cancel", "ابدأ": "Start", "أو: في يوم محدد (مرة واحدة، اختياري)": "Or: on a specific day (once, optional)", "مثلاً كورس أو بودكاست ينزل يوم معيّن: المهمة تظهر في اليوم ده بس، وتفكّرك بيها الصبح.": "E.g. a course or podcast released on a certain day: the task shows only that day and reminds you in the morning.", "تكرار المهمة (اختياري)": "Repeat task (optional)", "الأحد": "Sunday", "الإثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "الجمعة": "Friday", "السبت": "Saturday", "اترك الأيام بدون تحديد لو المهمة لمرة واحدة. المتكرر يظهر في أيامه ولا يُرحّل.": "Leave days unselected for a one-time task. Repeating tasks show on their days and aren't carried over.", "ابدأ تحديًا جديدًا": "Start a new challenge", "نوع العادة": "Habit type", "اسم العادة": "Habit name", "مدة التحدي بالأيام": "Challenge length in days", "إنشاء التحدي": "Create challenge", "مثال: تعلم اللغة الإنجليزية": "e.g. Learn English", "بناء عادة": "Build a habit", "التوقف عن عادة": "Quit a habit", "شرح برنامج Razman": "Razman guide", "إغلاق ✕": "Close ✕", "دليل بسيط يساعدك تستفيد من كل جزء في البرنامج.": "A simple guide to get the most from every part of the app.", "١. ضبط يومك": "1. Set up your day", "من الإعدادات ⚙️ حدّد ميعاد استيقاظك وميعاد نومك. كل الوقت بينهم هو وقتك المتاح، والبرنامج بيحسبه ويعرضه لك.": "In Settings ⚙️ set your wake-up and bedtime. All the time between them is your available time; the app calculates and shows it.", "٢. خطة اليوم": "2. Day plan", "أضف مهامك بأولوية (عالية، متوسطة، منخفضة)، واختار يوم أو ساعة لو عايز. ابدأ المهمة بزر «ابدأ» والبرنامج يحسب وقتها الفعلي بالستوب ووتش، وتقدر توقف وتكمل بعدين.": "Add your tasks with a priority (high, medium, low), and pick a day or time if you like. Start a task with “Start” and the app tracks its real time with a stopwatch; you can pause and resume later.", "٣. الوقت المستغل والضائع": "3. Time used and wasted", "أي وقت بتشتغل فيه على مهمة بيتحسب مستغل. الوقت اللي بيعدي من غير مهمة بيتحسب ضائع، ومبيرجعش لو أضفت مهمة بعدها.": "Any time you spend on a task counts as used. Time passing without a task counts as wasted, and doesn't come back if you add a task afterwards.", "٤. المؤقت التنازلي": "4. Countdown timer", "تقدر تحط مؤقت تنازلي فوق الستوب ووتش، ويرن لما الوقت يخلص.": "You can set a countdown timer above the stopwatch; it rings when time is up.", "٥. التحديات": "5. Challenges", "ابدأ تحدي والتزم بيه يوم بيوم وتابع تقدمك.": "Start a challenge, stick to it day by day and track your progress.", "٦. الخزنة": "6. Vault", "احفظ اللينكات والمذكرات والملفات في مجلدات، وكلها محمية داخل الخزنة.": "Save links, notes and files in folders, all protected inside the vault.", "اصعد بوقتك خطوة خطوة.": "Rise with your time, step by step.", "لسه وقت الصلاة ما دخلش": "It's not prayer time yet", "اتضافت لخطة النهارده ✓": "Added to today's plan ✓", "اتضافوا لخطة النهارده بالترتيب ✓": "Added to today's plan in order ✓", "اتأجّلت ساعة، وباقي المهام اتظبطت حواليها ✓": "Postponed an hour; other tasks adjusted around it ✓", "تقدر تسجل إنجاز المهمة لما ييجي يومها.": "You can log this task once its day comes.", "المؤقت يبدأ في يوم المهمة.": "The timer starts on the task's day.", "تم ترحيل المهمة للغد باختيارك.": "Task moved to tomorrow, as you chose.", "تم إنشاء التحدي. ربنا يثبتك.": "Challenge created. Stay strong.", "هذا اليوم خارج مدة التحدي.": "This day is outside the challenge period.", "اتحفظت المذكرة": "Note saved", "تم حذف المجلد ومحتوياته": "Folder and its contents deleted", "تم حذف المجلد وملفاته": "Folder and its files deleted", "تعذر فتح الملف": "Couldn't open the file", "لم يتم اختيار أي ملف": "No file selected", "أنشئ مجلدًا وافتحه أولًا": "Create and open a folder first", "تعذر تجهيز الملف للحفظ": "Couldn't prepare the file for saving", "تعذر تنزيل الملف": "Couldn't download the file", "اختر ملفًا أقل من 12 ميجا": "Choose a file under 12 MB", "مساحة التخزين ممتلئة؛ حاول تفريغ بعض المساحة.": "Storage is full; try freeing some space.", "تعذّر تشغيل الملف": "Couldn't play the file", "تعذر تجهيز أسماء الملفات": "Couldn't prepare file names", "تم حفظ النغمة لهذا التنبيه": "Tone saved for this alert", "تعذّر حفظ ملف الصوت": "Couldn't save the audio file", "حدّد": "Select", "الأعلى": "Top", "لسه مدة المهمة ما اكتملتش حسب الوقت المتاح وأولوياتك.": "The task's duration isn't complete yet given your available time and priorities.", "ابدأ مؤقت المهمة أولًا، ثم أكّد الإنجاز بعد انتهائه.": "Start the task timer first, then confirm completion once it ends.", "هناك مؤقت لمهمة أخرى جارٍ؛ تابع المؤقت الحالي أولًا.": "Another task's timer is running; continue the current timer first.", "عندك مهمة غير محفوظة في نموذج الخطة؛ أضفها أو امسح اسمها قبل تحويل الفكرة.": "You have an unsaved task in the plan form; add it or clear its name before converting the idea.", "التسجيل متاح من ربع ساعة قبل موعد نومك، ويظل متاحًا بعد ذلك.": "Logging is available from 15 minutes before bedtime and stays available afterwards.", "تعذّر تشغيل النغمة": "Couldn't play the tone", "تعذّر تشغيل الصوت": "Couldn't play the sound", "تعذّر فتح ملفات الهاتف": "Couldn't open phone files", "تم حفظ التعديل": "Edit saved", "تم حذف الورد": "Wird deleted", "اكتب محتوى المذكرة الأول": "Write the note's content first", "مهام الأولوية العالية": "High-priority tasks", "مهام الأولوية المتوسطة": "Medium-priority tasks", "مهام الأولوية المنخفضة": "Low-priority tasks", "🔔 نبّهني وثبّت المهمة في وقت (اختياري)": "🔔 Remind me and pin the task at a time (optional)", "لو عندك ميعاد معيّن (يوم كذا الساعة كذا)، حدّد الوقت وهييجيلك تنبيه في ميعاده وتتثبّت المهمة فيه في الجدول.": "If you have a set appointment (a certain day and hour), pick the time: you'll get an alert then and the task is pinned at that time in the schedule.", "تاريخ آخر": "Other date", "فتح المجلد ←": "Open folder →", "حذف": "Delete", "نغمة أختارها من الهاتف": "A tone I pick from my phone", "تنبيه": "Alert", "يناير": "Jan", "فبراير": "Feb", "مارس": "Mar", "أبريل": "Apr", "مايو": "May", "يونيو": "Jun", "يوليو": "Jul", "أغسطس": "Aug", "سبتمبر": "Sep", "أكتوبر": "Oct", "نوفمبر": "Nov", "ديسمبر": "Dec"};
+const MN2={'يناير':'Jan','فبراير':'Feb','مارس':'Mar','أبريل':'Apr','مايو':'May','يونيو':'Jun','يوليو':'Jul','أغسطس':'Aug','سبتمبر':'Sep','أكتوبر':'Oct','نوفمبر':'Nov','ديسمبر':'Dec'};
 const DAYS={'الأحد':'Sunday','الإثنين':'Monday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday','السبت':'Saturday'};
 const MON={'يناير':'Jan','فبراير':'Feb','مارس':'Mar','أبريل':'Apr','إبريل':'Apr','مايو':'May','يونيو':'Jun','يوليو':'Jul','أغسطس':'Aug','سبتمبر':'Sep','أكتوبر':'Oct','نوفمبر':'Nov','ديسمبر':'Dec'};
 const AR=/[\u0600-\u06FF]/;
@@ -4755,6 +4814,9 @@ const RULES=[
  [/^تم حفظ (\d+) ملف بنجاح$/,(m,n)=>n+' file(s) saved'],
  [/^اتسجّلت المهمة ليوم (.+) ✓$/,(m,d)=>'Task logged for '+d+' ✓'],
  [/^(\d+) لينك محفوظ$/,(m,n)=>n+' saved link(s)'],[/^(\d+) مذكرة محفوظة$/,(m,n)=>n+' saved note(s)'],
+ [/^(\d+):(\d{2}) ([صم])$/,(m,h,mi,ap)=>h+':'+mi+' '+(ap==='ص'?'AM':'PM')],
+ [/^🔔 (.+)$/,(m,x)=>'🔔 '+T(x)],
+ [/^(\d+) \/ (\d+)$/,(m,a,b)=>a+' / '+b],
  [/^· (.+)$/,(m,x)=>'· '+T(x)],
  [/^هتبدأ «(.+)» دلوقتي، ووقتها هيتحسب من اللحظة دي لحد ما تنهيها\. تبدأ؟$/,(m,x)=>'You\'re about to start “'+T(x)+'” now; its time counts from this moment until you finish it. Start?'],
  [/^المؤقت التنازلي (.+) اتضبط، والعدّ لسه شغّال\.$/,(m,x)=>'Countdown '+dur(x)+' set; counting is still running.'],
@@ -4797,7 +4859,7 @@ function setLang(l){
   const h=document.documentElement; h.lang=lang; h.dir=lang==='en'?'ltr':'rtl';
   const a=document.getElementById('app'); if(a){a.lang=lang;a.dir=h.dir}
   document.body.classList.toggle('lang-en',lang==='en');
-  if(lang==='en') document.title='Ascend'; 
+  if(lang==='en') document.title='Razman'; 
   run(document.body);
   const b=document.getElementById('lgBtn'); if(b) b.textContent=lang==='en'?'ع':'EN';
   // re-render dynamic parts that were written as text

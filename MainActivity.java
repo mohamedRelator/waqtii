@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Ascend")
+                        .setTitle("Razman")
                         .setMessage(message)
                         .setPositiveButton("موافق", (dialog, which) -> result.confirm())
                         .setNegativeButton("إلغاء", (dialog, which) -> result.cancel())
@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         content.addView(logoFrame, logoFrameParams);
 
         TextView appName = new TextView(this);
-        appName.setText("Ascend");
+        appName.setText("Razman");
         appName.setTextColor(Color.WHITE);
         appName.setTextSize(32);
         appName.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
@@ -192,16 +192,6 @@ public class MainActivity extends Activity {
         dividerParams.topMargin = dp(17);
         dividerParams.bottomMargin = dp(20);
         content.addView(divider, dividerParams);
-
-        TextView dua = new TextView(this);
-        dua.setText("الرجاء الدعاء لوالدي بالرحمة والمغفرة");
-        dua.setTextColor(Color.rgb(245, 246, 239));
-        dua.setTextSize(17);
-        dua.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        dua.setGravity(Gravity.CENTER);
-        dua.setLineSpacing(dp(5), 1.0f);
-        content.addView(dua, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView credit = new TextView(this);
         credit.setText("Created & Developed by Mohamed Wafeek");
