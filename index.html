@@ -1037,6 +1037,7 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
 .hb-pv{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}.hb-pv-card{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:10px}
 .hb-pv-card iframe{width:100%;height:68vh;border:0;border-radius:10px}.hb-pv-c{display:grid;gap:8px;justify-items:center;text-align:center}.hb-pv-c img,.hb-pv-c video{max-width:100%;max-height:64vh;border-radius:10px}.hb-pv-c audio{width:100%}
 .gx-list{display:grid;gap:10px}.gx{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px;display:grid;gap:8px}.gx-h{display:grid;gap:8px}.gx-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gx-e{min-width:38px}.gw-mu,.gw-sg{margin:4px 0 8px;flex-wrap:wrap;overflow:visible}.gw-v{display:grid;place-items:center;height:100%;font-size:26px}.gw-v small{font-size:10px;color:var(--ink2)}.hb-x2{inset-inline-end:auto;inset-inline-start:6px}
+.tl{display:grid;gap:8px;margin:8px 0}.tl-t{font-weight:700;font-size:14px}.tl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.tl-row.on{border-color:var(--accent);background:var(--surface2)}.tl-n{min-width:0;overflow:hidden;text-overflow:ellipsis}.tl-n small{color:var(--accent)}.tl-b{display:flex;gap:6px;flex:0 0 auto}.tl-del{color:#c0392b}#taskToneRadios{display:none}
 </style>
 </head>
 <body>
@@ -1324,6 +1325,7 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
         <legend>🔔 نغمة تنبيهات المهام</legend>
         <div class="radios" id="taskToneRadios"></div>
         <div class="mu" id="taskMuList" hidden></div>
+        <div class="tl" id="toneLib"></div>
         <div class="formrow">
           <label class="btn" for="taskAdhanFile">اختيار نغمة من التليفون</label>
           <input id="taskAdhanFile" type="file" accept="audio/*" hidden>
@@ -3204,7 +3206,7 @@ function setSound(kind,tone,id){
     try{
       const raw=await file.arrayBuffer(), db=await idb();
       await new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put({name:file.name,data:raw},'adhan-'+kind);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
-      const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind; window['customSound_'+kind]={name:file.name,data:raw};
+      const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind; window['customSound_'+kind]={name:file.name,data:raw}; if(kind==='task') await tlAdd(file.name,'',raw);
       saveAll(); syncTone(kind); syncSoon(); toast('تم حفظ النغمة لهذا التنبيه');
     }catch(err){toast('تعذّر حفظ ملف الصوت');}
     e.target.value='';
@@ -3220,7 +3222,58 @@ function setSound(kind,tone,id){
   });
   renderMu(kind); syncTone(kind);
 });
-window.onAdhanPicked=(kind,name)=>{
+
+/* ===== قايمة النغمات المحفوظة (تنبيهات المهام) ===== */
+const TL_KEY='razmen.tones.v1'; let TL={list:[],active:''};
+try{const r=JSON.parse(localStorage.getItem(TL_KEY)||'null'); if(r&&Array.isArray(r.list)) TL=r;}catch(e){}
+function tlSave(){try{localStorage.setItem(TL_KEY,JSON.stringify(TL))}catch(e){}}
+function tlIdbGet(key){return idb().then(db=>new Promise(res=>{const q=db.transaction('f').objectStore('f').get(key);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})).catch(()=>null)}
+function tlIdbPut(key,val){return idb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(val,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)}))}
+function tlIdbDel(key){return idb().then(db=>new Promise(res=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').delete(key);tx.oncomplete=res;tx.onerror=res})).catch(()=>{})}
+function tlRender(){
+  const box=$('#toneLib'); if(!box) return;
+  const rows=[{id:'',name:'🔔 الجرس الافتراضي'}].concat(TL.list.map(x=>({id:x.id,name:'🎵 '+x.name})));
+  box.innerHTML='<div class="tl-t">نغماتي المحفوظة</div>'+rows.map(r=>'<div class="tl-row'+(TL.active===r.id?' on':'')+'" data-id="'+esc(r.id)+'"><span class="tl-n">'+esc(r.name)+(TL.active===r.id?' <small>✓ المختارة</small>':'')+'</span><span class="tl-b">'+(TL.active===r.id?'':'<button type="button" class="mini-btn" data-a="use">اختيار</button>')+(r.id&&!NAT?'<button type="button" class="mini-btn" data-a="play">استمع</button>':'')+(r.id?'<button type="button" class="mini-btn tl-del" data-a="del">حذف</button>':'')+'</span></div>').join('')+(TL.list.length?'':'<p class="hint">اضغط «اختيار نغمة من التليفون» وهتتحفظ هنا، وتقدر تضيف أكتر من نغمة وتبدّل بينهم.</p>');
+}
+async function tlAdd(name,uri,raw){
+  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(raw){try{await tlIdbPut('tone-'+id,{name:name,data:raw})}catch(e){toast('تعذّر حفظ ملف الصوت');return}}
+  TL.list=TL.list.filter(x=>!(uri&&x.uri===uri));
+  TL.list.push({id:id,name:name,uri:uri||''}); TL.active=id; tlSave(); tlRender();
+}
+async function tlUse(id){
+  TL.active=id; tlSave();
+  if(!id){ setSound('task','chime',''); tlRender(); toast('تم اختيار الجرس الافتراضي'); return; }
+  const e=TL.list.find(x=>x.id===id); if(!e){tlRender();return}
+  if(NAT){
+    try{NAT.setAdhanUri('task',e.uri,e.name)}catch(err){}
+    S.taskTone='adhan'; S.taskAdhanId='custom:task'; saveAll(); syncTone('task'); syncSoon();
+    try{NAT.test('task','adhan','')}catch(err){}
+  }else{
+    const v=await tlIdbGet('tone-'+id);
+    if(v){ window.customSound_task={name:v.name,data:v.data}; try{await tlIdbPut('adhan-task',{name:v.name,data:v.data})}catch(err){}
+      S.taskTone='adhan'; S.taskAdhanId='custom:task'; saveAll(); syncTone('task'); syncSoon(); }
+  }
+  tlRender(); toast('تم اختيار «'+e.name+'»');
+}
+(function(){
+  const box=$('#toneLib'); if(!box) return; tlRender();
+  let prev=null;
+  box.addEventListener('click',async ev=>{
+    const b=ev.target.closest('[data-a]'), row=ev.target.closest('.tl-row'); if(!b||!row) return; const id=row.dataset.id;
+    if(b.dataset.a==='use') return tlUse(id);
+    if(b.dataset.a==='play'){ const v=await tlIdbGet('tone-'+id); if(!v) return; try{prev&&prev.pause()}catch(e){} prev=new Audio(URL.createObjectURL(new Blob([v.data]))); prev.play().catch(()=>toast('تعذّر تشغيل النغمة')); return; }
+    if(b.dataset.a==='del'){
+      const e=TL.list.find(x=>x.id===id); if(!e) return;
+      const ok=await (window.razAsk?window.razAsk('حذف النغمة «'+e.name+'» من القايمة؟','حذف'):Promise.resolve(true)); if(!ok) return;
+      TL.list=TL.list.filter(x=>x.id!==id); await tlIdbDel('tone-'+id);
+      if(TL.active===id){ TL.active=''; setSound('task','chime',''); }
+      tlSave(); tlRender(); toast('تم حذف النغمة');
+    }
+  });
+})();
+window.onAdhanPicked=(kind,name,uri)=>{
+  if(kind==='task'&&uri) tlAdd(name,uri);
   const f=soundField(kind); S[f.tone]='adhan'; S[f.id]='custom:'+kind;
   if(NAT){try{NAT.setAdhanAsset(kind,'','')}catch(e){}}
   saveAll(); syncTone(kind); toast('تم حفظ نغمة '+soundTitle(kind)+': '+name); syncSoon();

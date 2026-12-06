@@ -320,7 +320,7 @@ public class MainActivity extends Activity {
                 .putString("adhanName_" + suffix, name)
                 .apply();
         web.evaluateJavascript(
-                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + ")", null);
+                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + "," + JSONObject.quote(uri.toString()) + ")", null);
     }
 
     @Override
@@ -392,6 +392,21 @@ public class MainActivity extends Activity {
                     editor.remove("adhanUri_" + suffix).remove("adhanName_" + suffix);
                 }
                 editor.apply();
+            } catch (Exception ignored) {
+            }
+        }
+
+        /** Activates a saved tone from the page's tone library (content URI already permitted). */
+        @JavascriptInterface
+        public void setAdhanUri(String kind, String uri, String name) {
+            try {
+                String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
+                AlarmScheduler.prefs(MainActivity.this).edit()
+                        .putString("adhanUri_" + suffix, uri == null ? "" : uri)
+                        .putString("adhanName_" + suffix, name == null ? "" : name)
+                        .putString("adhanAsset_" + suffix, "")
+                        .putString("adhanAssetName_" + suffix, "")
+                        .apply();
             } catch (Exception ignored) {
             }
         }
