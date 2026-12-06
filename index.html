@@ -1080,6 +1080,18 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
 .tp-sel{flex:1 1 130px;min-width:0;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:4px 8px}
 .tp .mini-btn{min-height:40px}
 #tmrAlarmPick .tp{width:100%;box-sizing:border-box}
+
+/* Razman v4.2: folder pages, thumbnails, media add button */
+.fp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.fp-back{min-height:46px;flex:1 1 auto;justify-content:center;display:flex;align-items:center;font-weight:700}
+.fp-head{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--surface2),var(--surface))}
+.fp-head h2{margin:0;font-size:20px;overflow-wrap:anywhere}.fp-head small{color:var(--ink2)}
+.fp-ic{font-size:34px;line-height:1}
+.hb-row.hb-fold .hb-main{min-height:62px;border-inline-start:4px solid var(--accent)}
+.hb-th{position:relative;width:54px!important;height:54px;flex:0 0 54px;border-radius:12px;overflow:hidden;background:var(--surface2);display:block}
+.hb-th img,.hb-th video{width:100%;height:100%;object-fit:cover;display:block}
+.hb-pl{position:absolute;inset:auto 4px 4px auto;font-style:normal;font-size:10px;color:#fff;background:rgba(0,0,0,.6);border-radius:99px;padding:1px 6px}
+.gw-ph+.hb-add{margin-top:12px}
 </style>
 </head>
 <body>
@@ -5073,6 +5085,7 @@ async function rmNodes(p,ids){for(const id of ids){const n=p.nodes.find(x=>x.id=
 const fmtD=t=>{try{return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
 function dtLbl(n){return '<span class="gw-dt"'+(n.ts?'':' data-dfid="'+n.fid+'"')+'>'+(n.ts?fmtD(n.ts):'')+'</span>'}
 const ICON={folder:'📁',link:'🔗',note:'📝',file:'📄'};
+function thOrIc(n){const m=n.mime||'';if(m.startsWith('image/'))return '<span class="hb-ic hb-th"><img data-fid="'+n.fid+'" alt=""></span>';if(m.startsWith('video/'))return '<span class="hb-ic hb-th"><video data-fid="'+n.fid+'" muted playsinline preload="metadata"></video><i class="hb-pl">▶</i></span>';return '<span class="hb-ic">'+fileIcon(n)+'</span>'}
 function fileIcon(n){const m=n.mime||'';return m.startsWith('image/')?'🖼️':m.startsWith('audio/')?'🎧':m.startsWith('video/')?'🎞️':m==='application/pdf'?'📕':'📄'}
 function sz(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
 
@@ -5102,8 +5115,8 @@ function gymEx(p,k,w,x){
     h+='<form class="hb-form" data-save="g2exedit" data-id="'+x.id+'"><label class="gx-l">اسم التمرين</label><input class="hb-in" name="n" maxlength="40" value="'+esc(x.n)+'"><div class="gx-two"><div><label class="gx-l">عدد المجموعات</label><input class="hb-in" name="a" type="number" inputmode="numeric" min="0" max="99" placeholder="3" value="'+esc(ps[0])+'"></div><div><label class="gx-l">عدد التكرارات</label><input class="hb-in" name="b" type="number" inputmode="numeric" min="0" max="999" placeholder="12" value="'+esc(ps[1])+'"></div></div><div class="hb-fa"><button class="btn primary" type="submit">✓ حفظ</button></div></form>'
      +'<div class="hb-fa"><button type="button" class="folder-delete" data-act="del-ex" data-id="'+x.id+'">🗑 حذف التمرين</button></div>';
   }else if(t==='img'||t==='vid'){const vid=t==='vid';
-    h+='<div class="hb-add"><label class="btn primary gx-big hb-fl">'+(vid?'＋ إضافة فيديو':'＋ إضافة صورة')+'<input type="file" accept="'+(vid?'video/*':'image/*')+'" multiple hidden data-hbfile="gym" data-ex="'+x.id+'"></label></div>'
-     +(mediaTiles2(p,'x'+x.id,vid)||'<p class="small hb-empty">'+(vid?'لسه مفيش فيديوهات للتمرين ده.':'لسه مفيش صور للتمرين ده.')+'</p>');
+    const addB='<div class="hb-add"><label class="btn primary gx-big hb-fl">'+(vid?'＋ إضافة فيديو':'＋ إضافة صورة')+'<input type="file" accept="'+(vid?'video/*':'image/*')+'" multiple hidden data-hbfile="gym" data-ex="'+x.id+'"></label></div>',tl=mediaTiles2(p,'x'+x.id,vid);
+    h+=tl?tl+addB:addB+'<p class="small hb-empty">'+(vid?'لسه مفيش فيديوهات للتمرين ده.':'لسه مفيش صور للتمرين ده.')+'</p>';
   }else{
     h+='<form class="hb-form" data-save="g2exnote" data-id="'+x.id+'"><label class="gx-l">ملاحظاتك على التمرين (الوزن، الشكل الصح، تنبيهات…)</label><textarea class="hb-in" name="t" rows="7" placeholder="اكتب هنا…">'+esc(x.note||'')+'</textarea><div class="hb-fa"><button class="btn primary" type="submit">✓ حفظ الملاحظة</button></div></form>';
   }
@@ -5139,7 +5152,8 @@ function gymDay(p,k){
   const dt=v.dt||'m',dm=p.nodes.filter(n=>n.sec==='d'+d&&n.type==='file').length;
   h+='<div class="gx-tabs gx-tabs2" role="tablist"><button type="button" role="tab" class="gx-tab'+(dt==='m'?' on':'')+'" aria-selected="'+(dt==='m')+'" data-act="gdt" data-t="m">🎯 العضلات والتمارين</button><button type="button" role="tab" class="gx-tab'+(dt==='p'?' on':'')+'" aria-selected="'+(dt==='p')+'" data-act="gdt" data-t="p">📷 صور اليوم'+(dm?' ('+dm+')':'')+'</button></div>';
   if(dt==='p'){
-    return h+'<div class="hb-add"><label class="btn primary gx-big hb-fl">＋ إضافة صور أو فيديوهات<input type="file" accept="image/*,video/*" multiple hidden data-hbfile="gym" data-day="1"></label></div>'+(mediaTiles(p,'d'+d)||'<p class="small hb-empty">لسه مفيش صور أو فيديوهات لليوم ده.</p>');
+    const addB='<div class="hb-add"><label class="btn primary gx-big hb-fl">＋ إضافة صور أو فيديوهات<input type="file" accept="image/*,video/*" multiple hidden data-hbfile="gym" data-day="1"></label></div>',tl=mediaTiles(p,'d'+d);
+    return h+(tl?tl+addB:addB+'<p class="small hb-empty">لسه مفيش صور أو فيديوهات لليوم ده.</p>');
   }
   const names=Object.keys(lib).concat(mus.filter(m=>!(m in lib))),ed=!!v.muEd;
   let b1='<div class="gx-tiles">'+names.map(m=>'<div class="gx-tw"><button type="button" class="gx-tile'+(mus.includes(m)?' on':'')+'" data-act="gmu" data-m="'+esc(m)+'" aria-pressed="'+mus.includes(m)+'">'+(mus.includes(m)?'✓ ':'')+esc(m)+'</button>'+(ed&&(m in lib)?'<button type="button" class="gw-cx" data-act="gmulib" data-m="'+esc(m)+'" aria-label="شيل من القايمة">✕</button>':'')+'</div>').join('')+'</div>';
@@ -5170,9 +5184,13 @@ function render(k){
     const rs=p.secs.find(x=>x.id===v.ren);if(rs) h+=renForm('s',rs.id,rs.n);
     if(v.form==='sec') h+='<form class="hb-form" data-save="sec"><input class="hb-in" name="n" maxlength="30" placeholder="اسم القسم" autofocus><div class="hb-fa"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="cancel">إلغاء</button></div></form>';
   }else{
-    h+=chips(k);const s=S(k);const df=secDef(s);const trail=v.path.map(id=>p.nodes.find(n=>n.id===id)).filter(Boolean);
-    h+='<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+s.i+' '+esc(s.n)+'</h2></div>';
-    h+='<div class="hb-crumbs"><button type="button" data-act="crumb" data-i="0">'+esc(p.name)+'</button>'+trail.map((f,i)=>'<span>›</span><button type="button" data-act="crumb" data-i="'+(i+1)+'">'+esc(f.name)+'</button>').join('')+'</div>';
+    const s=S(k);const df=secDef(s);const trail=v.path.map(id=>p.nodes.find(n=>n.id===id)).filter(Boolean);if(!trail.length)h+=chips(k);
+    if(trail.length){
+      const cur=trail[trail.length-1],par=trail.length>1?trail[trail.length-2].name:s.n;
+      h+='<div class="fp-top"><button type="button" class="btn fp-back" data-act="back">→ رجوع إلى «'+esc(par)+'»</button>'+(trail.length>1?'<button type="button" class="mini-btn" data-act="crumb" data-i="0">⌂ '+esc(s.n)+'</button>':'')+'</div><div class="fp-head"><span class="fp-ic">📁</span><div><h2>'+esc(cur.name)+'</h2><small>مجلد داخل «'+esc(par)+'»</small></div></div>';
+    }else{
+      h+='<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+s.i+' '+esc(s.n)+'</h2></div>';
+    }
     h+='<div class="hb-add"><button type="button" class="mini-btn" data-act="form" data-f="folder">📁 مجلد</button>'+(df.t.includes('l')?'<button type="button" class="mini-btn" data-act="form" data-f="link">🔗 لينك</button>':'')+(df.t.includes('n')?'<button type="button" class="mini-btn" data-act="form" data-f="note">📝 مذكرة</button>':'')+(df.t.includes('f')?'<label class="mini-btn hb-fl">'+fileLabel(df.a)+'<input type="file" multiple hidden accept="'+esc(df.a)+'" data-hbfile="'+k+'"></label>':'')+'</div>';
     if(v.form&&v.form!=='sec'){
       const f=v.form;
@@ -5184,13 +5202,13 @@ function render(k){
     }
     const list=kids(p,s.id,v.path[v.path.length-1]||null).sort((a,b)=>(a.type==='folder'?0:1)-(b.type==='folder'?0:1));
     h+=list.length?'<div class="hb-list">'+list.map(n=>{
-      if(n.type==='folder'){const cnt=descend(p,n.id).filter(x=>x.type!=='folder').length;return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-f" data-id="'+n.id+'"><span class="hb-ic">📁</span><span class="hb-t">'+esc(n.name)+'</span><small>'+cnt+' عنصر ←</small></button><button type="button" class="mini-btn gx-e" data-act="ren" data-id="'+n.id+'">✏️</button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(v.ren===n.id?renForm('n',n.id,n.name):'')}
+      if(n.type==='folder'){const cnt=descend(p,n.id).filter(x=>x.type!=='folder').length;return '<div class="hb-row hb-fold"><button type="button" class="hb-main" data-act="open-f" data-id="'+n.id+'"><span class="hb-ic">📁</span><span class="hb-t">'+esc(n.name)+'</span><small>'+cnt+' عنصر</small></button><button type="button" class="mini-btn gx-e" data-act="ren" data-id="'+n.id+'">✏️</button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(v.ren===n.id?renForm('n',n.id,n.name):'')}
       if(n.type==='link')return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-l" data-id="'+n.id+'"><span class="hb-ic">🔗</span><span class="hb-t">'+esc(n.name||n.url)+'</span><small dir="ltr">'+esc(n.url.replace(/^https?:\/\//,'').slice(0,40))+'</small></button><button type="button" class="mini-btn gx-e" data-act="ren" data-id="'+n.id+'">✏️</button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(v.ren===n.id?renForm('n',n.id,n.name,n.url):'');
       if(n.type==='note'){const ed=v.note===n.id;return '<div class="hb-row hb-notev"><button type="button" class="hb-main" data-act="note" data-id="'+n.id+'"><span class="hb-ic">📝</span><span class="hb-t">'+esc(n.name)+'</span><small>'+esc((n.text||'').slice(0,50))+'</small></button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(ed?'<form class="hb-form" data-save="note-edit" data-id="'+n.id+'"><input class="hb-in" name="n" maxlength="60" value="'+esc(n.name)+'"><textarea class="hb-in" name="t" rows="6">'+esc(n.text||'')+'</textarea><div class="hb-fa"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="cancel">إغلاق</button></div></form>':'')}
-      return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-file" data-id="'+n.id+'"><span class="hb-ic">'+fileIcon(n)+'</span><span class="hb-t">'+esc(n.name)+'</span><small>'+sz(n.size||0)+'</small></button><button type="button" class="mini-btn gx-e" data-act="ren" data-id="'+n.id+'">✏️</button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(v.ren===n.id?renForm('n',n.id,n.name):'');
+      return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-file" data-id="'+n.id+'">'+thOrIc(n)+'<span class="hb-t">'+esc(n.name)+'</span><small>'+sz(n.size||0)+(n.ts?' · '+fmtD(n.ts):'')+'</small></button><button type="button" class="mini-btn gx-e" data-act="ren" data-id="'+n.id+'">✏️</button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(v.ren===n.id?renForm('n',n.id,n.name):'');
     }).join('')+'</div>':'<p class="small hb-empty">القسم فاضي. ابدأ بمجلد أو أضف أول عنصر.</p>';
   }
-  root.innerHTML=h; if(k==='gym') thumbs(root);
+  root.innerHTML=h; thumbs(root);
 }
 async function preview(k,id,auto){
   const p=P(k),n=p.nodes.find(x=>x.id===id);if(!n)return;const f=await fget(n.fid);if(!f){tst('تعذر فتح الملف');return}
