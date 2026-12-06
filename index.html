@@ -986,6 +986,50 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
 .pg-head.high button{border-inline-start:5px solid #d32f2f}.pg-head.mid button{border-inline-start:5px solid #f57c00}.pg-head.low button{border-inline-start:5px solid #f9c80e}
 .tag.at{background:rgba(13,148,136,.14);color:var(--accent)}
 .folder-row{display:flex;gap:6px;align-items:stretch}
+
+/* Razman header + navigation polish */
+.top{display:grid!important;grid-template-columns:minmax(0,1fr) 48px 48px 48px;align-items:center;gap:10px;margin:0 0 18px;padding:0!important}
+.top .brand{grid-column:1/-1;justify-content:center;gap:10px;min-width:0}
+.top .brand-mark{width:66px;height:66px;filter:drop-shadow(0 5px 14px rgba(213,169,83,.25))}
+.top .brand-name{display:grid;gap:3px}.top .brand-name b{font-family:var(--font-display);font-size:21px;letter-spacing:.4px}.top .brand-name small{font-size:11px;color:var(--ink2)}
+.top .guide-btn,.top .settings-btn{width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;margin:0!important;justify-self:center;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:15px;background:linear-gradient(145deg,var(--surface),var(--surface2));color:var(--accent);box-shadow:0 4px 13px rgba(8,18,38,.12),inset 0 1px 0 rgba(255,255,255,.16)}
+.top .guide-btn span,.top .settings-btn span{font-size:22px;line-height:1;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 60%,transparent))}
+.top .guide-btn small{display:none}
+.top .guide-btn{grid-column:2}.top #settingsBtn{grid-column:3}.top #menuBtn{grid-column:4}
+.top .dates{grid-column:1/-1;text-align:center;justify-self:center;margin-top:1px}
+.top .settings-btn.spin span{animation:gearGlow .52s ease}
+@keyframes gearGlow{50%{transform:rotate(180deg) scale(1.2);filter:drop-shadow(0 0 10px var(--accent))}}
+.seg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;padding:8px!important;border:1px solid var(--line);border-radius:18px!important;background:linear-gradient(135deg,var(--surface2),var(--surface))!important;box-shadow:0 8px 24px rgba(5,15,35,.08)}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:62px;padding:7px 2px!important;border:1px solid transparent!important;border-radius:13px!important;font-size:11.5px!important;font-weight:700!important;line-height:1.25;white-space:nowrap}
+.seg button .nav-ico{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;font-size:19px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));text-shadow:0 0 9px color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.seg button[aria-pressed="true"]{background:linear-gradient(145deg,var(--surface),var(--surface2))!important;border-color:color-mix(in srgb,var(--accent) 55%,var(--line))!important;color:var(--ink)!important;box-shadow:0 3px 12px rgba(7,17,38,.12),inset 0 0 0 1px color-mix(in srgb,var(--accent) 15%,transparent)!important}
+.seg button[aria-pressed="true"] .nav-ico{background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#fff));color:#17233b;text-shadow:none;box-shadow:0 0 13px color-mix(in srgb,var(--accent) 50%,transparent)}
+@media(max-width:380px){.seg{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:6px!important}.seg button{min-height:57px;font-size:10.5px!important}.top{grid-template-columns:minmax(0,1fr) 44px 44px 44px!important;gap:7px!important}.top .guide-btn,.top .settings-btn{width:42px!important;height:42px!important;min-height:42px!important}}
+/* Personal learning, media and fitness libraries */
+.library-tab{padding-bottom:30px}
+.lib-hero{padding:18px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:18px;background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 55%),linear-gradient(135deg,var(--surface),var(--surface2));margin:8px 0 16px}
+.lib-kicker{font-size:12px;color:var(--accent);font-weight:800}.lib-hero h2{margin:3px 0 4px;font-size:23px}.lib-hero p{margin:0;color:var(--ink2);font-size:13px}
+.lib-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+.lib-cat{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--surface);color:var(--ink2);font-size:12px;font-weight:700}
+.lib-cat.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 30%,transparent)}
+.lib-form{display:grid;gap:11px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:6px 0 18px}
+.lib-form input,.lib-form select,.lib-form textarea{width:100%;min-height:43px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:9px 11px}
+.lib-form textarea{min-height:75px;resize:vertical}
+.lib-form .lib-add{border:0;border-radius:11px;padding:11px;background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 68%,#fff));color:#17233b;font-weight:800}
+.lib-list{display:grid;gap:10px}
+.lib-item{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:8px;min-width:0}
+.lib-item-head{display:flex;align-items:flex-start;gap:9px}
+.lib-item-icon{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--surface2));color:var(--accent);font-size:18px}
+.lib-item-title{font-weight:800;overflow-wrap:anywhere}.lib-item-meta{font-size:11px;color:var(--ink2)}
+.lib-item-note{font-size:13px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+.lib-actions{display:flex;gap:7px;flex-wrap:wrap}
+.lib-actions a,.lib-actions button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:var(--surface2);color:var(--ink);font-size:12px;font-weight:700}
+.lib-actions .danger{color:var(--hi)}
+.lib-empty{padding:22px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--ink2);font-size:13px}
+.lib-file-label{display:flex;align-items:center;gap:8px;padding:10px;border:1px dashed var(--accent);border-radius:10px;color:var(--ink2);font-size:13px}
+.lib-file-label input{padding:0;border:0;min-height:unset;background:transparent}
+@media(max-width:430px){.lib-hero{padding:15px}.lib-form{padding:11px}}
+
 </style>
 </head>
 <body>
@@ -994,11 +1038,11 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
 <div id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand"><img class="brand-mark" src="razman-logo.png" alt="Razman"><div class="brand-name"><b>Razman</b><small>اصعد بوقتك</small></div></div>
-    <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span>ⓘ</span><small>شرح البرنامج</small><em class="hb-l">الشرح</em></button>
+    <button class="guide-btn" id="guideBtn" type="button" aria-label="شرح البرنامج" title="شرح البرنامج"><span aria-hidden="true">ⓘ</span><small>الشرح</small></button>
     <button class="help-btn" id="helpBtn" type="button" hidden aria-hidden="true" tabindex="-1">🤲 الحقني</button>
-    <button class="summary-btn" id="summaryBtn" type="button"><span class="hb-i">📋</span> ملخص سريع</button>
+
     <button class="settings-btn" id="settingsBtn" type="button" aria-label="الإعدادات" title="الإعدادات"><span aria-hidden="true">⚙</span></button>
-    <button class="settings-btn menu-btn" id="menuBtn" type="button" aria-label="الخزنة" title="الخزنة"><span aria-hidden="true">🗂️</span></button>
+    <button class="settings-btn menu-btn" id="menuBtn" type="button" aria-label="الخزنة" title="الخزنة"><span aria-hidden="true">▧</span></button>
     <div class="dates"><div id="gdate"></div><div id="hdate"></div></div>
   </header>
 
@@ -1013,15 +1057,16 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
   </div>
 
   <nav class="seg" aria-label="الأقسام">
-    <button type="button" data-tab="summary" aria-pressed="true">الملخص</button>
-    <button type="button" data-tab="times" aria-pressed="false">الصلوات</button>
-    <button type="button" data-tab="tawba" aria-pressed="false">التوبة</button>
-    <button type="button" data-tab="qiyam" aria-pressed="false">قيام الليل</button>
-    <button type="button" data-tab="plan" aria-pressed="false">خطة اليوم</button>
-    <button type="button" data-tab="jihad" aria-pressed="false">تحديات</button>
-    <button type="button" data-tab="aw" aria-pressed="false">الأوراد</button>
-    <button type="button" data-tab="quran" aria-pressed="false">المصحف</button>
-    <button type="button" data-tab="vault" aria-pressed="false">الخزنة</button>
+    <button type="button" data-tab="summary" aria-pressed="true"><span class="nav-ico">⌂</span><span>الملخص</span></button>
+    <button type="button" data-tab="times" aria-pressed="false"><span class="nav-ico">◷</span><span>الصلوات</span></button>
+    <button type="button" data-tab="plan" aria-pressed="false"><span class="nav-ico">✓</span><span>الخطة</span></button>
+    <button type="button" data-tab="jihad" aria-pressed="false"><span class="nav-ico">✦</span><span>التحديات</span></button>
+    <button type="button" data-tab="aw" aria-pressed="false"><span class="nav-ico">۞</span><span>الأوراد</span></button>
+    <button type="button" data-tab="quran" aria-pressed="false"><span class="nav-ico">▤</span><span>المصحف</span></button>
+    <button type="button" data-tab="language" aria-pressed="false"><span class="nav-ico">文</span><span>اللغة</span></button>
+    <button type="button" data-tab="gym" aria-pressed="false"><span class="nav-ico">✚</span><span>الجيم</span></button>
+    <button type="button" data-tab="media" aria-pressed="false"><span class="nav-ico">▣</span><span>الترفيه</span></button>
+    <button type="button" data-tab="vault" aria-pressed="false"><span class="nav-ico">▧</span><span>الخزنة</span></button>
   </nav>
 
   <section id="tab-summary">
@@ -1436,6 +1481,9 @@ input.tat{width:100%;font:inherit;font-size:18px;padding:10px 12px;border-radius
   </div>
   <div class="toast" id="toast" hidden role="status"></div>
 
+  <section id="tab-language" class="library-tab" hidden></section>
+  <section id="tab-gym" class="library-tab" hidden></section>
+  <section id="tab-media" class="library-tab" hidden></section>
   <section id="tab-quran" hidden></section>
   <section id="tab-vault" hidden></section>
 
@@ -2066,7 +2114,7 @@ function showOpen(){
   }catch(e){setTimeout(showOpen,1200);}
 }
 function openSummary(){opnPending=true;opnView=null;showOpen();}
-$('#summaryBtn').addEventListener('click',openSummary);
+
 $('#opnExtra').addEventListener('click',e=>{
   const v=e.target.closest('[data-opn-view]'), b=e.target.closest('[data-opn-back]');
   if(v){opnView=v.dataset.opnView;renderOpenSummary();return;}
@@ -2737,8 +2785,9 @@ function setTab(name){
   const navName=(name==='tawba'||name==='qiyam')?'times':name;
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed',String(b.dataset.tab===navName));
   { const sn=$('#subnav'); if(sn){ sn.hidden=!(name==='times'||name==='tawba'||name==='qiyam'); for(const b of sn.querySelectorAll('button')) b.classList.toggle('on',b.dataset.sub===name); } }
-  for(const id of ['summary','times','tawba','qiyam','plan','jihad','aw','quran']) $('#tab-'+id).hidden=id!==name;
+  for(const id of ['summary','times','tawba','qiyam','plan','jihad','aw','quran','language','gym','media']) $('#tab-'+id).hidden=id!==name;
   if(name==='tawba') twShow(false);
+  if(name==='language'||name==='gym'||name==='media') window.renderRazmanLibrary&&window.renderRazmanLibrary(name);
   if(name==='jihad') renderJihad();
   if(name==='summary'){const now=Date.now(),D=day(now);if(D&&D.times)renderDashboard(now,D,nextPrayer(now,D));}
 }
@@ -4874,6 +4923,52 @@ function init(){
   if(lang==='en') setLang('en');
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
+})();
+</script>
+
+<script>
+/* Razman personal libraries: metadata in localStorage, attachments in IndexedDB. */
+(function(){
+  'use strict';
+  const configs={
+    language:{title:'اللغة والتعلّم',sub:'مكان واحد لكتبك وملفاتك وكورساتك ومفرداتك وخطة تعلمك.',icon:'文',cats:['الكل','كتب','PDF','كورسات','فيديوهات','كلمات ومفردات','ملاحظات']},
+    gym:{title:'التمرين والجيم',sub:'خطط التدريب والتمارين وسجل الأداء والتغذية وقياسات التقدم.',icon:'✚',cats:['الكل','جدول التمرين','تمارين','متابعة الأداء','التغذية','قياسات الجسم','ملفات وروابط']},
+    media:{title:'المكتبة الترفيهية',sub:'نظّم الأفلام والمسلسلات والبرامج والوثائقيات والروابط والملفات.',icon:'▣',cats:['الكل','أفلام','مسلسلات','برامج','وثائقيات','فيديوهات','ملفات وروابط']}
+  };
+  const storeKey='razman.library.v1';
+  let data={language:[],gym:[],media:[]},active={language:'الكل',gym:'الكل',media:'الكل'};
+  try{const old=JSON.parse(localStorage.getItem(storeKey)||'{}');Object.keys(data).forEach(k=>{if(Array.isArray(old[k]))data[k]=old[k];});}catch(e){}
+  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function persist(){try{localStorage.setItem(storeKey,JSON.stringify(data));}catch(e){alert('مساحة التخزين ممتلئة. احذف بعض العناصر أو أزل المرفقات الكبيرة.');}}
+  function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('razman-library-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+  async function filePut(key,file){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('files','readwrite');tx.objectStore('files').put({name:file.name,type:file.type||'application/octet-stream',blob:file},key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+  async function fileGet(key){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction('files').objectStore('files').get(key);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});}
+  async function fileDel(key){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('files','readwrite');tx.objectStore('files').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+  function render(kind){
+    const c=configs[kind],root=document.getElementById('tab-'+kind);if(!root)return;
+    const selected=active[kind],items=data[kind].filter(x=>selected==='الكل'||x.cat===selected);
+    root.innerHTML='<div class="lib-hero"><div class="lib-kicker">مكتبتك الخاصة · RAZMAN</div><h2>'+c.icon+' '+c.title+'</h2><p>'+c.sub+'</p></div>'+
+      '<div class="lib-cats" role="tablist">'+c.cats.map(x=>'<button type="button" class="lib-cat '+(selected===x?'on':'')+'" data-lib-cat="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'+
+      '<form class="lib-form" data-lib-form="'+kind+'"><div class="field"><label>اسم العنصر</label><input name="title" type="text" maxlength="120" required placeholder="'+(kind==='language'?'مثال: كورس English Grammar':kind==='gym'?'مثال: برنامج تمارين Push/Pull/Legs':'مثال: فيلم أريد مشاهدته')+'"></div>'+
+      '<div class="field"><label>التصنيف</label><select name="cat">'+c.cats.filter(x=>x!=='الكل').map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label>رابط (اختياري)</label><input name="url" type="url" placeholder="https://..."></div>'+
+      '<div class="field"><label>ملاحظات أو تفاصيل</label><textarea name="note" maxlength="3000" placeholder="'+(kind==='gym'?'المجموعات والتكرارات والوزن أو تفاصيل الوجبة...':'اكتب وصفًا أو ملاحظاتك هنا...')+'"></textarea></div>'+
+      '<label class="lib-file-label">＋ إرفاق ملف من الهاتف (PDF أو صورة أو فيديو أو مستند)<input name="file" type="file"></label>'+
+      '<button class="lib-add" type="submit">＋ إضافة إلى مكتبتي</button></form>'+
+      '<h3>المحفوظات <span class="lib-item-meta">('+items.length+')</span></h3><div class="lib-list">'+(items.map(x=>'<article class="lib-item" data-lib-item="'+esc(x.id)+'"><div class="lib-item-head"><div class="lib-item-icon">'+c.icon+'</div><div><div class="lib-item-title">'+esc(x.title)+'</div><div class="lib-item-meta">'+esc(x.cat)+' · '+esc(x.date||'')+'</div></div></div>'+(x.note?'<div class="lib-item-note">'+esc(x.note)+'</div>':'')+'<div class="lib-actions">'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">فتح الرابط ↗</a>':'')+(x.fileName?'<button type="button" data-lib-open="'+esc(x.id)+'">فتح الملف: '+esc(x.fileName)+'</button>':'')+'<button type="button" class="danger" data-lib-delete="'+esc(x.id)+'">حذف</button></div></article>').join('')||'<div class="lib-empty">لسه مفيش عناصر هنا. أضف أول كتاب أو كورس أو تمرين أو فيلم من النموذج بالأعلى.</div>')+'</div>';
+    root.querySelectorAll('[data-lib-cat]').forEach(b=>b.addEventListener('click',()=>{active[kind]=b.dataset.libCat;render(kind);}));
+    root.querySelector('[data-lib-form]').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget,fd=new FormData(form),title=String(fd.get('title')||'').trim(),url=String(fd.get('url')||'').trim(),file=form.elements.file.files[0]||null;
+      if(!title)return;if(url&&!/^https?:\/\//i.test(url)){alert('اكتب رابطًا يبدأ بـ https:// أو http://');return;}
+      if(file&&file.size>80*1024*1024){alert('الحد الأقصى للملف الواحد 80 ميجابايت.');return;}
+      const id=kind+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),item={id,title,cat:String(fd.get('cat')),url,note:String(fd.get('note')||''),date:new Date().toLocaleDateString('ar-EG'),fileName:file?file.name:'',fileKey:file?id:''};
+      try{if(file)await filePut(id,file);data[kind].unshift(item);persist();render(kind);}catch(err){alert('تعذّر حفظ الملف. جرّب ملفًا أصغر أو مساحة تخزين متاحة.');}
+    });
+    root.querySelectorAll('[data-lib-delete]').forEach(b=>b.addEventListener('click',async()=>{const item=data[kind].find(x=>x.id===b.dataset.libDelete);if(!item)return;if(!confirm('تحذف العنصر ده من مكتبتك؟'))return;if(item.fileKey)try{await fileDel(item.fileKey);}catch(e){}data[kind]=data[kind].filter(x=>x.id!==item.id);persist();render(kind);}));
+    root.querySelectorAll('[data-lib-open]').forEach(b=>b.addEventListener('click',async()=>{try{const item=await fileGet(b.dataset.libOpen);if(!item||!item.blob){alert('الملف غير متاح.');return;}const url=URL.createObjectURL(item.blob);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('تعذّر فتح الملف.');}}));
+  }
+  window.renderRazmanLibrary=render;
+  ['language','gym','media'].forEach(render);
 })();
 </script>
 </body>
