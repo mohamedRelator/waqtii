@@ -7,7 +7,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'app.razmen.app'
+        applicationId 'app.waqti.amana'
         minSdk 27
         targetSdk 34
         versionCode 1
