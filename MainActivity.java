@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Razman")
+                        .setTitle("RAZMEN")
                         .setMessage(message)
                         .setPositiveButton("موافق", (dialog, which) -> result.confirm())
                         .setNegativeButton("إلغاء", (dialog, which) -> result.cancel())
@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         content.addView(logoFrame, logoFrameParams);
 
         TextView appName = new TextView(this);
-        appName.setText("Razman");
+        appName.setText("RAZMEN");
         appName.setTextColor(Color.WHITE);
         appName.setTextSize(32);
         appName.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
@@ -320,7 +320,7 @@ public class MainActivity extends Activity {
                 .putString("adhanName_" + suffix, name)
                 .apply();
         web.evaluateJavascript(
-                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + ")", null);
+                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + "," + JSONObject.quote(uri.toString()) + ")", null);
     }
 
     @Override
@@ -392,6 +392,21 @@ public class MainActivity extends Activity {
                     editor.remove("adhanUri_" + suffix).remove("adhanName_" + suffix);
                 }
                 editor.apply();
+            } catch (Exception ignored) {
+            }
+        }
+
+        /** Selects a previously picked custom tone (persisted URI) for a kind. */
+        @JavascriptInterface
+        public void setAdhanUri(String kind, String uri, String name) {
+            try {
+                String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
+                AlarmScheduler.prefs(MainActivity.this).edit()
+                        .putString("adhanUri_" + suffix, uri == null ? "" : uri)
+                        .putString("adhanName_" + suffix, name == null ? "" : name)
+                        .putString("adhanAsset_" + suffix, "")
+                        .putString("adhanAssetName_" + suffix, "")
+                        .apply();
             } catch (Exception ignored) {
             }
         }
