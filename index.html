@@ -980,6 +980,7 @@ body::before{content:'';position:fixed;inset:0 0 auto 0;height:360px;background:
 .hb-new .btn{flex:0 0 auto}
 .hb-list{display:grid;gap:8px}.hb-row{display:flex;gap:6px;align-items:stretch}
 .hb-main{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i t" "i s";column-gap:12px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.hb-th{width:48px;height:48px;border-radius:10px;overflow:hidden;position:relative;background:var(--bg);display:block}.hb-th img,.hb-th video{width:100%;height:100%;object-fit:cover;display:block}.hb-th i,.vid-th i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:16px;text-shadow:0 1px 4px #000a;pointer-events:none}.vid-th{position:relative;display:block;flex:0 0 88px;width:88px;height:88px}.vid-th video{width:100%;height:100%}
 .hb-ic{grid-area:i;font-size:26px}.hb-t{grid-area:t;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-main small{grid-area:s;color:var(--ink2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hb-bar h2{margin:0;flex:1}
 .hb-secs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hb-sec{position:relative}
@@ -4658,7 +4659,7 @@ async function renderVaultFiles(){
   try{files=await allVaultFiles();await tidyLegacyVaultNames(files);const db=await fileDB();folders=await new Promise((resolve,reject)=>{const q=db.transaction('folders','readonly').objectStore('folders').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}catch(e){el.innerHTML='<div class="vempty">مساحة حفظ الملفات غير متاحة في إصدار المتصفح الحالي.</div>';return}
   const count=$('#vaultFileCount');if(count)count.textContent=toAr(files.length)+' ملف محفوظ';
   const current=folders.find(x=>x.id===fileFolder), shown=files.filter(f=>(f.parentId||null)===(fileFolder||null)), subs=folders.filter(f=>(f.parentId||null)===(fileFolder||null));
-  el.innerHTML='<div class="barrow">'+(fileFolder?'<button class="btn" id="fileBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'ملفاتك المحفوظة')+'</h3>'+(fileFolder?'<button class="btn" id="fileFolderFocus" type="button">＋ مجلد جديد</button>':'')+'<input id="vaultFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,image/*" hidden></div>'
+  el.innerHTML='<div class="barrow">'+(fileFolder?'<button class="btn" id="fileBack" type="button">رجوع</button>':'')+'<h3>'+(current?esc(current.name):'ملفاتك المحفوظة')+'</h3>'+(fileFolder?'<button class="btn" id="fileFolderFocus" type="button">＋ مجلد جديد</button>':'')+'<input id="vaultFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,image/*,video/*" hidden></div>'
    +'<p class="small">'+(fileFolder?'أضف ملفاتك إلى هذا المجلد، ويمكنك إعادة تسميتها في أي وقت.':'أنشئ مجلدًا أولًا، ثم افتحه لإضافة ملفاتك بداخله.')+'</p>'
    +(fileFolder?'<div class="vrow"><label class="btn primary big" for="vaultFileInput">＋ إضافة ملف</label></div><div class="vrow subfolder-tools" id="fileFolderTools" hidden><input id="fileFolderName" maxlength="50" placeholder="اسم المجلد الفرعي"><button class="btn folder-create" id="fileFolderAdd" type="button">إنشاء مجلد</button></div>':'<div class="vrow"><input id="fileFolderName" maxlength="50" placeholder="اسم مجلد جديد"><button class="btn primary" id="fileFolderAdd" type="button">＋ إنشاء مجلد</button></div>')
    +subs.map(f=>'<div class="folder-row"><button class="vf" data-file-folder="'+f.id+'" type="button"><span>📁</span><span class="n">'+esc(f.name)+'</span><small>فتح المجلد ←</small></button><button class="folder-delete" data-file-folder-del="'+f.id+'" type="button">'+(fileDelFolder===f.id?'تأكيد الحذف':'حذف')+'</button></div>').join('')
@@ -4666,7 +4667,9 @@ async function renderVaultFiles(){
    +(shown.length?'<div class="file-list">'+shown.sort((a,b)=>b.added-a.added).map(f=>{
     const ext=vaultFileExt(f),isImage=(f.type||'').startsWith('image/')||/^(jpg|jpeg|png|webp|gif|heic)$/.test(ext);
     let thumb='';
+    const isVideo=(f.type||'').startsWith('video/')||/^(mp4|mov|webm|mkv|3gp|m4v)$/.test(ext);
     if(isImage&&f.blob){const url=URL.createObjectURL(f.blob);vaultThumbUrls.push(url);thumb='<img class="file-thumb-img" src="'+url+'" alt="'+esc(f.name)+'" loading="lazy">';}
+    else if(isVideo&&f.blob){const url=URL.createObjectURL(f.blob);vaultThumbUrls.push(url);thumb='<span class="vid-th"><video class="file-thumb-img" src="'+url+'#t=0.1" muted playsinline preload="metadata"></video><i>▶</i></span>';}
     else{const kind=vaultFileKind(f);thumb='<div class="file-thumb-doc '+(kind==='PDF'?'pdf':'')+'"><span>'+esc(kind)+'</span><small>'+esc(ext.toUpperCase())+'</small></div>'}
     return '<article class="file-card"><button class="file-open-card" data-file-open="'+f.id+'" type="button">'+thumb+'<span class="file-meta"><b>'+esc(f.name)+'</b><small>'+toAr((f.size/1024).toFixed(0))+' كيلوبايت · '+new Date(f.added).toLocaleDateString('ar-EG')+'</small></span></button><div class="file-actions"><button class="mini-btn" data-file-open="'+f.id+'" type="button">فتح</button><button class="mini-btn" data-file-rename="'+f.id+'" type="button">إعادة تسمية</button><button class="mini-btn" data-file-del="'+f.id+'" type="button">حذف</button></div></article>';
   }).join('')+'</div>':'<div class="vempty">'+(fileFolder?'لا توجد ملفات في هذا المجلد حتى الآن.':'لا توجد ملفات غير مصنفة. أنشئ مجلدًا جديدًا للبدء.')+'</div>');
@@ -4831,7 +4834,8 @@ function edForm(t,id,fields){return '<form class="hb-form" data-save="edit" data
 const EB=(t,id)=>'<button type="button" class="hb-ed" data-act="edit" data-t="'+t+'" data-id="'+id+'" aria-label="تعديل">✎</button>';
 const isEd=(v,t,id)=>v.edit&&v.edit.t===t&&v.edit.id===id;
 function secDef(s){return s&&s.t!==undefined?{t:s.t,a:s.a||''}:(s&&BYNAME[s.n])||{t:'lnf',a:''}}
-function fileLabel(a){return !a?'📄 ملف':/^audio\/\*$/.test(a)?'🎧 ملف صوت':/^video\/\*$/.test(a)?'🎞️ فيديو':/^image\/\*$/.test(a)?'🖼️ صور':/pdf/.test(a)&&!/\*/.test(a)&&a.indexOf(',')<0?'📄 ملف PDF':'📄 ملف'}
+function fileLabel(a){return '📎 ملف / صورة / فيديو';}
+function fileLabelOld(a){return !a?'📄 ملف':/^audio\/\*$/.test(a)?'🎧 ملف صوت':/^video\/\*$/.test(a)?'🎞️ فيديو':/^image\/\*$/.test(a)?'🖼️ صور':/pdf/.test(a)&&!/\*/.test(a)&&a.indexOf(',')<0?'📄 ملف PDF':'📄 ملف'}
 const P=k=>H[k].find(p=>p.id===V[k].p);
 const S=(k)=>{const p=P(k);return p&&p.secs.find(s=>s.id===V[k].s)};
 function kids(p,secId,parent){return p.nodes.filter(n=>n.sec===secId&&(n.parent||null)===(parent||null))}
@@ -4874,7 +4878,7 @@ function render(k){
     h+=chips(k);const s=S(k);const df=secDef(s);const trail=v.path.map(id=>p.nodes.find(n=>n.id===id)).filter(Boolean);
     h+='<div class="hb-bar"><button type="button" class="mini-btn" data-act="back">← رجوع</button><h2>'+s.i+' '+esc(s.n)+'</h2></div>';
     h+='<div class="hb-crumbs"><button type="button" data-act="crumb" data-i="0">'+esc(p.name)+'</button>'+trail.map((f,i)=>'<span>›</span><button type="button" data-act="crumb" data-i="'+(i+1)+'">'+esc(f.name)+'</button>').join('')+'</div>';
-    h+='<div class="hb-add"><button type="button" class="mini-btn" data-act="form" data-f="folder">📁 مجلد</button>'+(df.t.includes('l')?'<button type="button" class="mini-btn" data-act="form" data-f="link">🔗 لينك</button>':'')+(df.t.includes('n')?'<button type="button" class="mini-btn" data-act="form" data-f="note">📝 مذكرة</button>':'')+(df.t.includes('f')?'<label class="mini-btn hb-fl">'+fileLabel(df.a)+'<input type="file" multiple hidden accept="'+esc(df.a)+'" data-hbfile="'+k+'"></label>':'')+'</div>';
+    h+='<div class="hb-add"><button type="button" class="mini-btn" data-act="form" data-f="folder">📁 مجلد</button>'+(df.t.includes('l')?'<button type="button" class="mini-btn" data-act="form" data-f="link">🔗 لينك</button>':'')+(df.t.includes('n')?'<button type="button" class="mini-btn" data-act="form" data-f="note">📝 مذكرة</button>':'')+(df.t.includes('f')?'<label class="mini-btn hb-fl">'+fileLabel(df.a)+'<input type="file" multiple hidden accept="'+esc(df.a?df.a+',image/*,video/*':'')+'" data-hbfile="'+k+'"></label>':'')+'</div>';
     if(v.form&&v.form!=='sec'){
       const f=v.form;
       h+='<form class="hb-form" data-save="'+f+'">'
@@ -4888,10 +4892,11 @@ function render(k){
       if(n.type==='folder'){const cnt=descend(p,n.id).filter(x=>x.type!=='folder').length;return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-f" data-id="'+n.id+'"><span class="hb-ic">📁</span><span class="hb-t">'+esc(n.name)+'</span><small>'+cnt+' عنصر ←</small></button>'+EB('n',n.id)+'<button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(isEd(v,'n',n.id)?edForm('n',n.id,[['n','اسم المجلد',n.name,40]]):'')}
       if(n.type==='link')return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-l" data-id="'+n.id+'"><span class="hb-ic">🔗</span><span class="hb-t">'+esc(n.name||n.url)+'</span><small dir="ltr">'+esc(n.url.replace(/^https?:\/\//,'').slice(0,40))+'</small></button>'+EB('n',n.id)+'<button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(isEd(v,'n',n.id)?edForm('n',n.id,[['n','اسم اللينك',n.name,60],['u','الرابط',n.url,500]]):'');
       if(n.type==='note'){const ed=v.note===n.id;return '<div class="hb-row hb-notev"><button type="button" class="hb-main" data-act="note" data-id="'+n.id+'"><span class="hb-ic">📝</span><span class="hb-t">'+esc(n.name)+'</span><small>'+esc((n.text||'').slice(0,50))+'</small></button><button type="button" class="hb-ed" data-act="note" data-id="'+n.id+'" aria-label="تعديل">✎</button><button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(ed?'<form class="hb-form" data-save="note-edit" data-id="'+n.id+'"><input class="hb-in" name="n" maxlength="60" value="'+esc(n.name)+'"><textarea class="hb-in" name="t" rows="6">'+esc(n.text||'')+'</textarea><div class="hb-fa"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="cancel">إغلاق</button></div></form>':'')}
-      return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-file" data-id="'+n.id+'"><span class="hb-ic">'+fileIcon(n)+'</span><span class="hb-t">'+esc(n.name)+'</span><small>'+sz(n.size||0)+'</small></button>'+EB('n',n.id)+'<button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(isEd(v,'n',n.id)?edForm('n',n.id,[['n','اسم الملف',n.name,80]]):'');
+      const mm=n.mime||'',th=mm.startsWith('image/')?'<span class="hb-ic hb-th"><img data-fid="'+n.fid+'" alt=""></span>':mm.startsWith('video/')?'<span class="hb-ic hb-th"><video data-fid="'+n.fid+'" muted playsinline preload="metadata"></video><i>▶</i></span>':'<span class="hb-ic">'+fileIcon(n)+'</span>';
+      return '<div class="hb-row"><button type="button" class="hb-main" data-act="open-file" data-id="'+n.id+'">'+th+'<span class="hb-t">'+esc(n.name)+'</span><small>'+sz(n.size||0)+'</small></button>'+EB('n',n.id)+'<button type="button" class="folder-delete" data-act="del-n" data-id="'+n.id+'">حذف</button></div>'+(isEd(v,'n',n.id)?edForm('n',n.id,[['n','اسم الملف',n.name,80]]):'');
     }).join('')+'</div>':'<p class="small hb-empty">القسم فاضي. ابدأ بمجلد أو أضف أول عنصر.</p>';
   }
-  root.innerHTML=h; if(k==='gym') thumbs(root);
+  root.innerHTML=h; thumbs(root);
 }
 async function preview(k,id,auto){
   const p=P(k),n=p.nodes.find(x=>x.id===id);if(!n)return;const f=await fget(n.fid);if(!f){tst('تعذر فتح الملف');return}
