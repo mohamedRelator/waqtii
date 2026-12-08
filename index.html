@@ -5322,6 +5322,78 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<script>
+/* ===== سجل التاريخ: بيسجّل أي حاجة اتضافت/اتمسحت/اتنجزت (خطة اليوم، الأوراد، التحديات) وتقدر تسترجعها ===== */
+(function(){
+const HK='waqti.history',SK='waqti.history.snap',MAIN='waqti.v1',JK='waqti.jihad.v1';
+const rd=(k,d)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KIND={task:{n:'خطة اليوم',i:'📋'},wird:{n:'الأوراد والأذكار',i:'🤲'},jihad:{n:'التحديات',i:'🔥'}};
+const ACT={add:'اتضافت',del:'اتمسحت',done:'اتنجزت',undone:'اتلغى إنجازها'};
+let filter='all';
+const isDone=t=>!!(t&&(t.done||(t.doneDates&&t.doneDates.length)));
+function current(){const m=rd(MAIN,{}),j=rd(JK,{challenges:[]});
+  const mk=(arr,kind)=>{const o={};(arr||[]).forEach(x=>{if(x&&x.id&&!x.example)o[x.id]={kind:kind,title:x.title||'',done:kind==='task'?isDone(x):false,item:x}});return o};
+  return Object.assign({},mk(m.T,'task'),mk(m.W,'wird'),mk(j.challenges,'jihad'))}
+function log(list,e){list.unshift(Object.assign({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now()},e))}
+function tick(){
+  const cur=current(),snap=rd(SK,null);
+  if(!snap){wr(SK,cur);return}
+  const list=rd(HK,[]);let ch=false;
+  Object.keys(cur).forEach(id=>{const c=cur[id],o=snap[id];
+    if(!o){log(list,{kind:c.kind,act:'add',title:c.title,item:c.item});ch=true}
+    else if(c.kind==='task'&&c.done!==o.done){log(list,{kind:'task',act:c.done?'done':'undone',title:c.title,item:c.item});ch=true}});
+  Object.keys(snap).forEach(id=>{if(!cur[id]){const o=snap[id];log(list,{kind:o.kind,act:'del',title:o.title,item:o.item});ch=true}});
+  if(ch){wr(HK,list.slice(0,600));wr(SK,cur);if(box&&box.open)render()}
+}
+function dayLabel(ts){const d=new Date(ts),t=new Date(),y=new Date(Date.now()-864e5);
+  const same=(a,b)=>a.toDateString()===b.toDateString();
+  return same(d,t)?'النهارده':same(d,y)?'امبارح':d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
+const tm=ts=>new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+let box,body;
+function render(){
+  const list=rd(HK,[]),cur=current();
+  const f=list.filter(e=>filter==='all'||e.kind===filter);
+  let h='<div class="hist-chips">'+[['all','الكل']].concat(Object.keys(KIND).map(k=>[k,KIND[k].n])).map(a=>'<button type="button" class="mini-btn'+(filter===a[0]?' on':'')+'" data-hf="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>';
+  if(!f.length)h+='<p class="small">لسه مفيش حاجة مسجّلة. أي مهمة أو ورد أو تحدّي تضيفه أو تمسحه أو تنجزه هيتسجّل هنا تلقائي.</p>';
+  let last='';
+  f.slice(0,300).forEach(e=>{const dl=dayLabel(e.ts);
+    if(dl!==last){h+='<div class="hist-day">'+esc(dl)+'</div>';last=dl}
+    const gone=e.act==='del'&&e.item&&!cur[e.item.id]&&!e.restored;
+    h+='<div class="hist-row"><span class="hist-i">'+KIND[e.kind].i+'</span><span class="hist-t"><b>'+esc(e.title||'(بدون اسم)')+'</b><small>'+ACT[e.act]+' · '+KIND[e.kind].n+' · '+tm(e.ts)+'</small></span>'+(gone?'<button type="button" class="mini-btn" data-hr="'+e.id+'">↩ استرجاع</button>':(e.restored?'<small>اترجّعت ✓</small>':''))+'</div>'});
+  if(list.length)h+='<div class="hist-foot"><button type="button" class="mini-btn" data-hclear="1">مسح السجل</button></div>';
+  body.innerHTML=h;
+}
+function restore(id){
+  const list=rd(HK,[]),e=list.find(x=>x.id===id);if(!e||!e.item)return;
+  const it=JSON.parse(JSON.stringify(e.item));
+  if(e.kind==='jihad'){const j=rd(JK,{challenges:[]});j.challenges=j.challenges||[];if(!j.challenges.some(x=>x.id===it.id))j.challenges.unshift(it);wr(JK,j)}
+  else{const m=rd(MAIN,{});const k=e.kind==='task'?'T':'W';m[k]=m[k]||[];if(!m[k].some(x=>x.id===it.id)){if(k==='T'){it.done=false;it.doneOn=null;it.doneDates=[]}m[k].push(it)}wr(MAIN,m)}
+  e.restored=true;wr(HK,list);wr(SK,current());
+  try{window.__toast&&window.__toast('اترجّعت «'+(e.title||'')+'» ✓')}catch(x){}
+  setTimeout(()=>location.reload(),350);
+}
+function mount(){
+  const sec=document.getElementById('tab-set');if(!sec||document.getElementById('histBox'))return;
+  box=document.createElement('details');box.id='histBox';box.className='panel hist-box';
+  box.innerHTML='<summary><b>🕘 سجل التاريخ</b> <small>اللي اتضاف أو اتمسح أو اتنجز</small></summary><div id="histBody"></div>';
+  sec.appendChild(box);body=box.querySelector('#histBody');
+  box.addEventListener('toggle',()=>{if(box.open){tick();render()}});
+  box.addEventListener('click',async e=>{
+    const f=e.target.closest('[data-hf]');if(f){filter=f.dataset.hf;render();return}
+    const r=e.target.closest('[data-hr]');if(r){restore(r.dataset.hr);return}
+    if(e.target.closest('[data-hclear]')){const ok=await (window.razAsk?window.razAsk('تمسح سجل التاريخ كله؟ (مش هيأثر على مهامك الحالية)','مسح'):Promise.resolve(true));if(ok){wr(HK,[]);render()}}
+  });
+}
+const st=document.createElement('style');
+st.textContent='.hist-box{margin-top:14px}.hist-box summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.hist-box summary small{color:var(--ink2)}.hist-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.hist-chips .mini-btn.on{background:var(--accent);color:#fff}.hist-day{font-weight:800;font-size:13px;color:var(--ink2);margin:12px 0 6px}.hist-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:6px}.hist-i{font-size:20px}.hist-t{flex:1;min-width:0;display:grid}.hist-t b{overflow-wrap:anywhere}.hist-t small{color:var(--ink2)}.hist-foot{margin-top:10px;text-align:center}';
+document.head.appendChild(st);
+mount();tick();setInterval(tick,2000);
+document.addEventListener('visibilitychange',tick);
+})();
+</script>
+
 </body>
 </html>
 
