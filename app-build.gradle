@@ -14,7 +14,19 @@ android {
         versionName '1.0'
     }
 
+    signingConfigs {
+        razman {
+            storeFile file('razman.keystore')
+            storePassword 'razman123'
+            keyAlias 'razman'
+            keyPassword 'razman123'
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.razman
+        }
         release {
             minifyEnabled false
         }
