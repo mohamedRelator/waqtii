@@ -128,7 +128,7 @@ public class AlarmService extends Service {
     private void play(String kind) {
         releasePlayer();
         SharedPreferences p = AlarmScheduler.prefs(this);
-        String suffix = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
+        String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
         String tone = currentTone == null ? "chime" : currentTone;
         String adhanUri = p.getString("adhanUri_" + suffix, "prayer".equals(suffix) ? p.getString("adhanUri", null) : null);
         String asset = currentAsset == null ? ("prayer".equals(suffix) ? p.getString("adhanAsset", "") : "") : currentAsset;

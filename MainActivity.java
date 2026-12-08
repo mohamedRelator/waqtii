@@ -192,7 +192,6 @@ public class MainActivity extends Activity {
         dividerParams.topMargin = dp(17);
         dividerParams.bottomMargin = dp(20);
         content.addView(divider, dividerParams);
-
         TextView dua = new TextView(this);
         dua.setText("الرجاء الدعاء لوالدي بالرحمة والمغفرة");
         dua.setTextColor(Color.rgb(245, 246, 239));
@@ -324,13 +323,13 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
-        String suffix = "nag".equals(pendingAdhanKind) ? "nag" : ("qiyam".equals(pendingAdhanKind) ? "qiyam" : "prayer");
+        String suffix = "nag".equals(pendingAdhanKind) ? "nag" : ("task".equals(pendingAdhanKind) ? "task" : ("qiyam".equals(pendingAdhanKind) ? "qiyam" : "prayer"));
         AlarmScheduler.prefs(this).edit()
                 .putString("adhanUri_" + suffix, uri.toString())
                 .putString("adhanName_" + suffix, name)
                 .apply();
         web.evaluateJavascript(
-                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + ")", null);
+                "window.onAdhanPicked&&window.onAdhanPicked(" + JSONObject.quote(suffix) + "," + JSONObject.quote(name) + "," + JSONObject.quote(uri.toString()) + ")", null);
     }
 
     @Override
@@ -394,7 +393,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAdhanAsset(String kind, String path, String name) {
             try {
-                String suffix = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
+                String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
                 SharedPreferences.Editor editor = AlarmScheduler.prefs(MainActivity.this).edit()
                         .putString("adhanAsset_" + suffix, path == null ? "" : path)
                         .putString("adhanAssetName_" + suffix, name == null ? "" : name);
@@ -402,6 +401,21 @@ public class MainActivity extends Activity {
                     editor.remove("adhanUri_" + suffix).remove("adhanName_" + suffix);
                 }
                 editor.apply();
+            } catch (Exception ignored) {
+            }
+        }
+
+        /** Activates a saved tone from the page's tone library (content URI already permitted). */
+        @JavascriptInterface
+        public void setAdhanUri(String kind, String uri, String name) {
+            try {
+                String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
+                AlarmScheduler.prefs(MainActivity.this).edit()
+                        .putString("adhanUri_" + suffix, uri == null ? "" : uri)
+                        .putString("adhanName_" + suffix, name == null ? "" : name)
+                        .putString("adhanAsset_" + suffix, "")
+                        .putString("adhanAssetName_" + suffix, "")
+                        .apply();
             } catch (Exception ignored) {
             }
         }
@@ -415,13 +429,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAdhanName(String kind) {
-            String suffix = "nag".equals(kind) ? "nag" : "prayer";
+            String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : "prayer");
             return AlarmScheduler.prefs(MainActivity.this).getString("adhanName_" + suffix, "");
         }
 
         @JavascriptInterface
         public void pickAdhan(String kind) {
-            pendingAdhanKind = "nag".equals(kind) ? "nag" : ("qiyam".equals(kind) ? "qiyam" : "prayer");
+            pendingAdhanKind = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : ("qiyam".equals(kind) ? "qiyam" : "prayer"));
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -438,7 +452,7 @@ public class MainActivity extends Activity {
                 stopService(new Intent(MainActivity.this, AlarmService.class));
                 return;
             }
-            String suffix = "nag".equals(kind) ? "nag" : "prayer";
+            String suffix = "nag".equals(kind) ? "nag" : ("task".equals(kind) ? "task" : "prayer");
             Intent s = new Intent(MainActivity.this, AlarmService.class);
             s.putExtra("kind", suffix);
             s.putExtra("tone", tone == null ? "chime" : tone);
