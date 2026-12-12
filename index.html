@@ -31,6 +31,20 @@ input:focus{border-color:var(--red)}
 .big{font-size:64px;text-align:center}
 .hold{position:relative;overflow:hidden}
 .hold i{position:absolute;inset:0;background:rgba(255,59,59,.25);width:0;pointer-events:none}
+
+body.room{background:#050507}
+body.room::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 38% at 50% 0%,rgba(255,176,72,.28),rgba(255,140,40,.07) 55%,transparent 75%);animation:lamp 5s ease-in-out infinite}
+body.room::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+@keyframes lamp{0%,100%{opacity:.85}45%{opacity:1}50%{opacity:.72}55%{opacity:1}}
+.scr{position:relative;z-index:2}
+.lock{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffb048;font-weight:800;letter-spacing:.5px}
+.lock small{color:var(--mut);font-weight:500}
+body.room .time{color:#ffe2b8;text-shadow:0 0 28px rgba(255,176,72,.35)}
+body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
+.hnum{text-align:center;color:var(--mut);font-size:15px}
+.hnum b{color:#ffb048}
+.rules{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.rules span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--mut)}
 </style></head><body>
 
 <section class="scr" id="s-setup">
@@ -43,14 +57,17 @@ input:focus{border-color:var(--red)}
 </section>
 
 <section class="scr" id="s-run">
+  <div class="lock">🔒 الباب اتقفل <small>· وضع الأوضة المغلقة</small></div>
   <div class="goal" id="rGoal"></div>
   <div class="time" id="rTime">00:00:00</div>
   <div class="sub" style="margin-top:-8px">باقي</div>
   <div class="bar"><i id="rBar"></i></div>
   <div class="meta"><span id="rPct">0%</span><span id="rEnd"></span></div>
+  <div class="hnum" id="rHour"></div>
+  <div class="rules"><span>🚫 من غير نوم</span><span>🚫 من غير كسل</span><span>🚫 من غير تضييع وقت</span></div>
   <div class="quote" id="rQuote"></div>
   <button class="btn ok" id="done" type="button">حققت اللي أنا عايزه ✓</button>
-  <button class="btn ghost hold" id="quit" type="button"><i></i><span>استسلام (اضغط مطوّلاً ٣ ثواني)</span></button>
+  <button class="btn ghost hold" id="quit" type="button"><i></i><span>استسلام (اضغط مطوّلاً ٣ ثواني عشان تفتح الباب وتخرج)</span></button>
 </section>
 
 <section class="scr" id="s-win">
@@ -66,12 +83,12 @@ const KEY='dare.v1',$=s=>document.querySelector(s);
 const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
 const wr=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}};
 const nat=(f,...a)=>{try{window.NAT&&NAT[f]&&NAT[f](...a)}catch(e){}};
-const Q=['كل دقيقة بتعدّي هي دقيقة أقرب للي انت عايزه.','التعب مؤقت. الندم ما بيخلصش.','ماحدش هيعملها بدالك.','قوم اتحرك. مش هتنام النهارده.','إنت اخترت ده بإيدك. كمّل.','الجزء الصعب هو اللي هيفرق بينك وبين اللي استسلموا.','اشرب مية، افرد ضهرك، وكمّل.','مفيش حد بيستسلم وهو بيكسب. إنت بتكسب.'];
+const Q=['إنت في أوضة مقفولة. مفيش غير إنت وشغلك.','ركّز في اللي قدامك دلوقتي. بس.','مفيش حد هيسألك. مفيش حاجة برّه تستاهل تخرج ليها.','ذاكر لحد ما تخلّص. الباب بيتفتح من جوه لما المدة تخلص.','التعب بيعدّي. اللي اتذاكر بيفضل.','كل دقيقة بتعدّي هي دقيقة أقرب للي انت عايزه.','التعب مؤقت. الندم ما بيخلصش.','ماحدش هيعملها بدالك.','قوم اتحرك. مش هتنام النهارده.','إنت اخترت ده بإيدك. كمّل.','الجزء الصعب هو اللي هيفرق بينك وبين اللي استسلموا.','اشرب مية، افرد ضهرك، وكمّل.','مفيش حد بيستسلم وهو بيكسب. إنت بتكسب.'];
 const pad=n=>String(n).padStart(2,'0');
 const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(ms/3600))+':'+pad(Math.floor(ms%3600/60))+':'+pad(ms%60)};
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const clock=t=>ar(new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}))+' '+(new Date(t).toDateString()===new Date().toDateString()?'النهارده':'بكرة أو بعده');
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function show(id){document.body.classList.toggle('room',id==='s-run');nat('setLocked',id==='s-run');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
 let tm=null,qi=0;
 // setup
 [12,24,40,48,72].forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=ar(h)+' ساعة';b.onclick=()=>{$('#hrs').value=h;mark()};$('#chips').appendChild(b)});
@@ -96,6 +113,8 @@ setInterval(()=>{if($('#s-run').classList.contains('on')){$('#rQuote').textConte
 function tick(){
   const st=rd();if(!st)return;
   const left=st.end-Date.now(),tot=st.end-st.start;
+  const el=Math.max(0,Date.now()-st.start),hn=Math.min(Math.ceil(tot/3600000),Math.floor(el/3600000)+1);
+  $('#rHour').innerHTML='إنت في الساعة رقم <b>'+ar(hn)+'</b> من '+ar(Math.round(tot/360000)/10);
   $('#rTime').textContent=fmt(left);
   const p=Math.min(100,Math.max(0,(tot-left)/tot*100));
   $('#rBar').style.width=p+'%';$('#rPct').textContent=ar(Math.floor(p))+'%';

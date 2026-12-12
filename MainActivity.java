@@ -42,12 +42,49 @@ public class MainActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.__resume&&window.__resume()", null);
     }
 
+    boolean locked = false;
+
+    void applyLock(boolean on) {
+        if (on == locked) return;
+        locked = on;
+        try {
+            if (on) {
+                getWindow().getDecorView().setSystemUiVisibility(
+                    android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+                startLockTask();
+            } else {
+                getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
+                stopLockTask();
+            }
+        } catch (Exception e) { }
+    }
+
+    @Override public void onBackPressed() {
+        if (locked) return;
+        super.onBackPressed();
+    }
+
+    @Override public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f && locked) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+    }
+
     class Bridge {
         @JavascriptInterface public void setAlarm(long at, String title) {
             AlarmReceiver.schedule(MainActivity.this, at, title);
         }
         @JavascriptInterface public void cancelAlarm() {
             AlarmReceiver.cancel(MainActivity.this);
+        }
+        @JavascriptInterface public void setLocked(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() { applyLock(on); } });
         }
         @JavascriptInterface public void stopAlert() {
             AlarmReceiver.stopAlert(MainActivity.this);
