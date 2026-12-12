@@ -6,7 +6,7 @@
 :root{--bg:#0a0a0f;--card:#15151d;--line:#2a2a37;--ink:#f4f4f7;--mut:#9a9aab;--red:#ff3b3b;--red2:#b3141c;--ok:#2ecc71}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-body{display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+body{overflow-y:auto;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
 .scr{display:none;flex:1;flex-direction:column;justify-content:center;gap:18px;max-width:480px;width:100%;margin:0 auto}
 .scr.on{display:flex}
 h1{margin:0;font-size:26px;text-align:center;line-height:1.4}
@@ -45,9 +45,104 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
 .hnum b{color:#ffb048}
 .rules{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .rules span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--mut)}
+.room-art{width:100%;max-height:30vh;flex:0 0 auto;max-width:440px;margin:0 auto;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.steam{animation:st 3s ease-in-out infinite}.steam2{animation:st 3.6s ease-in-out infinite .8s}
+@keyframes st{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-4px);opacity:.2}}
 </style></head><body>
 
 <section class="scr" id="s-setup">
+  <svg id="room2" class="room-art" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شخص سهران على مكتب صغير في غرفته">
+<defs>
+<linearGradient id="gWallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15121a"/><stop offset="1" stop-color="#1f1a22"/></linearGradient>
+<linearGradient id="gWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0b12"/><stop offset="1" stop-color="#17131c"/></linearGradient>
+<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#150f0b"/></linearGradient>
+<radialGradient id="gLamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9d3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+<linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient>
+<linearGradient id="gDeskTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3b20"/></linearGradient>
+<linearGradient id="gScr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#6fa8d8"/></linearGradient>
+<radialGradient id="gMoon" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e8d9a8"/></radialGradient>
+</defs>
+<!-- walls & floor (cutaway room, 3D corner) -->
+<polygon points="40,28 360,28 360,178 40,178" fill="url(#gWallB)"/>
+<polygon points="10,10 40,28 40,178 10,214" fill="url(#gWallL)"/>
+<polygon points="10,214 40,178 360,178 392,214 392,262 10,262" fill="url(#gFloor)"/>
+<polygon points="40,178 360,178 392,214 10,214" fill="#241b14"/>
+<line x1="40" y1="178" x2="360" y2="178" stroke="#000" stroke-opacity=".5"/>
+<!-- window with night sky -->
+<g transform="translate(236,52)">
+ <rect width="92" height="76" rx="3" fill="#0b1630" stroke="#3a3040" stroke-width="4"/>
+ <circle cx="26" cy="24" r="11" fill="url(#gMoon)"/><circle cx="31" cy="21" r="9" fill="#0b1630"/>
+ <g fill="#fff" opacity=".85"><circle cx="58" cy="16" r="1.2"/><circle cx="72" cy="34" r="1"/><circle cx="48" cy="48" r="1.1"/><circle cx="20" cy="58" r="1"/><circle cx="80" cy="12" r="1"/></g>
+ <line x1="46" y1="0" x2="46" y2="76" stroke="#3a3040" stroke-width="3"/><line x1="0" y1="38" x2="92" y2="38" stroke="#3a3040" stroke-width="3"/>
+ <polygon points="0,76 18,60 34,70 52,52 70,66 92,56 92,76" fill="#06101f" opacity=".9"/>
+</g>
+<!-- wall clock -->
+<g transform="translate(120,62)"><circle r="17" fill="#201a25" stroke="#4a3d52" stroke-width="3"/>
+ <g stroke="#cbbfa6" stroke-width="1.5" stroke-linecap="round"><line y1="-12" y2="-9"/><line y1="12" y2="9"/><line x1="-12" x2="-9"/><line x1="12" x2="9"/></g>
+ <line x1="0" y1="0" x2="-1" y2="-9" stroke="#f2e6c9" stroke-width="2.2" stroke-linecap="round"/><line x1="0" y1="0" x2="8" y2="3" stroke="#f2e6c9" stroke-width="1.6" stroke-linecap="round"/><circle r="1.6" fill="#ff5a4a"/></g>
+<!-- shelf with books -->
+<g transform="translate(60,96)"><rect x="0" y="22" width="104" height="5" fill="#4b3322"/><rect x="0" y="27" width="104" height="3" fill="#2b1d12"/>
+ <rect x="6" y="2" width="9" height="20" fill="#7a2f2f"/><rect x="16" y="5" width="8" height="17" fill="#2f5a7a"/><rect x="25" y="0" width="10" height="22" fill="#6b5a2a"/><rect x="36" y="6" width="8" height="16" fill="#3b6b4a"/><rect x="48" y="9" width="22" height="13" fill="#8a6a3a"/></g>
+<!-- lamp light pool on wall and desk -->
+<ellipse cx="205" cy="168" rx="150" ry="88" fill="url(#gLamp)"/>
+<!-- rug -->
+<polygon points="92,238 316,238 340,258 70,258" fill="#3a2630" opacity=".9"/>
+<!-- chair -->
+<g>
+ <polygon points="140,196 196,196 202,230 132,230" fill="#241d2e"/>
+ <rect x="128" y="226" width="78" height="9" rx="3" fill="#161220"/>
+ <rect x="164" y="235" width="6" height="18" fill="#161220"/>
+ <polygon points="130,252 204,252 210,258 124,258" fill="#161220"/>
+ <polygon points="124,150 144,146 148,200 128,204" fill="#2c2438"/>
+</g>
+<!-- desk (3D box) -->
+<g>
+ <polygon points="176,184 326,184 346,172 196,172" fill="url(#gDeskTop)"/>
+ <polygon points="176,184 326,184 326,193 176,193" fill="#4a2e18"/>
+ <polygon points="326,184 346,172 346,181 326,193" fill="#35200f"/>
+ <polygon points="182,193 190,193 190,246 182,246" fill="#3a2412"/>
+ <polygon points="318,193 326,193 326,246 318,246" fill="#35200f"/>
+ <polygon points="326,193 346,181 346,230 326,246" fill="#2a190b" opacity=".9"/>
+ <polygon points="268,193 318,193 318,226 268,226" fill="#3d2815"/><circle cx="293" cy="212" r="2" fill="#b79a6a"/>
+</g>
+<!-- person (seen from side/behind, seated, leaning to the desk) -->
+<g>
+ <path d="M150,198 C150,170 154,150 170,142 C186,136 198,146 202,160 L206,196 Z" fill="#3c4a63"/>
+ <path d="M150,198 C150,170 154,150 170,142 C158,152 156,172 158,198 Z" fill="#2c374b"/>
+ <polygon points="156,198 222,200 224,212 158,212" fill="#2b3042"/>
+ <polygon points="214,198 238,200 240,246 222,246" fill="#252a3b"/><polygon points="222,246 246,246 246,252 220,252" fill="#15151d"/>
+ <path d="M186,152 C206,150 224,158 238,170 L242,178 L232,181 C220,172 206,168 192,168 Z" fill="#46567a"/>
+ <circle cx="240" cy="177" r="5.5" fill="#d6a37e"/>
+ <circle cx="176" cy="130" r="17" fill="#d6a37e"/>
+ <path d="M158,128 C158,110 174,106 188,112 C196,116 196,126 192,134 C186,124 172,122 158,128 Z" fill="#1c1418"/>
+ <path d="M160,134 C158,142 164,150 170,150 L172,140 Z" fill="#c08f6b"/>
+</g>
+<!-- laptop -->
+<g>
+ <polygon points="246,170 296,170 304,166 254,166" fill="#9aa0ad" transform="translate(0,0)"/>
+ <polygon points="254,166 304,166 308,132 262,128" fill="#1b1d26"/>
+ <polygon points="258,162 301,162 304,136 264,133" fill="url(#gScr)"/>
+ <g stroke="#27507a" stroke-width="1.6" stroke-linecap="round" opacity=".8"><line x1="268" y1="141" x2="296" y2="143"/><line x1="267" y1="148" x2="290" y2="150"/><line x1="266" y1="155" x2="293" y2="156"/></g>
+ <polygon points="246,170 296,170 300,174 250,174" fill="#6f7482"/>
+ <ellipse cx="282" cy="150" rx="40" ry="22" fill="#9bd0ff" opacity=".12"/>
+</g>
+<!-- books & notebook on desk -->
+<g><polygon points="196,176 226,176 232,172 202,172" fill="#e9e2cf"/><polygon points="196,176 226,176 226,180 196,180" fill="#b4ab94"/><polygon points="200,170 224,170 228,167 204,167" fill="#7a2f2f"/><polygon points="200,170 224,170 224,174 200,174" fill="#4d1c1c"/></g>
+<!-- mug with steam -->
+<g><rect x="312" y="164" width="14" height="14" rx="2" fill="#d9d2c5"/><path d="M326,168 q7,0 7,5 q0,5 -7,5" fill="none" stroke="#d9d2c5" stroke-width="2"/>
+ <path d="M316,160 q-4,-6 0,-11 q4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" class="steam"/><path d="M322,160 q4,-6 0,-11 q-4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" class="steam2"/></g>
+<!-- desk lamp -->
+<g>
+ <ellipse cx="206" cy="173" rx="12" ry="3" fill="#15110c"/>
+ <polyline points="206,172 214,140 238,112" fill="none" stroke="#2a2a33" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+ <polygon points="228,108 252,104 246,122 230,126" fill="#e8a23a" transform="rotate(8 240 115)"/>
+ <circle cx="242" cy="122" r="3.5" fill="#fff3cc"/>
+ <polygon points="231,124 255,121 296,176 220,178" fill="url(#gCone)"/>
+</g>
+<!-- tiny floor details -->
+<ellipse cx="336" cy="240" rx="22" ry="5" fill="#000" opacity=".3"/>
+</svg>
+
   <h1>لو إنت <b>دكر</b> اعملها 🔥</h1>
   <p class="sub">حدّد المدة. مفيش نوم ولا استسلام لحد ما المؤقت يخلص أو تحقق اللي انت عايزه.</p>
   <div><label for="hrs">عدد الساعات</label><input id="hrs" type="number" inputmode="decimal" min="0.1" step="any" placeholder="مثلاً 40">
@@ -57,6 +152,98 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
 </section>
 
 <section class="scr" id="s-run">
+  <svg id="room" class="room-art" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شخص سهران على مكتب صغير في غرفته">
+<defs>
+<linearGradient id="gWallBR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15121a"/><stop offset="1" stop-color="#1f1a22"/></linearGradient>
+<linearGradient id="gWallLR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0b12"/><stop offset="1" stop-color="#17131c"/></linearGradient>
+<linearGradient id="gFloorR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#150f0b"/></linearGradient>
+<radialGradient id="gLampR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9d3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+<linearGradient id="gConeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient>
+<linearGradient id="gDeskTopR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3b20"/></linearGradient>
+<linearGradient id="gScrR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#6fa8d8"/></linearGradient>
+<radialGradient id="gMoonR" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e8d9a8"/></radialGradient>
+</defs>
+<!-- walls & floor (cutaway room, 3D corner) -->
+<polygon points="40,28 360,28 360,178 40,178" fill="url(#gWallBR)"/>
+<polygon points="10,10 40,28 40,178 10,214" fill="url(#gWallLR)"/>
+<polygon points="10,214 40,178 360,178 392,214 392,262 10,262" fill="url(#gFloorR)"/>
+<polygon points="40,178 360,178 392,214 10,214" fill="#241b14"/>
+<line x1="40" y1="178" x2="360" y2="178" stroke="#000" stroke-opacity=".5"/>
+<!-- window with night sky -->
+<g transform="translate(236,52)">
+ <rect width="92" height="76" rx="3" fill="#0b1630" stroke="#3a3040" stroke-width="4"/>
+ <circle cx="26" cy="24" r="11" fill="url(#gMoonR)"/><circle cx="31" cy="21" r="9" fill="#0b1630"/>
+ <g fill="#fff" opacity=".85"><circle cx="58" cy="16" r="1.2"/><circle cx="72" cy="34" r="1"/><circle cx="48" cy="48" r="1.1"/><circle cx="20" cy="58" r="1"/><circle cx="80" cy="12" r="1"/></g>
+ <line x1="46" y1="0" x2="46" y2="76" stroke="#3a3040" stroke-width="3"/><line x1="0" y1="38" x2="92" y2="38" stroke="#3a3040" stroke-width="3"/>
+ <polygon points="0,76 18,60 34,70 52,52 70,66 92,56 92,76" fill="#06101f" opacity=".9"/>
+</g>
+<!-- wall clock -->
+<g transform="translate(120,62)"><circle r="17" fill="#201a25" stroke="#4a3d52" stroke-width="3"/>
+ <g stroke="#cbbfa6" stroke-width="1.5" stroke-linecap="round"><line y1="-12" y2="-9"/><line y1="12" y2="9"/><line x1="-12" x2="-9"/><line x1="12" x2="9"/></g>
+ <line x1="0" y1="0" x2="-1" y2="-9" stroke="#f2e6c9" stroke-width="2.2" stroke-linecap="round"/><line x1="0" y1="0" x2="8" y2="3" stroke="#f2e6c9" stroke-width="1.6" stroke-linecap="round"/><circle r="1.6" fill="#ff5a4a"/></g>
+<!-- shelf with books -->
+<g transform="translate(60,96)"><rect x="0" y="22" width="104" height="5" fill="#4b3322"/><rect x="0" y="27" width="104" height="3" fill="#2b1d12"/>
+ <rect x="6" y="2" width="9" height="20" fill="#7a2f2f"/><rect x="16" y="5" width="8" height="17" fill="#2f5a7a"/><rect x="25" y="0" width="10" height="22" fill="#6b5a2a"/><rect x="36" y="6" width="8" height="16" fill="#3b6b4a"/><rect x="48" y="9" width="22" height="13" fill="#8a6a3a"/></g>
+<!-- lamp light pool on wall and desk -->
+<ellipse cx="205" cy="168" rx="150" ry="88" fill="url(#gLampR)"/>
+<!-- rug -->
+<polygon points="92,238 316,238 340,258 70,258" fill="#3a2630" opacity=".9"/>
+<!-- chair -->
+<g>
+ <polygon points="140,196 196,196 202,230 132,230" fill="#241d2e"/>
+ <rect x="128" y="226" width="78" height="9" rx="3" fill="#161220"/>
+ <rect x="164" y="235" width="6" height="18" fill="#161220"/>
+ <polygon points="130,252 204,252 210,258 124,258" fill="#161220"/>
+ <polygon points="124,150 144,146 148,200 128,204" fill="#2c2438"/>
+</g>
+<!-- desk (3D box) -->
+<g>
+ <polygon points="176,184 326,184 346,172 196,172" fill="url(#gDeskTopR)"/>
+ <polygon points="176,184 326,184 326,193 176,193" fill="#4a2e18"/>
+ <polygon points="326,184 346,172 346,181 326,193" fill="#35200f"/>
+ <polygon points="182,193 190,193 190,246 182,246" fill="#3a2412"/>
+ <polygon points="318,193 326,193 326,246 318,246" fill="#35200f"/>
+ <polygon points="326,193 346,181 346,230 326,246" fill="#2a190b" opacity=".9"/>
+ <polygon points="268,193 318,193 318,226 268,226" fill="#3d2815"/><circle cx="293" cy="212" r="2" fill="#b79a6a"/>
+</g>
+<!-- person (seen from side/behind, seated, leaning to the desk) -->
+<g>
+ <path d="M150,198 C150,170 154,150 170,142 C186,136 198,146 202,160 L206,196 Z" fill="#3c4a63"/>
+ <path d="M150,198 C150,170 154,150 170,142 C158,152 156,172 158,198 Z" fill="#2c374b"/>
+ <polygon points="156,198 222,200 224,212 158,212" fill="#2b3042"/>
+ <polygon points="214,198 238,200 240,246 222,246" fill="#252a3b"/><polygon points="222,246 246,246 246,252 220,252" fill="#15151d"/>
+ <path d="M186,152 C206,150 224,158 238,170 L242,178 L232,181 C220,172 206,168 192,168 Z" fill="#46567a"/>
+ <circle cx="240" cy="177" r="5.5" fill="#d6a37e"/>
+ <circle cx="176" cy="130" r="17" fill="#d6a37e"/>
+ <path d="M158,128 C158,110 174,106 188,112 C196,116 196,126 192,134 C186,124 172,122 158,128 Z" fill="#1c1418"/>
+ <path d="M160,134 C158,142 164,150 170,150 L172,140 Z" fill="#c08f6b"/>
+</g>
+<!-- laptop -->
+<g>
+ <polygon points="246,170 296,170 304,166 254,166" fill="#9aa0ad" transform="translate(0,0)"/>
+ <polygon points="254,166 304,166 308,132 262,128" fill="#1b1d26"/>
+ <polygon points="258,162 301,162 304,136 264,133" fill="url(#gScrR)"/>
+ <g stroke="#27507a" stroke-width="1.6" stroke-linecap="round" opacity=".8"><line x1="268" y1="141" x2="296" y2="143"/><line x1="267" y1="148" x2="290" y2="150"/><line x1="266" y1="155" x2="293" y2="156"/></g>
+ <polygon points="246,170 296,170 300,174 250,174" fill="#6f7482"/>
+ <ellipse cx="282" cy="150" rx="40" ry="22" fill="#9bd0ff" opacity=".12"/>
+</g>
+<!-- books & notebook on desk -->
+<g><polygon points="196,176 226,176 232,172 202,172" fill="#e9e2cf"/><polygon points="196,176 226,176 226,180 196,180" fill="#b4ab94"/><polygon points="200,170 224,170 228,167 204,167" fill="#7a2f2f"/><polygon points="200,170 224,170 224,174 200,174" fill="#4d1c1c"/></g>
+<!-- mug with steam -->
+<g><rect x="312" y="164" width="14" height="14" rx="2" fill="#d9d2c5"/><path d="M326,168 q7,0 7,5 q0,5 -7,5" fill="none" stroke="#d9d2c5" stroke-width="2"/>
+ <path d="M316,160 q-4,-6 0,-11 q4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" class="steam"/><path d="M322,160 q4,-6 0,-11 q-4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" class="steam2"/></g>
+<!-- desk lamp -->
+<g>
+ <ellipse cx="206" cy="173" rx="12" ry="3" fill="#15110c"/>
+ <polyline points="206,172 214,140 238,112" fill="none" stroke="#2a2a33" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+ <polygon points="228,108 252,104 246,122 230,126" fill="#e8a23a" transform="rotate(8 240 115)"/>
+ <circle cx="242" cy="122" r="3.5" fill="#fff3cc"/>
+ <polygon points="231,124 255,121 296,176 220,178" fill="url(#gConeR)"/>
+</g>
+<!-- tiny floor details -->
+<ellipse cx="336" cy="240" rx="22" ry="5" fill="#000" opacity=".3"/>
+</svg>
+
   <div class="lock">🔒 الباب اتقفل <small>· وضع الأوضة المغلقة</small></div>
   <div class="goal" id="rGoal"></div>
   <div class="time" id="rTime">00:00:00</div>
