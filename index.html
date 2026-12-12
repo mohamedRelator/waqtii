@@ -3,90 +3,161 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>لو إنت دكر اعملها</title>
 <style>
-:root{--bg:#0a0a0f;--card:#15151d;--line:#2a2a37;--ink:#f4f4f7;--mut:#9a9aab;--red:#ff3b3b;--red2:#b3141c;--ok:#2ecc71}
+:root{--bg:#07080d;--card:#12141c;--line:#252937;--ink:#f1f3f8;--mut:#98a0b4;--red:#ff4a3d;--red2:#b3141c;--ok:#2ecc71;--amb:#ffb048}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-body{overflow-y:auto;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
-.scr{display:none;flex:1;flex-direction:column;justify-content:center;gap:18px;max-width:480px;width:100%;margin:0 auto}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{display:flex;flex-direction:column;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));overflow-y:auto}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,176,72,.16),transparent 70%),radial-gradient(ellipse 100% 50% at 50% 100%,rgba(70,110,190,.12),transparent 70%)}
+#roomWrap{position:relative;z-index:2;max-width:480px;width:100%;margin:0 auto;flex:0 0 auto}
+.room-art{width:100%;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+body.win #roomWrap{display:none}
+.scr{display:none;position:relative;z-index:2;flex:1;flex-direction:column;justify-content:center;gap:14px;max-width:480px;width:100%;margin:0 auto}
 .scr.on{display:flex}
-h1{margin:0;font-size:26px;text-align:center;line-height:1.4}
+h1{margin:0;font-size:24px;text-align:center;line-height:1.4}
 h1 b{color:var(--red)}
-.sub{color:var(--mut);text-align:center;margin:0;line-height:1.7}
+.sub{color:var(--mut);text-align:center;margin:0;line-height:1.7;font-size:15px}
 label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
-input[type=number],input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;font-size:20px;text-align:center;outline:none;font-family:inherit}
-input:focus{border-color:var(--red)}
+input[type=number],input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:13px;font-size:19px;text-align:center;outline:none;font-family:inherit}
+input:focus{border-color:var(--amb)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;font-family:inherit}
 .chips button.on{background:var(--red2);border-color:var(--red)}
-.btn{border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));width:100%}
+.btn{border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:800;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));width:100%}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:600;font-size:15px;padding:12px}
 .btn.ok{background:linear-gradient(135deg,#2ecc71,#1e9a52)}
-.goal{text-align:center;font-size:18px;color:var(--mut);min-height:1.4em;overflow-wrap:anywhere}
+.lock{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--amb);font-weight:800}
+.lock small{color:var(--mut);font-weight:500}
+.goal{text-align:center;font-size:17px;color:var(--mut);overflow-wrap:anywhere}
 .goal b{color:var(--ink)}
-.time{font-variant-numeric:tabular-nums;direction:ltr;text-align:center;font-size:clamp(44px,16vw,84px);font-weight:900;letter-spacing:1px;line-height:1.1}
-.bar{height:12px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red2),var(--red));transition:width .5s}
+.step{text-align:center;color:var(--mut);font-size:14px;line-height:1.7}
+.clockwrap{position:relative;display:flex;justify-content:center}
+#clock{width:min(78vw,300px);height:auto;overflow:visible}
+#clock text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;direction:ltr}
+#cHam{transform-origin:130px 40px;animation:ham 1s steps(1,end) infinite}
+@keyframes ham{0%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+#clock.ring #cHam{animation:ringham .08s linear infinite alternate}
+#clock.ring{animation:shake .12s linear infinite alternate}
+@keyframes ringham{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes shake{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.snd{position:absolute;top:0;right:0;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;font-size:18px;padding:6px 10px}
 .meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
-.quote{text-align:center;color:var(--ink);font-size:17px;min-height:3em;line-height:1.7;padding:0 6px}
+.hnum{text-align:center;color:var(--mut);font-size:15px}
+.hnum b{color:var(--amb)}
+.quote{text-align:center;color:var(--ink);font-size:16px;min-height:3em;line-height:1.7;padding:0 6px}
 .big{font-size:64px;text-align:center}
 .hold{position:relative;overflow:hidden}
 .hold i{position:absolute;inset:0;background:rgba(255,59,59,.25);width:0;pointer-events:none}
+@keyframes kSeat{0%{opacity:1}28.99%{opacity:1}29%{opacity:0}50.99%{opacity:0}51%{opacity:1}65.99%{opacity:1}66%{opacity:0}95.99%{opacity:0}96%{opacity:1}99.99%{opacity:1}100%{opacity:1}}
+@keyframes kWalker{0%{opacity:0}28.99%{opacity:0}29%{opacity:1}50.99%{opacity:1}51%{opacity:0}65.99%{opacity:0}66%{opacity:1}75.99%{opacity:1}76%{opacity:0}79.99%{opacity:0}80%{opacity:1}81.99%{opacity:1}82%{opacity:0}85.99%{opacity:0}86%{opacity:1}95.99%{opacity:1}96%{opacity:0}100%{opacity:0}}
+@keyframes kLegsW{0%{opacity:0}28.99%{opacity:0}29%{opacity:1}35.99%{opacity:1}36%{opacity:0}43.99%{opacity:0}44%{opacity:1}50.99%{opacity:1}51%{opacity:0}65.99%{opacity:0}66%{opacity:1}71.99%{opacity:1}72%{opacity:0}87.99%{opacity:0}88%{opacity:1}95.99%{opacity:1}96%{opacity:0}100%{opacity:0}}
+@keyframes kLegsS{0%{opacity:1}28.99%{opacity:1}29%{opacity:0}35.99%{opacity:0}36%{opacity:1}43.99%{opacity:1}44%{opacity:0}50.99%{opacity:0}51%{opacity:1}65.99%{opacity:1}66%{opacity:0}71.99%{opacity:0}72%{opacity:1}87.99%{opacity:1}88%{opacity:0}95.99%{opacity:0}96%{opacity:1}99.99%{opacity:1}100%{opacity:1}}
+@keyframes kPour{0%{opacity:0}36.99%{opacity:0}37%{opacity:1}42.99%{opacity:1}43%{opacity:0}100%{opacity:0}}
+@keyframes kCup{0%{opacity:0}42.99%{opacity:0}43%{opacity:1}50.99%{opacity:1}51%{opacity:0}100%{opacity:0}}
+@keyframes kFold{0%{opacity:0}71.99%{opacity:0}72%{opacity:1}75.99%{opacity:1}76%{opacity:0}79.99%{opacity:0}80%{opacity:1}81.99%{opacity:1}82%{opacity:0}85.99%{opacity:0}86%{opacity:1}87.99%{opacity:1}88%{opacity:0}100%{opacity:0}}
+@keyframes kArmS{0%{opacity:1}36.99%{opacity:1}37%{opacity:0}50.99%{opacity:0}51%{opacity:1}71.99%{opacity:1}72%{opacity:0}75.99%{opacity:0}76%{opacity:1}79.99%{opacity:1}80%{opacity:0}81.99%{opacity:0}82%{opacity:1}85.99%{opacity:1}86%{opacity:0}87.99%{opacity:0}88%{opacity:1}99.99%{opacity:1}100%{opacity:1}}
+@keyframes kSuj{0%{opacity:0}75.99%{opacity:0}76%{opacity:1}79.99%{opacity:1}80%{opacity:0}81.99%{opacity:0}82%{opacity:1}85.99%{opacity:1}86%{opacity:0}100%{opacity:0}}
+@keyframes kZz{0%{opacity:0}18.99%{opacity:0}19%{opacity:1}25.99%{opacity:1}26%{opacity:0}100%{opacity:0}}
+@keyframes kPos{0%{transform:translate(160px,238px)}29%{transform:translate(160px,238px)}36%{transform:translate(106px,238px)}44%{transform:translate(106px,238px)}51%{transform:translate(160px,238px)}66%{transform:translate(160px,238px)}72%{transform:translate(112px,250px)}88%{transform:translate(112px,250px)}96%{transform:translate(160px,238px)}100%{transform:translate(160px,238px)}}
+@keyframes kFlip{0%{transform:scaleX(1)}43.99%{transform:scaleX(1)}44%{transform:scaleX(-1)}50.99%{transform:scaleX(-1)}51%{transform:scaleX(1)}87.99%{transform:scaleX(1)}88%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
+@keyframes kHead{0%{transform:none}17%{transform:none}19%{transform:rotate(7deg)}20.5%{transform:translate(3px,5px) rotate(15deg)}21.5%{transform:rotate(5deg)}23%{transform:translate(6px,10px) rotate(24deg)}25.6%{transform:translate(6px,10px) rotate(24deg)}26%{transform:translate(0,-3px) rotate(-7deg)}27%{transform:rotate(2deg)}28%{transform:none}100%{transform:none}}
+@keyframes kKst{0%{opacity:.25}33%{opacity:.25}35%{opacity:1}45%{opacity:1}47%{opacity:.25}100%{opacity:.25}}
+@keyframes kMst{0%{opacity:.35}50%{opacity:.35}52%{opacity:1}65%{opacity:1}67%{opacity:.35}100%{opacity:.35}}
+@keyframes kFlash{0%,100%{opacity:0}30%{opacity:0}30.4%{opacity:.55}30.8%{opacity:.05}31.2%{opacity:.4}32%{opacity:0}71%{opacity:0}71.3%{opacity:.5}72%{opacity:0}}
+@keyframes kRain{from{transform:translate(0,-30px)}to{transform:translate(-14px,30px)}}
+@keyframes kCloud{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes kSwing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes kBob{from{transform:translateY(0)}to{transform:translateY(1.8px)}}
+@keyframes kFloat{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(10px,-18px);opacity:0}}
+@keyframes kGlow{0%,100%{opacity:.7}50%{opacity:1}}
 
-body.room{background:#050507}
-body.room::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 38% at 50% 0%,rgba(255,176,72,.28),rgba(255,140,40,.07) 55%,transparent 75%);animation:lamp 5s ease-in-out infinite}
-body.room::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
-@keyframes lamp{0%,100%{opacity:.85}45%{opacity:1}50%{opacity:.72}55%{opacity:1}}
-.scr{position:relative;z-index:2}
-.lock{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffb048;font-weight:800;letter-spacing:.5px}
-.lock small{color:var(--mut);font-weight:500}
-body.room .time{color:#ffe2b8;text-shadow:0 0 28px rgba(255,176,72,.35)}
-body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
-.hnum{text-align:center;color:var(--mut);font-size:15px}
-.hnum b{color:#ffb048}
-.rules{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.rules span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--mut)}
-.room-art{width:100%;max-height:30vh;flex:0 0 auto;max-width:440px;margin:0 auto;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.6)}
-.steam{animation:st 3s ease-in-out infinite}.steam2{animation:st 3.6s ease-in-out infinite .8s}
-@keyframes st{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-4px);opacity:.2}}
+#scene .seat{animation:kSeat 120s steps(1,end) infinite}
+#scene .walker{animation:kPos 120s linear infinite,kWalker 120s steps(1,end) infinite}
+#scene .flip{animation:kFlip 120s steps(1,end) infinite}
+#scene .legsW{animation:kLegsW 120s steps(1,end) infinite}
+#scene .legsS{animation:kLegsS 120s steps(1,end) infinite}
+#scene .aPour{animation:kPour 120s steps(1,end) infinite}
+#scene .aCup{animation:kCup 120s steps(1,end) infinite}
+#scene .aFold{animation:kFold 120s steps(1,end) infinite}
+#scene .aS{animation:kArmS 120s steps(1,end) infinite}
+#scene .suj{animation:kSuj 120s steps(1,end) infinite}
+#scene .zzg{animation:kZz 120s steps(1,end) infinite}
+#scene .hd{transform-origin:172px 146px;animation:kHead 120s ease-in-out infinite}
+#scene .lgA{transform-origin:0 -50px;animation:kSwing .7s ease-in-out infinite alternate}
+#scene .lgB{transform-origin:0 -50px;animation:kSwing .7s ease-in-out infinite alternate-reverse}
+#scene .kst{animation:kKst 120s linear infinite}
+#scene .mst{animation:kMst 120s linear infinite}
+#scene .flash{animation:kFlash 60s linear infinite}
+#scene .rain{animation:kRain .55s linear infinite}
+#scene .cl1{animation:kCloud 18s ease-in-out infinite alternate}
+#scene .cl2{animation:kCloud 25s ease-in-out infinite alternate-reverse}
+#scene .typ{animation:kBob .35s ease-in-out infinite alternate}
+#scene .zf{animation:kFloat 3s ease-out infinite}
+#scene .zf2{animation:kFloat 3s ease-out infinite 1s}
+#scene .zf3{animation:kFloat 3s ease-out infinite 2s}
+#scene .glow{animation:kGlow 3s ease-in-out infinite}
+#scene .steamA{animation:stA 3s ease-in-out infinite}
+#scene .steamB{animation:stA 3.6s ease-in-out infinite .8s}
+@keyframes stA{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
 </style></head><body>
 
-<section class="scr" id="s-setup">
-  <svg id="room2" class="room-art" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شخص سهران على مكتب صغير في غرفته">
+<div id="roomWrap">
+<svg id="scene" class="room-art" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شخص سهران بيذاكر في غرفته في ليلة شتا">
 <defs>
-<linearGradient id="gWallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15121a"/><stop offset="1" stop-color="#1f1a22"/></linearGradient>
-<linearGradient id="gWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0b12"/><stop offset="1" stop-color="#17131c"/></linearGradient>
-<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#150f0b"/></linearGradient>
-<radialGradient id="gLamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9d3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
-<linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient>
+<linearGradient id="gWallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10141d"/><stop offset="1" stop-color="#1b1b25"/></linearGradient>
+<linearGradient id="gWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#090b11"/><stop offset="1" stop-color="#131723"/></linearGradient>
+<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2019"/><stop offset="1" stop-color="#130e0b"/></linearGradient>
+<radialGradient id="gLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".7"/><stop offset=".5" stop-color="#ff9d3c" stop-opacity=".2"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
+<linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".42"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient>
 <linearGradient id="gDeskTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3b20"/></linearGradient>
 <linearGradient id="gScr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#6fa8d8"/></linearGradient>
 <radialGradient id="gMoon" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e8d9a8"/></radialGradient>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1226"/><stop offset="1" stop-color="#16223c"/></linearGradient>
+<clipPath id="wc"><rect x="0" y="0" width="92" height="76"/></clipPath>
 </defs>
-<!-- walls & floor (cutaway room, 3D corner) -->
+<!-- walls & floor -->
 <polygon points="40,28 360,28 360,178 40,178" fill="url(#gWallB)"/>
 <polygon points="10,10 40,28 40,178 10,214" fill="url(#gWallL)"/>
 <polygon points="10,214 40,178 360,178 392,214 392,262 10,262" fill="url(#gFloor)"/>
-<polygon points="40,178 360,178 392,214 10,214" fill="#241b14"/>
+<polygon points="40,178 360,178 392,214 10,214" fill="#221a15"/>
 <line x1="40" y1="178" x2="360" y2="178" stroke="#000" stroke-opacity=".5"/>
-<!-- window with night sky -->
+<!-- window: winter night, clouds, rain -->
 <g transform="translate(236,52)">
- <rect width="92" height="76" rx="3" fill="#0b1630" stroke="#3a3040" stroke-width="4"/>
- <circle cx="26" cy="24" r="11" fill="url(#gMoon)"/><circle cx="31" cy="21" r="9" fill="#0b1630"/>
- <g fill="#fff" opacity=".85"><circle cx="58" cy="16" r="1.2"/><circle cx="72" cy="34" r="1"/><circle cx="48" cy="48" r="1.1"/><circle cx="20" cy="58" r="1"/><circle cx="80" cy="12" r="1"/></g>
- <line x1="46" y1="0" x2="46" y2="76" stroke="#3a3040" stroke-width="3"/><line x1="0" y1="38" x2="92" y2="38" stroke="#3a3040" stroke-width="3"/>
- <polygon points="0,76 18,60 34,70 52,52 70,66 92,56 92,76" fill="#06101f" opacity=".9"/>
+ <rect width="92" height="76" fill="url(#gSky)"/>
+ <g clip-path="url(#wc)">
+  <g class="cl1"><circle cx="30" cy="22" r="9" fill="#cfd8ea"/><ellipse cx="46" cy="14" rx="16" ry="8" fill="#e7ecf6"/><ellipse cx="62" cy="24" rx="16" ry="8" fill="#c1cbe0"/><ellipse cx="14" cy="42" rx="14" ry="7" fill="#aab6d0" opacity=".8"/></g>
+  <g class="cl2" opacity=".6"><ellipse cx="70" cy="46" rx="18" ry="8" fill="#7f8ba8"/></g>
+  <polygon points="0,76 18,60 34,70 52,52 70,66 92,56 92,76" fill="#050b16"/>
+  <g class="rain" stroke="#9ab8e6" stroke-opacity=".6" stroke-width="1" stroke-linecap="round">
+   <line x1="8" y1="-10" x2="5" y2="2"/><line x1="22" y1="0" x2="19" y2="12"/><line x1="36" y1="-6" x2="33" y2="6"/><line x1="50" y1="4" x2="47" y2="16"/><line x1="64" y1="-8" x2="61" y2="4"/><line x1="78" y1="2" x2="75" y2="14"/><line x1="14" y1="24" x2="11" y2="36"/><line x1="30" y1="30" x2="27" y2="42"/><line x1="44" y1="22" x2="41" y2="34"/><line x1="58" y1="32" x2="55" y2="44"/><line x1="72" y1="26" x2="69" y2="38"/><line x1="86" y1="34" x2="83" y2="46"/><line x1="6" y1="50" x2="3" y2="62"/><line x1="26" y1="56" x2="23" y2="68"/><line x1="40" y1="50" x2="37" y2="62"/><line x1="54" y1="58" x2="51" y2="70"/><line x1="68" y1="52" x2="65" y2="64"/><line x1="82" y1="58" x2="79" y2="70"/>
+  </g>
+  <rect class="flash" width="92" height="76" fill="#dbe8ff" opacity="0"/>
+ </g>
+ <rect width="92" height="76" rx="3" fill="none" stroke="#3a3446" stroke-width="4"/>
+ <line x1="46" y1="0" x2="46" y2="76" stroke="#3a3446" stroke-width="3"/><line x1="0" y1="38" x2="92" y2="38" stroke="#3a3446" stroke-width="3"/>
+ <path d="M2,2 l14,0 l-14,12z M90,74 l-16,0 l16,-12z" fill="#fff" opacity=".35"/>
+ <rect x="-3" y="76" width="98" height="4" fill="#2a2433"/>
 </g>
 <!-- wall clock -->
-<g transform="translate(120,62)"><circle r="17" fill="#201a25" stroke="#4a3d52" stroke-width="3"/>
+<g transform="translate(120,62)"><circle r="17" fill="#1b1a24" stroke="#42394c" stroke-width="3"/>
  <g stroke="#cbbfa6" stroke-width="1.5" stroke-linecap="round"><line y1="-12" y2="-9"/><line y1="12" y2="9"/><line x1="-12" x2="-9"/><line x1="12" x2="9"/></g>
  <line x1="0" y1="0" x2="-1" y2="-9" stroke="#f2e6c9" stroke-width="2.2" stroke-linecap="round"/><line x1="0" y1="0" x2="8" y2="3" stroke="#f2e6c9" stroke-width="1.6" stroke-linecap="round"/><circle r="1.6" fill="#ff5a4a"/></g>
-<!-- shelf with books -->
+<!-- shelf -->
 <g transform="translate(60,96)"><rect x="0" y="22" width="104" height="5" fill="#4b3322"/><rect x="0" y="27" width="104" height="3" fill="#2b1d12"/>
  <rect x="6" y="2" width="9" height="20" fill="#7a2f2f"/><rect x="16" y="5" width="8" height="17" fill="#2f5a7a"/><rect x="25" y="0" width="10" height="22" fill="#6b5a2a"/><rect x="36" y="6" width="8" height="16" fill="#3b6b4a"/><rect x="48" y="9" width="22" height="13" fill="#8a6a3a"/></g>
-<!-- lamp light pool on wall and desk -->
+<!-- lamp light pool -->
 <ellipse cx="205" cy="168" rx="150" ry="88" fill="url(#gLamp)"/>
-<!-- rug -->
-<polygon points="92,238 316,238 340,258 70,258" fill="#3a2630" opacity=".9"/>
+<!-- prayer mat -->
+<g><polygon points="62,240 152,240 164,258 50,258" fill="#1d5a46"/><polygon points="68,243 146,243 156,255 58,255" fill="none" stroke="#e2c98a" stroke-width="1.2" opacity=".8"/><path d="M107,245 q10,3 0,8 q-10,-5 0,-8z" fill="#e2c98a" opacity=".7"/></g>
+<!-- kettle table -->
+<g>
+ <polygon points="44,200 100,200 108,194 52,194" fill="#7a5230"/><polygon points="44,200 100,200 100,206 44,206" fill="#4a2e18"/><polygon points="100,200 108,194 108,200 100,206" fill="#35200f"/>
+ <rect x="48" y="206" width="4" height="30" fill="#3a2412"/><rect x="92" y="206" width="4" height="30" fill="#35200f"/>
+ <!-- kettle -->
+ <g><rect x="63" y="184" width="19" height="14" rx="4" fill="#b9b9c4"/><rect x="63" y="184" width="19" height="4" rx="2" fill="#d8d8e2"/><path d="M63,190 l-8,-5 l2,-3 l8,5z" fill="#b9b9c4"/><path d="M80,186 q9,0 9,7 q0,6 -9,6" fill="none" stroke="#6a6a78" stroke-width="2.4"/></g>
+ <g class="kst" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2" stroke-opacity=".55"><path class="steamA" d="M53,182 q-4,-7 0,-13 q4,-6 0,-12"/><path class="steamB" d="M58,180 q4,-7 0,-13 q-4,-6 0,-12"/></g>
+ <g><rect x="86" y="190" width="7" height="8" rx="1.5" fill="#cfa86a"/></g>
+</g>
 <!-- chair -->
 <g>
  <polygon points="140,196 196,196 202,230 132,230" fill="#241d2e"/>
@@ -95,7 +166,7 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
  <polygon points="130,252 204,252 210,258 124,258" fill="#161220"/>
  <polygon points="124,150 144,146 148,200 128,204" fill="#2c2438"/>
 </g>
-<!-- desk (3D box) -->
+<!-- desk -->
 <g>
  <polygon points="176,184 326,184 346,172 196,172" fill="url(#gDeskTop)"/>
  <polygon points="176,184 326,184 326,193 176,193" fill="#4a2e18"/>
@@ -105,33 +176,34 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
  <polygon points="326,193 346,181 346,230 326,246" fill="#2a190b" opacity=".9"/>
  <polygon points="268,193 318,193 318,226 268,226" fill="#3d2815"/><circle cx="293" cy="212" r="2" fill="#b79a6a"/>
 </g>
-<!-- person (seen from side/behind, seated, leaning to the desk) -->
-<g>
+<!-- seated person -->
+<g class="seat">
  <path d="M150,198 C150,170 154,150 170,142 C186,136 198,146 202,160 L206,196 Z" fill="#3c4a63"/>
  <path d="M150,198 C150,170 154,150 170,142 C158,152 156,172 158,198 Z" fill="#2c374b"/>
  <polygon points="156,198 222,200 224,212 158,212" fill="#2b3042"/>
  <polygon points="214,198 238,200 240,246 222,246" fill="#252a3b"/><polygon points="222,246 246,246 246,252 220,252" fill="#15151d"/>
- <path d="M186,152 C206,150 224,158 238,170 L242,178 L232,181 C220,172 206,168 192,168 Z" fill="#46567a"/>
- <circle cx="240" cy="177" r="5.5" fill="#d6a37e"/>
- <circle cx="176" cy="130" r="17" fill="#d6a37e"/>
- <path d="M158,128 C158,110 174,106 188,112 C196,116 196,126 192,134 C186,124 172,122 158,128 Z" fill="#1c1418"/>
- <path d="M160,134 C158,142 164,150 170,150 L172,140 Z" fill="#c08f6b"/>
+ <g class="typ"><path d="M186,152 C206,150 224,158 238,170 L242,178 L232,181 C220,172 206,168 192,168 Z" fill="#46567a"/><circle cx="240" cy="177" r="5.5" fill="#d6a37e"/></g>
+ <g class="hd">
+  <path d="M160,141 q14,9 28,1 l-2,9 q-14,7 -27,-1z" fill="#b5453c"/>
+  <circle cx="176" cy="130" r="17" fill="#d6a37e"/>
+  <path d="M158,128 C158,110 174,106 188,112 C196,116 196,126 192,134 C186,124 172,122 158,128 Z" fill="#1c1418"/>
+  <path d="M160,134 C158,142 164,150 170,150 L172,140 Z" fill="#c08f6b"/>
+ </g>
+ <g class="zzg" font-family="system-ui,sans-serif" font-weight="800" fill="#cfe0ff"><text class="zf" x="196" y="112" font-size="11">z</text><text class="zf2" x="206" y="100" font-size="14">z</text><text class="zf3" x="216" y="86" font-size="17">Z</text></g>
 </g>
 <!-- laptop -->
 <g>
- <polygon points="246,170 296,170 304,166 254,166" fill="#9aa0ad" transform="translate(0,0)"/>
  <polygon points="254,166 304,166 308,132 262,128" fill="#1b1d26"/>
  <polygon points="258,162 301,162 304,136 264,133" fill="url(#gScr)"/>
  <g stroke="#27507a" stroke-width="1.6" stroke-linecap="round" opacity=".8"><line x1="268" y1="141" x2="296" y2="143"/><line x1="267" y1="148" x2="290" y2="150"/><line x1="266" y1="155" x2="293" y2="156"/></g>
  <polygon points="246,170 296,170 300,174 250,174" fill="#6f7482"/>
  <ellipse cx="282" cy="150" rx="40" ry="22" fill="#9bd0ff" opacity=".12"/>
 </g>
-<!-- books & notebook on desk -->
 <g><polygon points="196,176 226,176 232,172 202,172" fill="#e9e2cf"/><polygon points="196,176 226,176 226,180 196,180" fill="#b4ab94"/><polygon points="200,170 224,170 228,167 204,167" fill="#7a2f2f"/><polygon points="200,170 224,170 224,174 200,174" fill="#4d1c1c"/></g>
-<!-- mug with steam -->
+<!-- mug -->
 <g><rect x="312" y="164" width="14" height="14" rx="2" fill="#d9d2c5"/><path d="M326,168 q7,0 7,5 q0,5 -7,5" fill="none" stroke="#d9d2c5" stroke-width="2"/>
- <path d="M316,160 q-4,-6 0,-11 q4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" class="steam"/><path d="M322,160 q4,-6 0,-11 q-4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" class="steam2"/></g>
-<!-- desk lamp -->
+ <g class="mst" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2" stroke-opacity=".5"><path class="steamA" d="M316,160 q-4,-6 0,-11 q4,-5 0,-10"/><path class="steamB" d="M322,160 q4,-6 0,-11 q-4,-5 0,-10"/></g></g>
+<!-- lamp -->
 <g>
  <ellipse cx="206" cy="173" rx="12" ry="3" fill="#15110c"/>
  <polyline points="206,172 214,140 238,112" fill="none" stroke="#2a2a33" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -139,12 +211,38 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
  <circle cx="242" cy="122" r="3.5" fill="#fff3cc"/>
  <polygon points="231,124 255,121 296,176 220,178" fill="url(#gCone)"/>
 </g>
-<!-- tiny floor details -->
-<ellipse cx="336" cy="240" rx="22" ry="5" fill="#000" opacity=".3"/>
+<!-- heater -->
+<g><rect x="338" y="222" width="26" height="14" rx="3" fill="#2a2a33"/><g class="glow"><rect x="342" y="226" width="18" height="2.5" rx="1" fill="#ff7a2a"/><rect x="342" y="231" width="18" height="2.5" rx="1" fill="#ff7a2a"/><ellipse cx="351" cy="232" rx="34" ry="14" fill="#ff7a2a" opacity=".12"/></g></g>
+<!-- sujood pose (on the mat) -->
+<g class="suj" transform="translate(112,250)">
+ <path d="M26,-2 L54,-2 L54,-9 L30,-9 Z" fill="#252a3b"/><ellipse cx="55" cy="-4" rx="5" ry="3.5" fill="#d6a37e"/>
+ <path d="M20,-40 L33,-38 L38,-2 L26,-2 Z" fill="#252a3b"/>
+ <path d="M-8,-12 L22,-40 L32,-30 L0,-4 Z" fill="#3c4a63"/>
+ <path d="M-6,-22 L-22,-4 L-28,-9 L-12,-27 Z" fill="#46567a"/><circle cx="-25" cy="-5" r="4.5" fill="#d6a37e"/>
+ <circle cx="-17" cy="-11" r="10" fill="#d6a37e"/><path d="M-27,-13 a10,10 0 0 1 19,-4 q-4,6 -12,4z" fill="#1c1418"/>
+ <path d="M-12,-20 q6,2 10,-2 l-1,7 q-6,2 -9,-1z" fill="#b5453c"/>
+</g>
+<!-- walking / standing person (faces left, origin = feet) -->
+<g class="walker"><g class="flip">
+ <g class="legsS"><rect x="-8" y="-50" width="7" height="46" rx="3" fill="#252a3b"/><rect x="1" y="-50" width="7" height="46" rx="3" fill="#2d3347"/><ellipse cx="-9" cy="-2" rx="8" ry="3.5" fill="#15151d"/><ellipse cx="0" cy="-2" rx="8" ry="3.5" fill="#15151d"/></g>
+ <g class="legsW"><g class="lgA"><rect x="-4" y="-50" width="8" height="46" rx="3" fill="#252a3b"/><ellipse cx="-4" cy="-2" rx="9" ry="3.5" fill="#15151d"/></g><g class="lgB"><rect x="-4" y="-50" width="8" height="46" rx="3" fill="#2d3347"/><ellipse cx="-4" cy="-2" rx="9" ry="3.5" fill="#15151d"/></g></g>
+ <path d="M-14,-94 q14,-7 28,0 l3,48 h-34 z" fill="#3c4a63"/>
+ <path d="M-14,-94 q-2,24 0,48 h-3z" fill="#2c374b"/>
+ <rect x="-13" y="-96" width="26" height="8" rx="3" fill="#b5453c"/><path d="M6,-92 l6,22 l-6,0z" fill="#b5453c"/>
+ <circle cx="-3" cy="-107" r="13" fill="#d6a37e"/><circle cx="-16" cy="-105" r="2.4" fill="#d6a37e"/>
+ <path d="M-17,-109 a14,14 0 0 1 27,-3 l-1,9 q-9,-9 -26,-4z" fill="#1c1418"/>
+ <g class="aS"><rect x="-4" y="-90" width="8" height="35" rx="4" fill="#46567a"/><circle cx="0" cy="-53" r="4.6" fill="#d6a37e"/></g>
+ <g class="aPour"><path d="M-6,-90 l-30,28 l5,6 l32,-26z" fill="#46567a"/><circle cx="-34" cy="-60" r="4.6" fill="#d6a37e"/></g>
+ <g class="aCup"><path d="M-6,-90 l-18,26 l6,4 l18,-24z" fill="#46567a"/><circle cx="-22" cy="-62" r="4.6" fill="#d6a37e"/><rect x="-33" y="-74" width="10" height="10" rx="2" fill="#efe7d6"/><path d="M-23,-72 q5,0 5,4 q0,3 -5,3" fill="none" stroke="#efe7d6" stroke-width="1.6"/><path d="M-29,-77 q-3,-4 0,-7" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></g>
+ <g class="aFold"><path d="M-8,-88 l7,0 l1,20 l12,-3 l1,7 l-18,4 z" fill="#46567a"/><circle cx="9" cy="-68" r="4.2" fill="#d6a37e"/></g>
+</g></g>
 </svg>
 
-  <h1>لو إنت <b>دكر</b> اعملها 🔥</h1>
-  <p class="sub">حدّد المدة. مفيش نوم ولا استسلام لحد ما المؤقت يخلص أو تحقق اللي انت عايزه.</p>
+</div>
+
+<section class="scr" id="s-setup">
+  <h1>لو إنت <b>دكر</b> اعملها</h1>
+  <p class="sub">كل ساعة هنا خطوة في طريق اللي انت عايزه. حدّد المدة وادخل الأوضة، وذاكر من غير نوم ولا كسل ولا تضييع وقت.</p>
   <div><label for="hrs">عدد الساعات</label><input id="hrs" type="number" inputmode="decimal" min="0.1" step="any" placeholder="مثلاً 40">
     <div class="chips" id="chips"></div></div>
   <div><label for="goal">هدفي (اختياري)</label><input id="goal" type="text" placeholder="مثلاً: أخلص كورس التسويق"></div>
@@ -152,106 +250,34 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
 </section>
 
 <section class="scr" id="s-run">
-  <svg id="room" class="room-art" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شخص سهران على مكتب صغير في غرفته">
-<defs>
-<linearGradient id="gWallBR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15121a"/><stop offset="1" stop-color="#1f1a22"/></linearGradient>
-<linearGradient id="gWallLR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0b12"/><stop offset="1" stop-color="#17131c"/></linearGradient>
-<linearGradient id="gFloorR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#150f0b"/></linearGradient>
-<radialGradient id="gLampR" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset=".5" stop-color="#ff9d3c" stop-opacity=".22"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>
-<linearGradient id="gConeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient>
-<linearGradient id="gDeskTopR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3b20"/></linearGradient>
-<linearGradient id="gScrR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#6fa8d8"/></linearGradient>
-<radialGradient id="gMoonR" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e8d9a8"/></radialGradient>
-</defs>
-<!-- walls & floor (cutaway room, 3D corner) -->
-<polygon points="40,28 360,28 360,178 40,178" fill="url(#gWallBR)"/>
-<polygon points="10,10 40,28 40,178 10,214" fill="url(#gWallLR)"/>
-<polygon points="10,214 40,178 360,178 392,214 392,262 10,262" fill="url(#gFloorR)"/>
-<polygon points="40,178 360,178 392,214 10,214" fill="#241b14"/>
-<line x1="40" y1="178" x2="360" y2="178" stroke="#000" stroke-opacity=".5"/>
-<!-- window with night sky -->
-<g transform="translate(236,52)">
- <rect width="92" height="76" rx="3" fill="#0b1630" stroke="#3a3040" stroke-width="4"/>
- <circle cx="26" cy="24" r="11" fill="url(#gMoonR)"/><circle cx="31" cy="21" r="9" fill="#0b1630"/>
- <g fill="#fff" opacity=".85"><circle cx="58" cy="16" r="1.2"/><circle cx="72" cy="34" r="1"/><circle cx="48" cy="48" r="1.1"/><circle cx="20" cy="58" r="1"/><circle cx="80" cy="12" r="1"/></g>
- <line x1="46" y1="0" x2="46" y2="76" stroke="#3a3040" stroke-width="3"/><line x1="0" y1="38" x2="92" y2="38" stroke="#3a3040" stroke-width="3"/>
- <polygon points="0,76 18,60 34,70 52,52 70,66 92,56 92,76" fill="#06101f" opacity=".9"/>
-</g>
-<!-- wall clock -->
-<g transform="translate(120,62)"><circle r="17" fill="#201a25" stroke="#4a3d52" stroke-width="3"/>
- <g stroke="#cbbfa6" stroke-width="1.5" stroke-linecap="round"><line y1="-12" y2="-9"/><line y1="12" y2="9"/><line x1="-12" x2="-9"/><line x1="12" x2="9"/></g>
- <line x1="0" y1="0" x2="-1" y2="-9" stroke="#f2e6c9" stroke-width="2.2" stroke-linecap="round"/><line x1="0" y1="0" x2="8" y2="3" stroke="#f2e6c9" stroke-width="1.6" stroke-linecap="round"/><circle r="1.6" fill="#ff5a4a"/></g>
-<!-- shelf with books -->
-<g transform="translate(60,96)"><rect x="0" y="22" width="104" height="5" fill="#4b3322"/><rect x="0" y="27" width="104" height="3" fill="#2b1d12"/>
- <rect x="6" y="2" width="9" height="20" fill="#7a2f2f"/><rect x="16" y="5" width="8" height="17" fill="#2f5a7a"/><rect x="25" y="0" width="10" height="22" fill="#6b5a2a"/><rect x="36" y="6" width="8" height="16" fill="#3b6b4a"/><rect x="48" y="9" width="22" height="13" fill="#8a6a3a"/></g>
-<!-- lamp light pool on wall and desk -->
-<ellipse cx="205" cy="168" rx="150" ry="88" fill="url(#gLampR)"/>
-<!-- rug -->
-<polygon points="92,238 316,238 340,258 70,258" fill="#3a2630" opacity=".9"/>
-<!-- chair -->
-<g>
- <polygon points="140,196 196,196 202,230 132,230" fill="#241d2e"/>
- <rect x="128" y="226" width="78" height="9" rx="3" fill="#161220"/>
- <rect x="164" y="235" width="6" height="18" fill="#161220"/>
- <polygon points="130,252 204,252 210,258 124,258" fill="#161220"/>
- <polygon points="124,150 144,146 148,200 128,204" fill="#2c2438"/>
-</g>
-<!-- desk (3D box) -->
-<g>
- <polygon points="176,184 326,184 346,172 196,172" fill="url(#gDeskTopR)"/>
- <polygon points="176,184 326,184 326,193 176,193" fill="#4a2e18"/>
- <polygon points="326,184 346,172 346,181 326,193" fill="#35200f"/>
- <polygon points="182,193 190,193 190,246 182,246" fill="#3a2412"/>
- <polygon points="318,193 326,193 326,246 318,246" fill="#35200f"/>
- <polygon points="326,193 346,181 346,230 326,246" fill="#2a190b" opacity=".9"/>
- <polygon points="268,193 318,193 318,226 268,226" fill="#3d2815"/><circle cx="293" cy="212" r="2" fill="#b79a6a"/>
-</g>
-<!-- person (seen from side/behind, seated, leaning to the desk) -->
-<g>
- <path d="M150,198 C150,170 154,150 170,142 C186,136 198,146 202,160 L206,196 Z" fill="#3c4a63"/>
- <path d="M150,198 C150,170 154,150 170,142 C158,152 156,172 158,198 Z" fill="#2c374b"/>
- <polygon points="156,198 222,200 224,212 158,212" fill="#2b3042"/>
- <polygon points="214,198 238,200 240,246 222,246" fill="#252a3b"/><polygon points="222,246 246,246 246,252 220,252" fill="#15151d"/>
- <path d="M186,152 C206,150 224,158 238,170 L242,178 L232,181 C220,172 206,168 192,168 Z" fill="#46567a"/>
- <circle cx="240" cy="177" r="5.5" fill="#d6a37e"/>
- <circle cx="176" cy="130" r="17" fill="#d6a37e"/>
- <path d="M158,128 C158,110 174,106 188,112 C196,116 196,126 192,134 C186,124 172,122 158,128 Z" fill="#1c1418"/>
- <path d="M160,134 C158,142 164,150 170,150 L172,140 Z" fill="#c08f6b"/>
-</g>
-<!-- laptop -->
-<g>
- <polygon points="246,170 296,170 304,166 254,166" fill="#9aa0ad" transform="translate(0,0)"/>
- <polygon points="254,166 304,166 308,132 262,128" fill="#1b1d26"/>
- <polygon points="258,162 301,162 304,136 264,133" fill="url(#gScrR)"/>
- <g stroke="#27507a" stroke-width="1.6" stroke-linecap="round" opacity=".8"><line x1="268" y1="141" x2="296" y2="143"/><line x1="267" y1="148" x2="290" y2="150"/><line x1="266" y1="155" x2="293" y2="156"/></g>
- <polygon points="246,170 296,170 300,174 250,174" fill="#6f7482"/>
- <ellipse cx="282" cy="150" rx="40" ry="22" fill="#9bd0ff" opacity=".12"/>
-</g>
-<!-- books & notebook on desk -->
-<g><polygon points="196,176 226,176 232,172 202,172" fill="#e9e2cf"/><polygon points="196,176 226,176 226,180 196,180" fill="#b4ab94"/><polygon points="200,170 224,170 228,167 204,167" fill="#7a2f2f"/><polygon points="200,170 224,170 224,174 200,174" fill="#4d1c1c"/></g>
-<!-- mug with steam -->
-<g><rect x="312" y="164" width="14" height="14" rx="2" fill="#d9d2c5"/><path d="M326,168 q7,0 7,5 q0,5 -7,5" fill="none" stroke="#d9d2c5" stroke-width="2"/>
- <path d="M316,160 q-4,-6 0,-11 q4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" class="steam"/><path d="M322,160 q4,-6 0,-11 q-4,-5 0,-10" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round" class="steam2"/></g>
-<!-- desk lamp -->
-<g>
- <ellipse cx="206" cy="173" rx="12" ry="3" fill="#15110c"/>
- <polyline points="206,172 214,140 238,112" fill="none" stroke="#2a2a33" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
- <polygon points="228,108 252,104 246,122 230,126" fill="#e8a23a" transform="rotate(8 240 115)"/>
- <circle cx="242" cy="122" r="3.5" fill="#fff3cc"/>
- <polygon points="231,124 255,121 296,176 220,178" fill="url(#gConeR)"/>
-</g>
-<!-- tiny floor details -->
-<ellipse cx="336" cy="240" rx="22" ry="5" fill="#000" opacity=".3"/>
-</svg>
-
-  <div class="lock">🔒 الباب اتقفل <small>· وضع الأوضة المغلقة</small></div>
+  <div class="lock">🔒 الباب اتقفل <small>· الأوضة المغلقة</small></div>
   <div class="goal" id="rGoal"></div>
-  <div class="time" id="rTime">00:00:00</div>
-  <div class="sub" style="margin-top:-8px">باقي</div>
-  <div class="bar"><i id="rBar"></i></div>
-  <div class="meta"><span id="rPct">0%</span><span id="rEnd"></span></div>
+  <div class="clockwrap">
+   <button class="snd" id="snd" type="button" aria-label="الصوت">🔊</button>
+   <svg id="clock" viewBox="0 0 260 270" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="cMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edf5"/><stop offset=".5" stop-color="#9aa3b5"/><stop offset="1" stop-color="#5a6275"/></linearGradient>
+     <linearGradient id="cBell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd48a"/><stop offset="1" stop-color="#c8741a"/></linearGradient>
+     <radialGradient id="cFace" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#1a2030"/><stop offset="1" stop-color="#0b0e16"/></radialGradient>
+    </defs>
+    <line x1="62" y1="236" x2="42" y2="262" stroke="#7d8598" stroke-width="9" stroke-linecap="round"/>
+    <line x1="198" y1="236" x2="218" y2="262" stroke="#7d8598" stroke-width="9" stroke-linecap="round"/>
+    <path d="M52,52 a34,28 0 0 1 56,-8 z" fill="url(#cBell)" stroke="#8a4d10" stroke-width="2"/>
+    <path d="M208,52 a34,28 0 0 0 -56,-8 z" fill="url(#cBell)" stroke="#8a4d10" stroke-width="2"/>
+    <line x1="130" y1="32" x2="130" y2="48" stroke="#7d8598" stroke-width="6" stroke-linecap="round"/>
+    <g id="cHam"><line x1="130" y1="40" x2="130" y2="20" stroke="#b9c0d0" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="16" r="7" fill="url(#cBell)" stroke="#8a4d10" stroke-width="1.5"/></g>
+    <circle cx="130" cy="146" r="104" fill="url(#cMetal)"/>
+    <circle cx="130" cy="146" r="92" fill="url(#cFace)" stroke="#05070c" stroke-width="3"/>
+    <g stroke="#566079" stroke-width="2" stroke-linecap="round" id="cTicks"></g>
+    <circle cx="130" cy="146" r="80" fill="none" stroke="#1d2434" stroke-width="7"/>
+    <circle id="rBar" cx="130" cy="146" r="80" fill="none" stroke="#ffb048" stroke-width="7" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65" transform="rotate(-90 130 146)"/>
+    <text x="130" y="132" text-anchor="middle" font-size="13" fill="#7f8aa3" style="font-family:system-ui,sans-serif;direction:rtl">باقي</text>
+    <text id="rTime" x="130" y="164" text-anchor="middle" font-size="31" font-weight="700" fill="#ffe2b8">00:00:00</text>
+    <text id="rPct" x="130" y="190" text-anchor="middle" font-size="13" fill="#7f8aa3" style="font-family:system-ui,sans-serif">٠٪</text>
+   </svg>
+  </div>
   <div class="hnum" id="rHour"></div>
-  <div class="rules"><span>🚫 من غير نوم</span><span>🚫 من غير كسل</span><span>🚫 من غير تضييع وقت</span></div>
+  <div class="meta"><span id="rEnd"></span><span>خطوة في طريق اللي أنا عايزه</span></div>
   <div class="quote" id="rQuote"></div>
   <button class="btn ok" id="done" type="button">حققت اللي أنا عايزه ✓</button>
   <button class="btn ghost hold" id="quit" type="button"><i></i><span>استسلام (اضغط مطوّلاً ٣ ثواني عشان تفتح الباب وتخرج)</span></button>
@@ -261,31 +287,51 @@ body.room .bar i{background:linear-gradient(90deg,#b36a14,#ffb048)}
   <div class="big">🏆</div>
   <h1 id="wTitle">إنت دكر فعلاً</h1>
   <p class="sub" id="wText"></p>
+  <button class="btn ghost" id="mute" type="button" hidden>🔕 أوقف المنبه</button>
   <button class="btn" id="again" type="button">تحدي جديد</button>
 </section>
 
 <script>
 (function(){
-const KEY='dare.v1',$=s=>document.querySelector(s);
+const KEY='dare.v1',SK='dare.snd',$=s=>document.querySelector(s);
 const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
 const wr=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}};
 const nat=(f,...a)=>{try{window.NAT&&NAT[f]&&NAT[f](...a)}catch(e){}};
-const Q=['إنت في أوضة مقفولة. مفيش غير إنت وشغلك.','ركّز في اللي قدامك دلوقتي. بس.','مفيش حد هيسألك. مفيش حاجة برّه تستاهل تخرج ليها.','ذاكر لحد ما تخلّص. الباب بيتفتح من جوه لما المدة تخلص.','التعب بيعدّي. اللي اتذاكر بيفضل.','كل دقيقة بتعدّي هي دقيقة أقرب للي انت عايزه.','التعب مؤقت. الندم ما بيخلصش.','ماحدش هيعملها بدالك.','قوم اتحرك. مش هتنام النهارده.','إنت اخترت ده بإيدك. كمّل.','الجزء الصعب هو اللي هيفرق بينك وبين اللي استسلموا.','اشرب مية، افرد ضهرك، وكمّل.','مفيش حد بيستسلم وهو بيكسب. إنت بتكسب.'];
+const Q=['إنت في أوضة مقفولة. مفيش غير إنت وشغلك.','ركّز في اللي قدامك دلوقتي. بس.','البرد برّه والدفا جوّه الشغل.','ذاكر لحد ما تخلّص. الباب بيتفتح لما المدة تخلص.','التعب بيعدّي. اللي اتذاكر بيفضل.','كوباية شاي وكمّل. خطوة كمان في طريقك.','مفيش حد هيسألك. مفيش حاجة برّه تستاهل تخرج ليها.','ماحدش هيعملها بدالك.'];
 const pad=n=>String(n).padStart(2,'0');
 const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(ms/3600))+':'+pad(Math.floor(ms%3600/60))+':'+pad(ms%60)};
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const clock=t=>ar(new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}))+' '+(new Date(t).toDateString()===new Date().toDateString()?'النهارده':'بكرة أو بعده');
-function show(id){document.body.classList.toggle('room',id==='s-run');nat('setLocked',id==='s-run');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+// clock ticks
+(function(){const g=$('#cTicks');let h='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?86:88,r2=92;h+='<line x1="'+(130+Math.sin(a)*r1)+'" y1="'+(146-Math.cos(a)*r1)+'" x2="'+(130+Math.sin(a)*r2)+'" y2="'+(146-Math.cos(a)*r2)+'" stroke-width="'+(big?2.4:1)+'"/>'}g.innerHTML=h})();
+// sound (tick + alarm), WebAudio
+let AC=null,sndOn=true,ringT=null,lastSec=-1,tk=0;
+try{sndOn=localStorage.getItem(SK)!=='0'}catch(e){}
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,()=>{ac()},{passive:true}));
+function click(){if(!sndOn)return;const a=ac();if(!a||a.state!=='running')return;
+  const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=(tk++%2)?1700:1250;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.035);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.05)}
+function beep(t0,f,d){const a=AC;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.01);g.gain.setValueAtTime(.18,t0+d-.02);g.gain.linearRampToValueAtTime(0,t0+d);
+  o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+d+.02)}
+function ringOnce(){const a=ac();if(!a||a.state!=='running')return;const t=a.currentTime+.05;for(let i=0;i<4;i++){beep(t+i*.16,2200,.09)}for(let i=0;i<4;i++){beep(t+.8+i*.16,2200,.09)}}
+function startRing(){stopRing();$('#clock').classList.add('ring');ringOnce();ringT=setInterval(ringOnce,2200);$('#mute').hidden=false}
+function stopRing(){clearInterval(ringT);ringT=null;$('#clock').classList.remove('ring');$('#mute').hidden=true}
+function sndBtn(){$('#snd').textContent=sndOn?'🔊':'🔇'}
+$('#snd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem(SK,sndOn?'1':'0')}catch(e){}sndBtn();if(sndOn)click()};sndBtn();
+$('#mute').onclick=()=>{stopRing();nat('stopAlert')};
+function show(id){document.body.classList.toggle('win',id==='s-win');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));nat('setLocked',id==='s-run')}
 let tm=null,qi=0;
-// setup
 [12,24,40,48,72].forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=ar(h)+' ساعة';b.onclick=()=>{$('#hrs').value=h;mark()};$('#chips').appendChild(b)});
 function mark(){document.querySelectorAll('#chips button').forEach((b,i)=>b.classList.toggle('on',+$('#hrs').value===[12,24,40,48,72][i]))}
 $('#hrs').addEventListener('input',mark);
 $('#start').onclick=()=>{
   const h=parseFloat($('#hrs').value);
   if(!(h>0)){$('#hrs').focus();return}
-  const now=Date.now(),st={hours:h,goal:$('#goal').value.trim(),start:now,end:now+h*3600000,done:false};
-  wr(st);nat('setAlarm',st.end,st.goal||'خلصت المدة');run();
+  ac();const now=Date.now(),st={hours:h,goal:$('#goal').value.trim(),start:now,end:now+h*3600000,done:false};
+  wr(st);nat('setAlarm',st.end,st.goal||'خلصت المدة');lastSec=-1;run();
 };
 function run(){
   const st=rd();if(!st){show('s-setup');return}
@@ -297,31 +343,32 @@ function run(){
   $('#rQuote').textContent=Q[qi=Math.floor(Math.random()*Q.length)];
 }
 setInterval(()=>{if($('#s-run').classList.contains('on')){$('#rQuote').textContent=Q[qi=(qi+1)%Q.length]}},20000);
+const C=2*Math.PI*80;
 function tick(){
   const st=rd();if(!st)return;
-  const left=st.end-Date.now(),tot=st.end-st.start;
-  const el=Math.max(0,Date.now()-st.start),hn=Math.min(Math.ceil(tot/3600000),Math.floor(el/3600000)+1);
+  const now=Date.now(),left=st.end-now,tot=st.end-st.start;
+  const txt=fmt(left);$('#rTime').textContent=txt;$('#rTime').setAttribute('font-size',txt.length>8?26:31);
+  const el=Math.max(0,now-st.start),hn=Math.min(Math.ceil(tot/3600000),Math.floor(el/3600000)+1);
   $('#rHour').innerHTML='إنت في الساعة رقم <b>'+ar(hn)+'</b> من '+ar(Math.round(tot/360000)/10);
-  $('#rTime').textContent=fmt(left);
-  const p=Math.min(100,Math.max(0,(tot-left)/tot*100));
-  $('#rBar').style.width=p+'%';$('#rPct').textContent=ar(Math.floor(p))+'%';
+  const p=Math.min(100,Math.max(0,el/tot*100));
+  $('#rBar').setAttribute('stroke-dashoffset',String(C*(1-p/100)));$('#rPct').textContent=ar(Math.floor(p))+'٪';
+  const s=Math.floor(now/1000);if(s!==lastSec){lastSec=s;if(left>0)click()}
   if(left<=0)finish(false);
 }
 function finish(early){
   const st=rd();if(!st||st.finished)return;
   st.finished=early?Date.now():Math.min(Date.now(),st.end);st.early=!!early;wr(st);clearInterval(tm);
   if(early)nat('cancelAlarm');
-  win(st);
+  win(st);if(!early)startRing();
 }
 function win(st){
   show('s-win');
   const spent=(st.finished||Date.now())-st.start,h=Math.floor(spent/3600000),m=Math.floor(spent%3600000/60000);
   $('#wTitle').textContent=st.early?'حققتها. إنت دكر فعلاً':'المدة خلصت. إنت دكر فعلاً';
-  $('#wText').textContent='قعدت '+ar(h)+' ساعة و'+ar(m)+' دقيقة'+(st.goal?' عشان: '+st.goal:'')+'. افتخر بنفسك.';
+  $('#wText').textContent='قعدت '+ar(h)+' ساعة و'+ar(m)+' دقيقة'+(st.goal?' عشان: '+st.goal:'')+'. خطوة كبيرة في طريق اللي انت عايزه. افتخر بنفسك.';
 }
 $('#done').onclick=()=>{if(confirm('حققت اللي انت عايزه فعلاً؟'))finish(true)};
-$('#again').onclick=()=>{nat('stopAlert');nat('cancelAlarm');wr(null);$('#hrs').value='';$('#goal').value='';mark();show('s-setup')};
-// hold to quit
+$('#again').onclick=()=>{stopRing();nat('stopAlert');nat('cancelAlarm');wr(null);$('#hrs').value='';$('#goal').value='';mark();show('s-setup')};
 (function(){
   const b=$('#quit'),fill=b.querySelector('i');let t0=0,raf=0;
   const stop=()=>{cancelAnimationFrame(raf);t0=0;fill.style.width='0'};
