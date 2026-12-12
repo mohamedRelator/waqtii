@@ -11,13 +11,17 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     WebView web;
+    TextToSpeech tts;
+    boolean ttsReady = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -32,6 +36,15 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int status) {
+                if (status == TextToSpeech.SUCCESS) {
+                    try { tts.setLanguage(Locale.US); } catch (Exception e) { }
+                    ttsReady = true;
+                }
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "NAT");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
@@ -57,6 +70,11 @@ public class MainActivity extends Activity {
                 getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
             }
         } catch (Exception e) { }
+    }
+
+    @Override protected void onDestroy() {
+        try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception e) { }
+        super.onDestroy();
     }
 
     @Override public void onBackPressed() {
@@ -86,6 +104,23 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void stopAlert() {
             AlarmReceiver.stopAlert(MainActivity.this);
+        }
+        @JavascriptInterface public void speak(final String text, final float pitch, final float rate) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (tts != null && ttsReady) {
+                    try {
+                        tts.setLanguage(Locale.US);
+                        tts.setPitch(pitch);
+                        tts.setSpeechRate(rate);
+                        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dare");
+                    } catch (Exception e) { }
+                }
+            } });
+        }
+        @JavascriptInterface public void stopSpeak() {
+            runOnUiThread(new Runnable() { public void run() {
+                try { if (tts != null) tts.stop(); } catch (Exception e) { }
+            } });
         }
     }
 }
