@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.dare.timer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.dare.timer'
+        minSdk 27
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        razman {
+            storeFile file('razman.keystore')
+            storePassword 'razman123'
+            keyAlias 'razman'
+            keyPassword 'razman123'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.razman
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لو إنت دكر اعملها</title>
+<style>
+:root{--bg:#0a0a0f;--card:#15151d;--line:#2a2a37;--ink:#f4f4f7;--mut:#9a9aab;--red:#ff3b3b;--red2:#b3141c;--ok:#2ecc71}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+.scr{display:none;flex:1;flex-direction:column;justify-content:center;gap:18px;max-width:480px;width:100%;margin:0 auto}
+.scr.on{display:flex}
+h1{margin:0;font-size:26px;text-align:center;line-height:1.4}
+h1 b{color:var(--red)}
+.sub{color:var(--mut);text-align:center;margin:0;line-height:1.7}
+label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
+input[type=number],input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;font-size:20px;text-align:center;outline:none;font-family:inherit}
+input:focus{border-color:var(--red)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;font-family:inherit}
+.chips button.on{background:var(--red2);border-color:var(--red)}
+.btn{border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:600;font-size:15px;padding:12px}
+.btn.ok{background:linear-gradient(135deg,#2ecc71,#1e9a52)}
+.goal{text-align:center;font-size:18px;color:var(--mut);min-height:1.4em;overflow-wrap:anywhere}
+.goal b{color:var(--ink)}
+.time{font-variant-numeric:tabular-nums;direction:ltr;text-align:center;font-size:clamp(44px,16vw,84px);font-weight:900;letter-spacing:1px;line-height:1.1}
+.bar{height:12px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red2),var(--red));transition:width .5s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+.quote{text-align:center;color:var(--ink);font-size:17px;min-height:3em;line-height:1.7;padding:0 6px}
+.big{font-size:64px;text-align:center}
+.hold{position:relative;overflow:hidden}
+.hold i{position:absolute;inset:0;background:rgba(255,59,59,.25);width:0;pointer-events:none}
+</style></head><body>
+
+<section class="scr" id="s-setup">
+  <h1>لو إنت <b>دكر</b> اعملها 🔥</h1>
+  <p class="sub">حدّد المدة. مفيش نوم ولا استسلام لحد ما المؤقت يخلص أو تحقق اللي انت عايزه.</p>
+  <div><label for="hrs">عدد الساعات</label><input id="hrs" type="number" inputmode="decimal" min="0.1" step="any" placeholder="مثلاً 40">
+    <div class="chips" id="chips"></div></div>
+  <div><label for="goal">هدفي (اختياري)</label><input id="goal" type="text" placeholder="مثلاً: أخلص كورس التسويق"></div>
+  <button class="btn" id="start" type="button">ابدأ التحدي</button>
+</section>
+
+<section class="scr" id="s-run">
+  <div class="goal" id="rGoal"></div>
+  <div class="time" id="rTime">00:00:00</div>
+  <div class="sub" style="margin-top:-8px">باقي</div>
+  <div class="bar"><i id="rBar"></i></div>
+  <div class="meta"><span id="rPct">0%</span><span id="rEnd"></span></div>
+  <div class="quote" id="rQuote"></div>
+  <button class="btn ok" id="done" type="button">حققت اللي أنا عايزه ✓</button>
+  <button class="btn ghost hold" id="quit" type="button"><i></i><span>استسلام (اضغط مطوّلاً ٣ ثواني)</span></button>
+</section>
+
+<section class="scr" id="s-win">
+  <div class="big">🏆</div>
+  <h1 id="wTitle">إنت دكر فعلاً</h1>
+  <p class="sub" id="wText"></p>
+  <button class="btn" id="again" type="button">تحدي جديد</button>
+</section>
+
+<script>
+(function(){
+const KEY='dare.v1',$=s=>document.querySelector(s);
+const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const wr=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}};
+const nat=(f,...a)=>{try{window.NAT&&NAT[f]&&NAT[f](...a)}catch(e){}};
+const Q=['كل دقيقة بتعدّي هي دقيقة أقرب للي انت عايزه.','التعب مؤقت. الندم ما بيخلصش.','ماحدش هيعملها بدالك.','قوم اتحرك. مش هتنام النهارده.','إنت اخترت ده بإيدك. كمّل.','الجزء الصعب هو اللي هيفرق بينك وبين اللي استسلموا.','اشرب مية، افرد ضهرك، وكمّل.','مفيش حد بيستسلم وهو بيكسب. إنت بتكسب.'];
+const pad=n=>String(n).padStart(2,'0');
+const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(ms/3600))+':'+pad(Math.floor(ms%3600/60))+':'+pad(ms%60)};
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const clock=t=>ar(new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}))+' '+(new Date(t).toDateString()===new Date().toDateString()?'النهارده':'بكرة أو بعده');
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+let tm=null,qi=0;
+// setup
+[12,24,40,48,72].forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=ar(h)+' ساعة';b.onclick=()=>{$('#hrs').value=h;mark()};$('#chips').appendChild(b)});
+function mark(){document.querySelectorAll('#chips button').forEach((b,i)=>b.classList.toggle('on',+$('#hrs').value===[12,24,40,48,72][i]))}
+$('#hrs').addEventListener('input',mark);
+$('#start').onclick=()=>{
+  const h=parseFloat($('#hrs').value);
+  if(!(h>0)){$('#hrs').focus();return}
+  const now=Date.now(),st={hours:h,goal:$('#goal').value.trim(),start:now,end:now+h*3600000,done:false};
+  wr(st);nat('setAlarm',st.end,st.goal||'خلصت المدة');run();
+};
+function run(){
+  const st=rd();if(!st){show('s-setup');return}
+  if(st.finished){win(st);return}
+  show('s-run');
+  $('#rGoal').innerHTML=st.goal?'هدفي: <b></b>':'';if(st.goal)$('#rGoal b').textContent=st.goal;
+  $('#rEnd').textContent='ينتهي '+clock(st.end);
+  clearInterval(tm);tick();tm=setInterval(tick,250);
+  $('#rQuote').textContent=Q[qi=Math.floor(Math.random()*Q.length)];
+}
+setInterval(()=>{if($('#s-run').classList.contains('on')){$('#rQuote').textContent=Q[qi=(qi+1)%Q.length]}},20000);
+function tick(){
+  const st=rd();if(!st)return;
+  const left=st.end-Date.now(),tot=st.end-st.start;
+  $('#rTime').textContent=fmt(left);
+  const p=Math.min(100,Math.max(0,(tot-left)/tot*100));
+  $('#rBar').style.width=p+'%';$('#rPct').textContent=ar(Math.floor(p))+'%';
+  if(left<=0)finish(false);
+}
+function finish(early){
+  const st=rd();if(!st||st.finished)return;
+  st.finished=early?Date.now():Math.min(Date.now(),st.end);st.early=!!early;wr(st);clearInterval(tm);
+  if(early)nat('cancelAlarm');
+  win(st);
+}
+function win(st){
+  show('s-win');
+  const spent=(st.finished||Date.now())-st.start,h=Math.floor(spent/3600000),m=Math.floor(spent%3600000/60000);
+  $('#wTitle').textContent=st.early?'حققتها. إنت دكر فعلاً':'المدة خلصت. إنت دكر فعلاً';
+  $('#wText').textContent='قعدت '+ar(h)+' ساعة و'+ar(m)+' دقيقة'+(st.goal?' عشان: '+st.goal:'')+'. افتخر بنفسك.';
+}
+$('#done').onclick=()=>{if(confirm('حققت اللي انت عايزه فعلاً؟'))finish(true)};
+$('#again').onclick=()=>{nat('stopAlert');nat('cancelAlarm');wr(null);$('#hrs').value='';$('#goal').value='';mark();show('s-setup')};
+// hold to quit
+(function(){
+  const b=$('#quit'),fill=b.querySelector('i');let t0=0,raf=0;
+  const stop=()=>{cancelAnimationFrame(raf);t0=0;fill.style.width='0'};
+  const loop=()=>{if(!t0)return;const p=(Date.now()-t0)/3000;fill.style.width=Math.min(100,p*100)+'%';
+    if(p>=1){stop();nat('cancelAlarm');wr(null);clearInterval(tm);show('s-setup')}else raf=requestAnimationFrame(loop)};
+  const down=e=>{e.preventDefault();t0=Date.now();loop()};
+  b.addEventListener('touchstart',down,{passive:false});b.addEventListener('mousedown',down);
+  ['touchend','touchcancel','mouseup','mouseleave'].forEach(ev=>b.addEventListener(ev,stop));
+})();
+window.__resume=()=>{const st=rd();if(st&&!st.finished&&st.end<=Date.now()){finish(false)}else if(st&&st.finished){nat('stopAlert')}};
+const st0=rd();
+if(st0){if(!st0.finished&&st0.end<=Date.now()){st0.finished=st0.end;wr(st0)}run();if(st0.finished)nat('stopAlert')}else show('s-setup');
+})();
+</script></body></html>
