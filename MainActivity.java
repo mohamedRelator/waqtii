@@ -12,6 +12,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -57,11 +58,11 @@ public class MainActivity extends Activity {
 
     boolean locked = false;
 
-    void applyLock(boolean on) {
-        if (on == locked) return;
-        locked = on;
+    boolean immersive = true;
+
+    void applyBars() {
         try {
-            if (on) {
+            if (locked && immersive) {
                 getWindow().getDecorView().setSystemUiVisibility(
                     android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                     | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -70,6 +71,12 @@ public class MainActivity extends Activity {
                 getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
             }
         } catch (Exception e) { }
+    }
+
+    void applyLock(boolean on) {
+        if (on == locked) return;
+        locked = on;
+        applyBars();
     }
 
     @Override protected void onDestroy() {
@@ -84,12 +91,63 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);
-        if (f && locked) {
-            getWindow().getDecorView().setSystemUiVisibility(
-                android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-        }
+        if (f) applyBars();
+    }
+
+    // speaks the sentence in short phrases with small pauses and a slightly falling tone, so it sounds like a person talking to himself
+    void sayNatural(String text, float pitch, float rate, String voiceName) {
+        if (tts == null || !ttsReady) return;
+        try {
+            int r = tts.setLanguage(new Locale("ar", "EG"));
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                r = tts.setLanguage(new Locale("ar"));
+            }
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return;
+            if (voiceName != null && voiceName.length() > 0) {
+                for (Voice v : tts.getVoices()) {
+                    if (v.getName().equals(voiceName)) { tts.setVoice(v); break; }
+                }
+            }
+            java.util.ArrayList<String> parts = new java.util.ArrayList<String>();
+            java.util.ArrayList<String> ends = new java.util.ArrayList<String>();
+            StringBuilder cur = new StringBuilder();
+            int n = text.length();
+            for (int i = 0; i < n; i++) {
+                char c = text.charAt(i);
+                if (c == '.' || c == '\u2026' || c == '\u060C' || c == '\u061F' || c == '?' || c == '!') {
+                    int j2 = i;
+                    while (j2 + 1 < n && text.charAt(j2 + 1) == '.') j2++;
+                    String end = (j2 > i || c == '\u2026') ? "..." : String.valueOf(c);
+                    i = j2;
+                    String p = cur.toString().trim();
+                    if (p.length() > 0) { parts.add(p); ends.add(end); }
+                    cur.setLength(0);
+                } else {
+                    cur.append(c);
+                }
+            }
+            String tail = cur.toString().trim();
+            if (tail.length() > 0) { parts.add(tail); ends.add("."); }
+            if (parts.isEmpty()) return;
+            java.util.Random rnd = new java.util.Random();
+            for (int i = 0; i < parts.size(); i++) {
+                String e = ends.get(i);
+                boolean last = (i == parts.size() - 1);
+                float p = pitch * (1f + (rnd.nextFloat() - 0.5f) * 0.06f);
+                float sp = rate * (1f + (rnd.nextFloat() - 0.5f) * 0.06f);
+                if (last && !(e.equals("\u061F") || e.equals("?"))) p *= 0.95f;
+                if (e.equals("\u061F") || e.equals("?")) p *= 1.07f;
+                if (e.equals("...")) sp *= 0.88f;
+                if (e.equals("!")) { p *= 1.05f; sp *= 1.05f; }
+                tts.setPitch(p);
+                tts.setSpeechRate(sp);
+                tts.speak(parts.get(i), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "dare" + i);
+                if (!last) {
+                    long pause = e.equals("...") ? 420 : (e.equals("\u060C") ? 160 : 260);
+                    tts.playSilentUtterance(pause, TextToSpeech.QUEUE_ADD, "dsil" + i);
+                }
+            }
+        } catch (Exception e) { }
     }
 
     class Bridge {
@@ -122,6 +180,29 @@ public class MainActivity extends Activity {
                     } catch (Exception e) { }
                 }
             } });
+        }
+        @JavascriptInterface public void setFull(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() { immersive = on; applyBars(); } });
+        }
+        @JavascriptInterface public String voices() {
+            StringBuilder sb = new StringBuilder("[");
+            try {
+                if (tts != null && ttsReady) {
+                    boolean first = true;
+                    for (Voice v : tts.getVoices()) {
+                        if (!"ar".equals(v.getLocale().getLanguage())) continue;
+                        if (!first) sb.append(",");
+                        first = false;
+                        sb.append("{\"n\":\"").append(v.getName()).append("\",\"l\":\"").append(v.getLocale().toString())
+                          .append("\",\"q\":").append(v.getQuality()).append(",\"net\":").append(v.isNetworkConnectionRequired()).append("}");
+                    }
+                }
+            } catch (Exception e) { }
+            sb.append("]");
+            return sb.toString();
+        }
+        @JavascriptInterface public void say(final String text, final float pitch, final float rate, final String voiceName) {
+            runOnUiThread(new Runnable() { public void run() { sayNatural(text, pitch, rate, voiceName); } });
         }
         @JavascriptInterface public void stopSpeak() {
             runOnUiThread(new Runnable() { public void run() {
