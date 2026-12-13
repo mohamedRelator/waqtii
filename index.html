@@ -32,10 +32,14 @@ body.run #hud{display:block}
 .pill b{color:var(--amb)}
 .sbtns{display:flex;gap:6px}
 .sbtns button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;font-size:17px;padding:6px 10px}
-#sub{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
-#sub.on{opacity:1}
-#sub .en{display:inline-block;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:12px;font-size:19px;font-weight:700;line-height:1.5;direction:ltr}
-#sub .ar{margin-top:5px;font-size:14px;color:#ffd9a3;text-shadow:0 1px 6px #000}
+#bubSvg{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;transition:opacity .25s}
+#bub{position:fixed;left:0;top:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .25s;background:#fff;color:#14161c;border:3px solid #14161c;border-radius:50%/44%;padding:11px 20px 12px;font:800 16px/1.35 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center;direction:ltr;max-width:min(76vw,300px);width:max-content;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#bub.ar{direction:rtl}
+#bub.on,#bubSvg.on{opacity:1}
+#bub.shout{font-size:19px;border-width:4px;border-radius:14% / 38%}
+#bub.mutter{font-weight:600;font-style:italic;opacity:.0}
+#bub.mutter.on{opacity:.88}
+#bub.tired{color:#3b4260}
 #bot{position:absolute;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
 #bot .btn{padding:11px 8px;font-size:15px;border-radius:14px}
 #bot .done{flex:1.15}#bot .quit{flex:1}
@@ -49,8 +53,7 @@ body.run #hud{display:block}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="hud">
- <div id="top"><div class="pill" id="rInfo"></div><div class="sbtns"><button id="snd" type="button" aria-label="الصوت">🔊</button><button id="voice" type="button" aria-label="الصوت الإنجليزي">🗣</button></div></div>
- <div id="sub"><div class="en" id="subEn"></div><div class="ar" id="subAr"></div></div>
+ <div id="top"><div class="pill" id="rInfo"></div><div class="sbtns"><button id="snd" type="button" aria-label="الصوت">🔊</button><button id="voice" type="button" aria-label="لغة الكلام">🗣</button></div></div>
  <div id="bot"><button class="btn ok done" id="done" type="button">حققت اللي أنا عايزه ✓</button><button class="btn ghost hold quit" id="quit" type="button"><i></i><span>استسلام (اضغط ٣ ثواني)</span></button></div>
 </div>
 <section class="scr" id="s-setup">
@@ -58,6 +61,7 @@ body.run #hud{display:block}
  <div class="card">
   <div><label>الشخصية</label><div class="chips" id="gChips"></div></div>
   <div><label>السيناريو</label><div class="chips" id="scChips"></div></div>
+  <div><label>بعد ما الساعات تخلص</label><div class="chips" id="enChips"></div></div>
   <div><label for="hrs">عدد الساعات</label><input id="hrs" type="number" inputmode="decimal" min="0.1" step="any" placeholder="مثلاً 40"><div class="chips" id="chips" style="margin-top:6px"></div></div>
   <div><label for="goal">هدفي (اختياري)</label><input id="goal" type="text" placeholder="مثلاً: أخلص كورس التسويق"></div>
   <button class="btn" id="start" type="button">ادخل الأوضة وابدأ التحدي</button>
@@ -66,6 +70,7 @@ body.run #hud{display:block}
 <section class="scr" id="s-win">
  <div class="card"><h1 id="wTitle">إنت دكر فعلاً</h1><p class="sub" id="wText"></p><button class="btn ghost" id="mute" type="button" hidden>🔕 أوقف المنبه</button><button class="btn" id="again" type="button">تحدي جديد</button></div>
 </section>
+<svg id="bubSvg" xmlns="http://www.w3.org/2000/svg"><path id="bubTail" fill="#fff" stroke="#14161c" stroke-width="3" stroke-linejoin="round"/></svg><div id="bub"></div>
 <div id="err"></div>
 
 <script>
@@ -244,7 +249,7 @@ function render(root){
  gl.useProgram(MAIN.p);gl.enable(gl.BLEND);gl.depthMask(false);
  for(const n of t){if(n.mat.add)gl.blendFunc(gl.SRC_ALPHA,gl.ONE);else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);draw(n)}
  gl.depthMask(true);gl.disable(gl.BLEND)}
-return {ok:true,gl,cv,M4,D2R,box,sphere,cyl,capsule,plane,quadZ,disc,lathe,tex,texUpdate,canv,Mat,Node,mesh,render,lights,cam,hex,setLines,get W(){return W},get H(){return H},setShadow(v){shadowOn=v},setCap(v){dprCap=v}}
+return {ok:true,gl,cv,M4,D2R,box,sphere,cyl,capsule,plane,quadZ,disc,lathe,tex,texUpdate,canv,Mat,Node,mesh,render,lights,cam,hex,setLines,get VP(){return VP},get W(){return W},get H(){return H},setShadow(v){shadowOn=v},setCap(v){dprCap=v}}
 })();
 
 // ===== the room =====
@@ -273,11 +278,9 @@ function rugTex(){const c=canv(512,512),x=c.getContext('2d');x.fillStyle='#5a2a2
  for(let i=0;i<3;i++){x.save();x.translate(256,256);x.rotate(Math.PI/4*i);x.strokeStyle=i%2?'#d8b46a':'#c9a45a';x.lineWidth=5;x.strokeRect(-110+i*22,-110+i*22,220-i*44,220-i*44);x.restore()}
  x.fillStyle='#d8b46a';x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?26:56;x.lineTo(256+Math.cos(a)*r,256+Math.sin(a)*r)}x.closePath();x.fill();
  for(let i=0;i<5000;i++){x.fillStyle='rgba(0,0,0,'+rnd()*.12+')';x.fillRect(rnd()*512,rnd()*512,2,2)}return tex(c)}
-function matTex(){const c=canv(256,512),x=c.getContext('2d');x.fillStyle='#1d5a46';x.fillRect(0,0,256,512);
- x.strokeStyle='#e2c98a';x.lineWidth=5;x.strokeRect(14,14,228,484);x.lineWidth=2;x.strokeRect(26,26,204,460);
- x.fillStyle='#e2c98a';x.beginPath();x.moveTo(128,70);x.quadraticCurveTo(190,130,190,250);x.lineTo(66,250);x.quadraticCurveTo(66,130,128,70);x.fill();
- x.fillStyle='#1d5a46';x.beginPath();x.moveTo(128,100);x.quadraticCurveTo(165,145,165,235);x.lineTo(91,235);x.quadraticCurveTo(91,145,128,100);x.fill();
- for(let i=0;i<3000;i++){x.fillStyle='rgba(0,0,0,'+rnd()*.1+')';x.fillRect(rnd()*256,rnd()*512,2,2)}return tex(c)}
+function matTex(){const c=canv(256,512),x=c.getContext('2d');x.fillStyle='#3d6f8e';x.fillRect(0,0,256,512);
+ x.strokeStyle='#2c536b';x.lineWidth=6;x.strokeRect(10,10,236,492);x.lineWidth=2;x.beginPath();x.moveTo(128,30);x.lineTo(128,482);x.stroke();
+ for(let i=0;i<4000;i++){x.fillStyle='rgba(0,0,0,'+rnd()*.09+')';x.fillRect(rnd()*256,rnd()*512,2,2)}return tex(c)}
 function posterTex(){const c=canv(512,512),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#d9824a');x.fillStyle=g;x.fillRect(0,0,512,512);
  x.fillStyle='#0d1220';x.beginPath();x.moveTo(0,512);x.lineTo(0,380);x.lineTo(120,270);x.lineTo(190,330);x.lineTo(300,190);x.lineTo(400,300);x.lineTo(512,230);x.lineTo(512,512);x.fill();
  x.fillStyle='#f2e6c9';x.beginPath();x.moveTo(300,190);x.lineTo(280,225);x.lineTo(320,218);x.fill();
@@ -333,8 +336,8 @@ function drawSky(h){const T=tod(h),x=skyX;const g=x.createLinearGradient(0,0,0,5
  if(skyT)E.texUpdate(skyT)}
 drawSky(22);skyT=tex(skyC,{mip:false});
 // ---- materials ----
-const wallM=Mat(0xffffff,{tex:wallTex('#bfb7aa'),uv:[2,1.4],spec:.05,shin:8});
-const wallM2=Mat(0xffffff,{tex:wallTex('#a79f93'),uv:[2.6,1.4],spec:.05,shin:8});
+const wallM=Mat(0xffffff,{tex:wallTex('#d6bb96'),uv:[2,1.4],spec:.05,shin:8});
+const wallM2=Mat(0xffffff,{tex:wallTex('#bda282'),uv:[2.6,1.4],spec:.05,shin:8});
 const trim=Mat(0x2b241f,{spec:.2});
 const woodM=Mat(0xffffff,{tex:woodTex(26,42,34),uv:[1,1],spec:.3,shin:30});
 const darkWood=Mat(0x3a2412,{spec:.2});
@@ -345,7 +348,7 @@ const fabric=Mat(0x4a5470,{spec:.05});
 mesh(plane(4.4,10.4),Mat(0xffffff,{tex:woodFloor(),uv:[2.2,5.2],spec:.35,shin:40,cast:false}),0,0,2.5,root);
 // rug
 mesh(plane(2.2,1.5),Mat(0xffffff,{tex:rugTex(),spec:.05,cast:false}),.15,.006,.75,root);
-// prayer mat (long axis along x -> face +x)
+// exercise mat
 const mat=mesh(plane(.7,1.15),Mat(0xffffff,{tex:matTex(),spec:.05,cast:false}),0,.012,.75,root);mat.rot=[0,-Math.PI/2,0];
 // ---- walls ----
 const WT=.12,WH=2.7;
@@ -441,11 +444,29 @@ B(lid,.012,.21,.32,0,.105,0,Mat(0x8a8f9c,{spec:.8,shin:50}));
 const lapC=canv(512,256),lapX=lapC.getContext('2d');const lapT=tex(lapC,{mip:false});
 const scr=mesh(quadZ(.3,.19),Mat(0xffffff,{tex:lapT,unlit:1,cast:false,bright:1.15}),.0075,.105,0,lid);scr.rot=[0,Math.PI/2,0];
 let lapPhase=0;
-function drawLap(t){const x=lapX;x.fillStyle='#10151f';x.fillRect(0,0,512,256);x.fillStyle='#1b2434';x.fillRect(0,0,512,22);
- [['#ff5f56',10],['#ffbd2e',26],['#27c93f',42]].forEach(a=>{x.fillStyle=a[0];x.beginPath();x.arc(a[1],11,5,0,7);x.fill()});
- const cols=['#7aa2f7','#9ece6a','#e0af68','#bb9af7','#7dcfff','#c0caf5'];let s=Math.floor(t/2.5)+3;
- for(let i=0;i<11;i++){s=(s*16807)%2147483647;const ind=(s%3)*24,w=60+(s%240);x.fillStyle=cols[s%6];x.fillRect(24+ind,38+i*19,w,8);if(s%4===0){x.fillStyle=cols[(s>>3)%6];x.fillRect(24+ind+w+8,38+i*19,40+(s%60),8)}}
- if(((t*2)|0)%2){x.fillStyle='#fff';x.fillRect(24+((Math.floor(t/2.5)*37)%160),38+((Math.floor(t)%11)*19)-2,3,14)}
+let scenK='study';
+function drawLap(t){const x=lapX;
+ if(scenK==='study'){x.fillStyle='#ece8dc';x.fillRect(0,0,512,256);x.fillStyle='#c9c2ae';x.fillRect(0,0,512,22);
+  for(let i=0;i<12;i++){const w=260+((i*53)%170);x.fillStyle='#5b5b66';x.fillRect(30,40+i*17,w,6);if(i%4===1){x.fillStyle='rgba(255,214,60,.75)';x.fillRect(30,38+i*17,w*.7,10)}}
+  x.fillStyle='#d9e6f2';x.fillRect(360,60,120,90);x.strokeStyle='#7a8aa0';x.strokeRect(360,60,120,90);x.fillStyle='#7a8aa0';x.fillRect(372,120,16,22);x.fillRect(396,100,16,42);x.fillRect(420,84,16,58);
+  x.fillStyle='#d94a3a';x.fillRect(30,47+(Math.floor(t/3)%12)*17,200,2)}
+ else if(scenK==='learn'){x.fillStyle='#0d0f14';x.fillRect(0,0,512,256);x.fillStyle='#1b2434';x.fillRect(0,0,512,22);
+  const g=x.createLinearGradient(20,34,350,219);g.addColorStop(0,'#2a3f6e');g.addColorStop(1,'#6b3f6e');x.fillStyle=g;x.fillRect(20,34,330,185);
+  x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.moveTo(165,100);x.lineTo(165,150);x.lineTo(205,125);x.fill();
+  x.fillStyle='#333a4a';x.fillRect(20,228,330,6);x.fillStyle='#e0453a';x.fillRect(20,228,330*((t/70)%1),6);
+  for(let i=0;i<6;i++){x.fillStyle=i===(Math.floor(t/9)%6)?'#3b4f86':'#222a40';x.fillRect(366,38+i*32,126,24)}}
+ else if(scenK==='business'){x.fillStyle='#0f141d';x.fillRect(0,0,512,256);x.fillStyle='#1b2434';x.fillRect(0,0,512,22);
+  const k=Math.floor(t/2);for(let i=0;i<8;i++){const h=30+((i*37+k*13+i*i*5)%110);x.fillStyle=i%2?'#4db38a':'#5b8def';x.fillRect(30+i*40,215-h,26,h)}
+  x.strokeStyle='#ffb048';x.lineWidth=3;x.beginPath();for(let i=0;i<8;i++){const h=60+((i*29+k*7)%80)+i*6;i?x.lineTo(43+i*40,150-h*.5):x.moveTo(43+i*40,150-h*.5)}x.stroke();
+  x.fillStyle='#e8ecf6';x.font='700 26px ui-monospace,monospace';x.fillText('$'+(1280+k*7%900),370,60);x.fillStyle='#4db38a';x.fillText('+'+(8+k%9)+'%',370,95);
+  for(let i=0;i<4;i++){x.fillStyle='#222c40';x.fillRect(360,120+i*24,130,14)}}
+ else if(scenK==='memorize'){x.fillStyle='#10241c';x.fillRect(0,0,512,256);x.fillStyle='#1b3a2d';x.fillRect(0,0,512,22);
+  const hl=Math.floor(t/3)%7;for(let i=0;i<7;i++){x.fillStyle=i===hl?'rgba(255,214,120,.22)':'rgba(255,255,255,0)';x.fillRect(24,38+i*30,464,26);x.fillStyle=i<hl?'#7a8f84':'#e6d9a8';const w=300+((i*71)%150);x.fillRect(488-w,48+i*30,w,8);x.fillRect(488-w*.6,48+i*30+12,w*.6,5)}}
+ else{x.fillStyle='#10151f';x.fillRect(0,0,512,256);x.fillStyle='#1b2434';x.fillRect(0,0,512,22);
+  [['#ff5f56',10],['#ffbd2e',26],['#27c93f',42]].forEach(a=>{x.fillStyle=a[0];x.beginPath();x.arc(a[1],11,5,0,7);x.fill()});
+  const cols=['#7aa2f7','#9ece6a','#e0af68','#bb9af7','#7dcfff','#c0caf5'];let s=Math.floor(t/2.5)+3;
+  for(let i=0;i<11;i++){s=(s*16807)%2147483647;const ind=(s%3)*24,w=60+(s%240);x.fillStyle=cols[s%6];x.fillRect(24+ind,38+i*19,w,8);if(s%4===0){x.fillStyle=cols[(s>>3)%6];x.fillRect(24+ind+w+8,38+i*19,40+(s%60),8)}}
+  if(((t*2)|0)%2){x.fillStyle='#fff';x.fillRect(24+((Math.floor(t/2.5)*37)%160),38+((Math.floor(t)%11)*19)-2,3,14)}}
  E.texUpdate(lapT)}
 // lamp
 const lamp=Node();lamp.pos=[-2.0,.775,-1.9];root.add(lamp);
@@ -489,20 +510,137 @@ const plant=Node();plant.pos=[-1.8,0,2.15];root.add(plant);
 mesh(cyl(.2,.15,.36,16),Mat(0xb86b44,{spec:.2}),0,.18,0,plant);mesh(cyl(.19,.19,.02,16),Mat(0x2a1a10),0,.36,0,plant);
 const leafM=Mat(0x2f7a44,{spec:.3,shin:20});const leafs=[];for(let i=0;i<9;i++){const a=i/9*Math.PI*2,l=mesh(sphere(.09,10),Mat(0x2f7a44,{spec:.3,shin:20}),Math.cos(a)*.12,.62+(i%3)*.12,Math.sin(a)*.12,plant);l.scl=[1,2.6,.5];l.rot=[0,-a,.5+(i%3)*.2];l.mat.col=l.mat.col.map(v=>v*(.8+(i%3)*.15));leafs.push(l)}
 // floor stand light? skip
+// ---- bed ----
+const bed=Node();bed.pos=[1.6,0,2.95];root.add(bed);
+const bwd=Mat(0x3a2412,{spec:.25}),shM=Mat(0xdfe3ee,{spec:.1}),pilM=Mat(0xf0f2f8,{spec:.1});
+B(bed,1.04,.3,2.14,0,.2,0,bwd);B(bed,1.04,.7,.08,0,.46,-1.05,bwd);B(bed,1.04,.34,.08,0,.22,1.05,bwd);
+B(bed,.98,.16,2.02,0,.43,0,shM);
+B(bed,.62,.12,.36,0,.57,-.78,pilM);
+const blanket=Node();bed.add(blanket);
+const blM=Mat(0x2f6a73,{spec:.08});
+B(blanket,.99,.06,1.16,0,0,0,blM);B(blanket,.03,.3,1.16,-.48,-.14,0,blM);B(blanket,.03,.3,1.16,.48,-.14,0,blM);
+function setBlanket(k){blanket.pos=[0,.56+.19*k,.7-.28*k];blanket.scl=[1,1,.55+.45*k]}setBlanket(0);
+const ns=Node();ns.pos=[.92,0,1.98];root.add(ns);B(ns,.34,.5,.34,0,.25,0,bwd);
+const nlamp=mesh(sphere(.06,12),Mat(0xffe2a8,{unlit:1,cast:false,bright:1.2}),0,.56,0,ns);nlamp.vis=false;
+// ---- phone on the desk ----
+const phone=Node();phone.pos=[-1.72,.79,-.62];phone.rot=[0,.5,0];root.add(phone);
+B(phone,.07,.008,.145,0,0,0,Mat(0x111216,{spec:.6}));
+const phoneScrM=Mat(0x6fa0ff,{unlit:1,cast:false,bright:.5});mesh(BX(.06,.002,.13),phoneScrM,0,.0055,0,phone);
+function phoneGlow(v){phoneScrM.bright=.35+.6*v}
+// ---- snack plate (tea table) ----
+const plate=Node();plate.pos=[0,.805,.34];tt.add(plate);
+mesh(cyl(.1,.085,.014,20),Mat(0xe8e1d0,{spec:.5}),0,0,0,plate);
+const food=Node();plate.add(food);food.pos=[0,.02,0];
+B(food,.075,.016,.075,0,.005,0,Mat(0xd9b779,{spec:.1}));B(food,.07,.012,.07,0,.018,0,Mat(0x6aa04a,{spec:.1}));B(food,.075,.016,.075,0,.03,0,Mat(0xd9b779,{spec:.1}));
+// ---- backpack by the door ----
+const bag=Node();bag.pos=[1.95,0,-2.05];bag.rot=[0,.5,0];root.add(bag);
+B(bag,.3,.42,.15,0,.21,0,Mat(0x2f5a52,{spec:.1}));B(bag,.28,.14,.17,0,.38,0,Mat(0x264a43,{spec:.1}));B(bag,.18,.2,.04,0,.14,.09,Mat(0x264a43,{spec:.1}));
+// ---- progress chart on the right wall ----
+const chC=canv(512,512),chX=chC.getContext('2d');const chT=tex(chC,{mip:true});
+const arD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function drawChart(total,done){const x=chX;x.fillStyle='#f6f1e4';x.fillRect(0,0,512,512);x.strokeStyle='#5e3b20';x.lineWidth=16;x.strokeRect(8,8,496,496);
+ x.fillStyle='#8a1f1f';x.fillRect(16,16,480,70);x.fillStyle='#fff';x.font='800 40px system-ui,sans-serif';x.textAlign='center';x.direction='rtl';x.fillText('عدّاد الساعات',256,66);x.direction='ltr';
+ const tot=Math.max(1,Math.ceil(total));const n=Math.min(100,tot),unit=tot/n,dn=Math.floor(done/unit+1e-6);
+ const cols=Math.ceil(Math.sqrt(n*1.15)),rows=Math.ceil(n/cols);const gx=30,gy=104,gw=452,gh=330,cw=gw/cols,chh=Math.min(gh/rows,cw*1.1);
+ for(let i=0;i<n;i++){const c=i%cols,r=(i/cols)|0,px=gx+c*cw,py=gy+r*chh;x.fillStyle=i<dn?'#e6efe0':'#fffdf6';x.fillRect(px+2,py+2,cw-4,chh-4);x.strokeStyle='#b9a98a';x.lineWidth=2;x.strokeRect(px+2,py+2,cw-4,chh-4);
+  x.fillStyle='#9a8f78';x.font='600 '+Math.max(10,Math.min(26,cw*.38))+'px system-ui';x.textAlign='center';x.fillText(arD(Math.round((i+1)*unit)),px+cw/2,py+chh*.62);
+  if(i<dn){x.strokeStyle='#d02020';x.lineWidth=Math.max(3,cw*.1);x.lineCap='round';const m=cw*.22;x.beginPath();x.moveTo(px+m,py+m*1.2);x.lineTo(px+cw-m,py+chh-m*1.2);x.moveTo(px+cw-m,py+m*1.2);x.lineTo(px+m,py+chh-m*1.2);x.stroke()}}
+ x.fillStyle='#2b2b2b';x.font='800 34px system-ui';x.textAlign='center';x.direction='rtl';x.fillText(arD(Math.min(Math.floor(done),tot))+' / '+arD(tot)+' ساعة',256,478);x.direction='ltr';
+ E.texUpdate(chT)}
+drawChart(1,0);
+B(root,.03,.92,.92,2.19,1.55,-1.15,Mat(0x2a1d12,{spec:.1}));
+const chartQ=mesh(quadZ(.86,.86),Mat(0xffffff,{tex:chT,unlit:1,bright:.8,cast:false}),2.155,1.55,-1.15,root);chartQ.rot=[0,-Math.PI/2,0];
+// ---- the neighbourhood + the house roof (seen only in the aerial opening / closing shot) ----
+const town=Node();root.add(town);const townMats=[],townLit=[];
+const winC=canv(256,256),winX=winC.getContext('2d');const winT=tex(winC,{repeat:true});
+function drawWin(night){let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;const x=winX;
+ x.fillStyle=night?'#262a35':'#b9b2a6';x.fillRect(0,0,256,256);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){const lit=r()<(night?.34:.1);x.fillStyle=night?(lit?'#ffd27a':'#12161f'):(lit?'#e9d9a5':'#6f87a3');x.fillRect(i*64+14,j*64+12,36,42);
+  if(lit&&night){x.fillStyle='rgba(255,210,120,.25)';x.fillRect(i*64+10,j*64+8,44,50)}}
+ E.texUpdate(winT)}
+drawWin(true);
+const unitBox=box(1,1,1);const rs=(function(){let s=11;return ()=>(s=(s*16807)%2147483647)/2147483647})();
+const gM=Mat(0x12151b,{unlit:1,cast:false,recv:false});townMats.push(gM);mesh(plane(300,300),gM,0,-.05,1,town);
+const lightG=sphere(.32,8),lightM=Mat(0xffd9a0,{unlit:1,cast:false,recv:false,bright:1.3});townLit.push(lightM);
+for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++){
+ if(j===-1)continue;
+ mesh(lightG,lightM,i*8.6+4.3,3.4,j*13.2+7.5,town);
+ if(i===0&&j===0)continue;
+ const w=5.2+rs()*1.6,d=9.4+rs()*1.8,h=3.4+rs()*4.2,cx=i*8.6+(rs()-.5)*.5,cz=j*13.2+.9+(rs()-.5)*.5;const tn=.75+rs()*.25;
+ const m=Mat([tn,tn*.97,tn*.93],{tex:winT,unlit:1,cast:false,recv:false,uv:[w/3.4,h/3.4]});townMats.push(m);mesh(unitBox,m,cx,h/2,cz,town).scl=[w,h,d];
+ const rm=Mat([.2+rs()*.1,.2,.22],{unlit:1,cast:false,recv:false});townMats.push(rm);mesh(unitBox,rm,cx,h+.12,cz,town).scl=[w+.3,.25,d+.3]}
+// my house: roof + front wall + glow of the lit room leaking out
+const houseM=Mat(0x2c2f39,{unlit:1,cast:false,recv:false,alpha:1}),frontM=Mat([.9,.88,.84],{tex:winT,unlit:1,cast:false,recv:false,alpha:1,uv:[1.6,.9]}),skyM=Mat(0xffc46a,{unlit:1,cast:false,recv:false,alpha:1,bright:1.5});
+const roof=mesh(unitBox,houseM,0,3.0,2.45,root);roof.scl=[5.0,.22,10.9];
+const fwall=mesh(unitBox,frontM,0,1.5,7.95,root);fwall.scl=[5.0,3.0,.14];
+[[-1.2],[0],[1.2]].forEach(a=>{const sk=mesh(unitBox,skyM,a[0],3.13,2.6,root);sk.scl=[.9,.04,8.6];sk.sk=1});
+const glowC=canv(128,128),glowX=glowC.getContext('2d');const gg=glowX.createRadialGradient(64,64,6,64,64,62);gg.addColorStop(0,'rgba(255,190,100,.9)');gg.addColorStop(1,'rgba(255,170,80,0)');glowX.fillStyle=gg;glowX.fillRect(0,0,128,128);
+const glowM=Mat(0xffffff,{tex:tex(glowC,{mip:false}),unlit:1,cast:false,recv:false,add:true,alpha:.55,cull:false});
+const glowQ=mesh(plane(16,20),glowM,0,.12,2.45,root);
+
+// ---- the street under the balcony (only drawn for street-level / balcony-down shots) ----
+const SY=-5.55;town.pos=[0,SY+.05,0];glowQ.pos[1]=SY+.15;
+const street=Node();root.add(street);street.vis=false;
+const stMats=[],stGlows=[],stLampM=[];
+const stM=(c,o)=>{const m=Mat(c,Object.assign({unlit:1,cast:false,recv:false},o||{}));stMats.push(m);return m};
+const stG=(a)=>{const m=Mat(0xffffff,{tex:glowM.tex,unlit:1,cast:false,recv:false,add:true,alpha:a,cull:false});m.base=a;stGlows.push(m);return m};
+// floors below the room (so the room is a few floors above the street)
+{const b=mesh(unitBox,stM([.78,.74,.68],{tex:winT,uv:[1.6,1.9]}),0,SY/2-.01,2.58,root);b.scl=[4.5,-SY-.03,10.75]}
+const back2=mesh(quadZ(120,60),Mat(0xffffff,{tex:skyT,unlit:1,cast:false,bright:1}),0,20,40,root);back2.rot=[0,Math.PI,0];back2.vis=false;
+const fac=mesh(unitBox,stM([.72,.7,.66],{tex:winT,uv:[19,3]}),2,SY+4.75,-10.8,street);fac.scl=[64,9.5,.4];
+mesh(plane(80,3.7),stM([.06,.065,.08]),2,SY+.012,-7.15,street);
+mesh(plane(80,1.15),stM([.2,.2,.22]),2,SY+.02,-4.72,street);
+mesh(plane(80,1.5),stM([.2,.2,.22]),2,SY+.02,-9.75,street);
+for(let i=-14;i<=14;i++)mesh(plane(1.4,.12),stM([.6,.55,.35]),i*3.2,SY+.016,-7.15,street);
+[-9,-1.2,6.6,14.4].forEach(x=>{const pz=-4.35;
+ mesh(cyl(.035,.05,3.6,8),stM(0x24262d),x,SY+1.8,pz,street);
+ const arm=mesh(cyl(.025,.025,.9,6),stM(0x24262d),x,SY+3.55,pz-.4,street);arm.rot=[Math.PI/2,0,0];
+ const lm=Mat(0xffe0a0,{unlit:1,cast:false,recv:false,bright:1.4});stLampM.push(lm);mesh(sphere(.13,10),lm,x,SY+3.5,pz-.8,street);
+ mesh(quadZ(1.7,1.7),stG(.7),x,SY+3.5,pz-.8,street);
+ mesh(plane(4.6,3.4),stG(.55),x,SY+.03,pz-1.3,street)});
+function mkCar(col,x,z,dir){const c=Node();c.pos=[x,SY,z];street.add(c);
+ mesh(BX(4.2,.62,1.78),stM(col),0,.55,0,c);mesh(BX(2.2,.52,1.62),stM(0x1a2230),-.1*dir,1.1,0,c);
+ [[1.3,.82],[-1.3,.82],[1.3,-.82],[-1.3,-.82]].forEach(p=>{const w=mesh(cyl(.32,.32,.22,12),stM(0x101012),p[0],.32,p[1],c);w.rot=[Math.PI/2,0,0]});
+ const hm=Mat(0xfff0c0,{unlit:1,cast:false,recv:false,bright:1.5}),tm=Mat(0xff3030,{unlit:1,cast:false,recv:false,bright:1.2});stLampM.push(hm);
+ [.55,-.55].forEach(z0=>{mesh(BX(.06,.14,.28),hm,2.1*dir,.62,z0,c);mesh(BX(.06,.12,.26),tm,-2.1*dir,.62,z0,c)});
+ mesh(plane(4.2,2.2),stG(.55),3.4*dir,.04,0,c);
+ return c}
+mkCar(0x7a2a2a,-3.5,-8.55,1);
+const cars=[{n:mkCar(0x2c4a66,-20,-6.35,1),v:5.2},{n:mkCar(0xbab6ad,10,-7.95,-1),v:-4.2}];
+function mkPed(col,uc,x,dir,sp){const p=Node();p.pos=[x,SY,-4.7];street.add(p);
+ mesh(capsule(.17,.55,10),stM(col),0,1.0,0,p);mesh(sphere(.11,10),stM(0xc89870),0,1.55,0,p);
+ const ls=[0,1].map(i=>{const l=Node();p.add(l);l.pos=[0,.72,i?.07:-.07];mesh(capsule(.07,.5,8),stM(0x1c1d24),0,-.32,0,l);return l});
+ const um=mesh(sphere(.6,14),stM(uc),0,2.1,0,p);um.scl=[1,.32,1];mesh(cyl(.012,.012,.7,6),stM(0x202020),0,1.8,0,p);
+ return {p,ls,dir,sp}}
+const peds=[mkPed(0x2a2c36,0x2f6f85,-6,1,.9),mkPed(0x4a3a30,0xa03a3a,9,-1,.75)];
+function stepStreet(dt,t){cars.forEach(c=>{c.n.pos[0]+=c.v*dt;if(c.n.pos[0]>34)c.n.pos[0]=-34;if(c.n.pos[0]<-34)c.n.pos[0]=34});
+ peds.forEach(q=>{q.p.pos[0]+=q.dir*q.sp*dt;if(q.p.pos[0]>16)q.p.pos[0]=-16;if(q.p.pos[0]<-16)q.p.pos[0]=16;const w=t*q.sp*4.2;q.ls[0].rot[2]=Math.sin(w)*.5;q.ls[1].rot[2]=-Math.sin(w)*.5;q.p.pos[1]=SY+Math.abs(Math.sin(w))*.02})}
+let outsideOn=0,lastP=1;
+function setOutside(v){v=v?1:0;if(v===outsideOn)return;outsideOn=v;street.vis=!!v;setAerial(lastP)}
+function streetLight(nk){stMats.forEach(m=>m.bright=.42+.78*(1-nk));stGlows.forEach(m=>m.alpha=m.base*(.12+.88*nk));stLampM.forEach(m=>m.bright=.5+1.1*nk)}
+let roK=1;
+function setAerial(p){lastP=p;const k=Math.max(0,Math.min(1,(p-.3)/.2)),ro=1-k;roK=ro;houseM.alpha=ro;frontM.alpha=ro;skyM.alpha=ro;glowM.alpha=.55*ro;
+ const on=ro>.01;roof.vis=on;fwall.vis=on;glowQ.vis=on;root.kids.forEach(n=>{if(n.sk)n.vis=on});
+ const tb=outsideOn?1:(p<.78?1:Math.max(0,1-(p-.78)/.18));townMats.forEach(m=>m.bright=tb);townLit.forEach(m=>m.bright=1.3*tb);town.vis=tb>.01;back.vis=p>=.93;back2.vis=!!outsideOn&&p>=.93}
+setAerial(1);
+function roofLight(l){glowM.alpha=.55*roK*l;skyM.bright=.2+1.3*l}
+// ---- laptop screen content per scenario ----
+
+let lastNight=null,lampLv=1;
 // ---- steam puffs ----
 function mkSteam(parent,x,y,z,n){const a=[];for(let i=0;i<n;i++){const m=mesh(sphere(.03,8),Mat(0xffffff,{alpha:.2,unlit:1,cast:false}),x,y,z,parent);a.push({n:m,ph:i/n,x,y,z})}return a}
 const steamK=mkSteam(kettle,-.16,.2,0,7),steamM=mkSteam(mug,0,.1,0,6),steamT=mkSteam(tcup,0,.07,0,5);
 let steamKon=0,steamMon=.5,steamTon=0;
 function stepSteam(a,on,t,rise,spread){for(const s of a){const k=((t*.35+s.ph)%1);const m=s.n;m.pos=[s.x+Math.sin(t*1.7+s.ph*9)*spread*k,s.y+rise*k,s.z+Math.cos(t*1.3+s.ph*7)*spread*k];const sc=.7+k*2.6;m.scl=[sc,sc,sc];m.mat.alpha=on*.3*Math.sin(Math.PI*k)}}
 // ---- rain lines ----
-const RN=300,rp=new Float32Array(RN*3),rbuf=new Float32Array(RN*6);for(let i=0;i<RN;i++){rp[i*3]=-3.5+rnd()*8;rp[i*3+1]=rnd()*5.5;rp[i*3+2]=-2.8-rnd()*7}
-function stepRain(dt){for(let i=0;i<RN;i++){let y=rp[i*3+1]-dt*8.5,x=rp[i*3]-dt*1.4;if(y<-.1){y=5.5;x=-3.5+rnd()*8;rp[i*3+2]=-2.8-rnd()*7}rp[i*3]=x;rp[i*3+1]=y;const L=.38;rbuf.set([x,y,rp[i*3+2],x+L*.16,y+L,rp[i*3+2]],i*6)}E.setLines(rbuf)}
+const RN=520,rp=new Float32Array(RN*3),rbuf=new Float32Array(RN*6);for(let i=0;i<RN;i++){rp[i*3]=-3.5+rnd()*8;rp[i*3+1]=rnd()*11.5-6;rp[i*3+2]=-2.8-rnd()*7}
+function stepRain(dt){for(let i=0;i<RN;i++){let y=rp[i*3+1]-dt*8.5,x=rp[i*3]-dt*1.4;if(y<-6){y=5.5;x=-3.5+rnd()*8;rp[i*3+2]=-2.8-rnd()*7}rp[i*3]=x;rp[i*3+1]=y;const L=.38;rbuf.set([x,y,rp[i*3+2],x+L*.16,y+L,rp[i*3+2]],i*6)}E.setLines(rbuf)}
 // ---- state/updates ----
 let curTod=null;
-function setTime(h){const T=tod(h);curTod=T;const L=E.lights;L.hemiS=T.hemiS.slice();L.hemiG=T.hemiG.slice();L.dirC=T.dirC.map(v=>v*.7);L.dirD=[.25,-.5,-.8];L.exp=T.exp;
- L.pp[2]=[-.85,1.7,-2.3];L.pc[2]=T.winL.map(v=>v*.55);drawSky(h);E.lights.winL=T.winL;E.setLines&&0}
+function setTime(h){const T=tod(h);curTod=T;const L=E.lights;L.hemiS=[T.hemiS[0]*1.1+.07,T.hemiS[1]*1.02+.042,T.hemiS[2]*.86+.012];L.hemiG=[T.hemiG[0]*1.5+.07,T.hemiG[1]*1.35+.04,T.hemiG[2]*1.1+.018];L.dirC=T.dirC.map(v=>v*.7);L.dirD=[.25,-.5,-.8];L.exp=T.exp*1.12;streetLight(T.night);
+ L.pp[2]=[-.85,1.7,-2.3];L.pc[2]=T.winL.map(v=>v*.55);drawSky(h);{const nn=T.night>.5;if(nn!==lastNight){lastNight=nn;drawWin(nn);gM.col=nn?[.06,.07,.09]:[.3,.32,.34]}}E.lights.winL=T.winL;E.setLines&&0}
 // lamp spot
-(function(){const L=E.lights;L.spP=[-1.64,1.2,-1.78];L.spD=(()=>{const v=[1.3,-1.15,1.6],l=Math.hypot(...v);return v.map(a=>a/l)})();L.spC=[3.2,2.35,1.4];L.spCone=[.25,.62];
+(function(){const L=E.lights;L.spP=[-1.64,1.2,-1.78];L.spD=(()=>{const v=[1.3,-1.15,1.6],l=Math.hypot(...v);return v.map(a=>a/l)})();L.spC=[3.7,2.6,1.25];L.spCone=[.25,.62];
  L.pp[0]=[-1.55,1.0,-1.15];L.pc[0]=[.28,.4,.65];L.pp[1]=[1.8,.35,1.45];L.pc[1]=[.9,.32,.08]})();
 let T0=0;drawLap(0);
 function update(dt,t,st){
@@ -513,67 +651,139 @@ function update(dt,t,st){
  // clock ring shake
  if(st.ringing){const s=Math.sin(t*70);clkBody.rot=[0,0,s*.05];hamNode.rot=[0,0,s*.7];bl1.pos[1]=.5+Math.abs(s)*.01}else{clkBody.rot=[0,0,0];hamNode.rot=[0,0,Math.sin(t*3.14)*.08]}
  // lamp flicker (tiny)
- E.lights.spC=[3.2+Math.sin(t*3.3)*.04,2.35+Math.sin(t*2.9)*.03,1.4];
+ lampLv+=((st.lamp===undefined?1:st.lamp)-lampLv)*Math.min(1,dt*6);const LL=E.lights;LL.spC=[(3.7+Math.sin(t*3.3)*.04)*lampLv,(2.6+Math.sin(t*2.9)*.03)*lampLv,1.25*lampLv];LL.pc[0]=[.55*lampLv+.01,.36*lampLv+.012,.18*lampLv+.01];
+ roofLight(lampLv);const nl=st.night||0;LL.pp[3]=[1.55,.75,2.9];LL.pc[3]=[.5*nl,.28*nl,.09*nl];nlamp.vis=nl>.5;
  E.lights.pc[1]=[.75+Math.sin(t*2)*.08,.28,.07];
  E.lights.flash=st.flash||0;
  stepSteam(steamK,steamKon,t,.4,.07);stepSteam(steamM,steamMon,t,.25,.04);stepSteam(steamT,steamTon,t+3,.22,.03);
  leafs.forEach((l,i)=>{l.rot[2]=.5+(i%3)*.2+Math.sin(t*.8+i)*.03});
- stepRain(dt);
+ stepRain(dt);if(street.vis)stepStreet(dt,t);
  if(((t*5)|0)!==T0){T0=(t*5)|0;drawDrops(.2)}
  if(st.typing||((t*.7)|0)!==lapPhase){lapPhase=(t*.7)|0;drawLap(t)}}
-return {root,update,setTime,drawBoard,drawClock,chair,door,clk,mat,desk,heat,kettle,tcup,tcup2,mug,lap,lid,
+return {root,update,setTime,setOutside,drawBoard,food,phone,bag,drawChart,setBlanket,setAerial,setScen(k){scenK=k;drawLap(0)},drawClock,chair,door,clk,mat,desk,heat,kettle,tcup,tcup2,mug,lap,lid,
  set steamK(v){steamKon=v},set steamM(v){steamMon=v},set steamT(v){steamTon=v},get tod(){return curTod},drawLap,setDoor(v){},B,BX,woodTex,get doorOpen(){return doorOpen}}
 })();
 
-// ===== character rig =====
+// ===== character rig (human-like: face, fingers, clothes, expressions) =====
 const Rig=(function(){
 const {Mat,mesh,Node,box,sphere,cyl,capsule}=E;const D=Math.PI/180;
-const G={cap:{},sph:{}};
+const G={cap:{},sph:{},box:{}};
 const cp=(r,l)=>G.cap[r+'_'+l]||(G.cap[r+'_'+l]=capsule(r,l,12));
 const sp=r=>G.sph[r]||(G.sph[r]=sphere(r,14));
+const bx=(w,h,d)=>{const k=w+'_'+h+'_'+d;return G.box[k]||(G.box[k]=box(w,h,d))};
+function hand(parent,s,skin){
+ const h=Node();parent.add(h);h.pos=[0,-.02,0];
+ mesh(bx(.03,.085,.078),skin,0,-.04,0,h);
+ const F=[],zs=[-.029,-.01,.009,.028],lens=[.036,.046,.043,.032];
+ zs.forEach((z,i)=>{const a=Node();h.add(a);a.pos=[0,-.085,z];mesh(cp(.0092,lens[i]),skin,0,-lens[i]/2-.004,0,a);
+  const b=Node();a.add(b);b.pos=[0,-lens[i]-.012,0];mesh(cp(.0082,lens[i]*.7),skin,0,-lens[i]*.35-.003,0,b);F.push([a,b])});
+ const t1=Node();h.add(t1);t1.pos=[-s*.018,-.03,.036];t1.rot=[.5,0,0];mesh(cp(.011,.026),skin,0,-.02,0,t1);
+ const t2=Node();t1.add(t2);t2.pos=[0,-.044,0];mesh(cp(.0095,.02),skin,0,-.014,0,t2);
+ return {h,F,T:[t1,t2]}}
 function make(girl){
- const skin=Mat(0xd6a37e,{spec:.25,shin:20}),skin2=Mat(0xc9936e,{spec:.2});
- const top=Mat(girl?0xd0a24e:0x4a5870,{spec:.08}),top2=Mat(girl?0xb88b3a:0x3a4659,{spec:.08});
- const pants=Mat(girl?0x34344a:0x2a3a5c,{spec:.1}),sock=Mat(0xcfcfd6,{spec:.05});
- const hairM=Mat(0x1c1418,{spec:.35,shin:30}),scarf=Mat(0x3f6f73,{spec:.2});
+ const skin=Mat(0xcd9266,{spec:.25,shin:22}),skin2=Mat(0xb97d54,{spec:.2});
+ const top=Mat(girl?0xd0a24e:0x1b1b20,{spec:.1,shin:10}),top2=Mat(girl?0xb88b3a:0x141418,{spec:.1,shin:10});
+ const pants=Mat(girl?0x34344a:0x17171b,{spec:.08}),pocketM=Mat(0x212127,{spec:.08}),sock=Mat(girl?0xe6c9d2:0x131316,{spec:.1}),sole=Mat(girl?0x7a4a5a:0x2b2b31,{spec:.25,shin:20}),shoeM=Mat(girl?0x7a4a5a:0x0f0f12,{spec:.2,shin:16});
+ const hairM=Mat(0x1c1418,{spec:.35,shin:30}),scarf=Mat(0x3f6f73,{spec:.2}),scarf2=Mat(0x335a5e,{spec:.2});
+ const lipM=Mat(girl?0xb25a63:0x9a5646,{spec:.3,shin:30}),inM=Mat(0x3b0f12,{spec:.1});
+ const eyeW=Mat(0xf2efe8,{spec:.5,shin:50}),irisM=Mat(0x35190d,{spec:.7,shin:70}),pupM=Mat(0x050505,{spec:.2});
  const R=Node();const pel=Node();R.add(pel);pel.pos=[0,.94,0];
  mesh(cp(.14,.04),pants,0,0,0,pel).scl=[1.3,1,.85];
+ let tunic=null;
+ if(girl){const tn=Node();pel.add(tn);tn.pos=[0,.02,0];mesh(cyl(.2,.27,.44,20),top2,0,-.2,0,tn).scl=[1.05,1,.8];tunic=tn}
  const sp1=Node();pel.add(sp1);sp1.pos=[0,.02,0];
  const ab=mesh(cp(.13,.14),top2,0,.15,0,sp1);ab.scl=[1.25,1,.8];
- const ch=Node();sp1.add(ch);ch.pos=[0,.3,0];
+  const ch=Node();sp1.add(ch);ch.pos=[0,.3,0];
  const cm=mesh(cp(.15,.12),top,0,.1,0,ch);cm.scl=[1.35,1,.85];
+ const yoke=mesh(sp(.12),top,0,.2,0,ch);yoke.scl=[1.55,.55,.9];
  const nk=Node();ch.add(nk);nk.pos=[0,.3,0];mesh(cyl(.045,.05,.1,10),skin,0,.04,0,nk);
+ if(!girl){mesh(cyl(.056,.062,.03,14),top2,0,.0,0,nk)}
+ // ---- head ----
  const hd=Node();nk.add(hd);hd.pos=[0,.13,0];
  const hm=mesh(sp(.105),skin,0,0,0,hd);hm.scl=[.95,1.1,1.02];
- const eyeM=Mat(0x1a1210,{spec:.6,shin:60}),eyes=[];
- [-1,1].forEach(s=>{const e=mesh(sp(.012),eyeM,s*.038,.018,.097,hd);e.scl=[1,1.3,.6];eyes.push(e);const b=mesh(box(.04,.007,.01),hairM,s*.038,.048,.098,hd);b.rot=[0,0,s*.12]});
- mesh(sp(.014),skin2,0,-.012,.108,hd);
- const mouth=mesh(box(.034,.006,.006),Mat(0x8c3b3b,{spec:.2}),0,-.05,.099,hd);
- if(girl){const hj=mesh(sp(.125),scarf,0,.0,-.045,hd);hj.scl=[1.02,1.12,1.05];const dr=mesh(sp(.2),scarf,0,-.01,-.02,nk);dr.scl=[1,.5,.75];const fr=mesh(sp(.118),scarf,0,.045,-.02,hd);fr.scl=[.95,.7,1.0];fr.visible=false}
- else{const hr=mesh(sp(.112),hairM,0,.032,-.028,hd);hr.scl=[1,1,1.02]}
+ const jaw=mesh(sp(.088),skin,0,-.05,.012,hd);jaw.scl=[.92,.82,.95];
+ mesh(sp(.03),skin,0,-.093,.068,hd);
+ [-1,1].forEach(s=>{mesh(sp(.024),skin2,s*.1,-.01,-.005,hd).scl=[.4,1,.7]});
+ mesh(sp(.012),skin2,0,-.01,.104,hd).scl=[.8,1.3,1];mesh(sp(.0085),skin2,0,-.03,.109,hd);
+ const eyes=[],irises=[],lashes=[],brows=[];
+ [1,-1].forEach(s=>{
+  const e=Node();hd.add(e);e.pos=[s*.038,.02,.093];
+  mesh(sp(.0165),eyeW,0,0,0,e).scl=[1.15,.95,.55];
+  const ir=mesh(sp(.0098),irisM,0,0,.0102,e);ir.scl=[1,1,.5];mesh(sp(.0052),pupM,0,0,.0128,e).scl=[1,1,.4];mesh(sp(.0022),eyeW,s*.0036,.0036,.0142,e);
+  ir.mat=irisM;eyes.push(e);irises.push(ir);
+  const l=mesh(bx(.034,girl?.0055:.004,.006),hairM,s*.038,.033,.101,hd);lashes.push(l);
+  const b=mesh(bx(girl?.046:.056,girl?.0085:.0125,.012),hairM,s*.042,.054,.098,hd);brows.push(b)});
+ const bagM=Mat(0x7b5163,{alpha:0,cast:false,spec:0});
+ [-1,1].forEach(s=>mesh(sp(.02),bagM,s*.04,.003,.092,hd).scl=[1.5,.3,.5]);
+ // mouth
+ const mouth=Node();hd.add(mouth);mouth.pos=[0,-.052,.098];
+ const mIn=mesh(sp(.016),inM,0,0,-.002,mouth);
+ const lipU=mesh(bx(.034,.0055,.008),lipM,0,.003,.002,mouth),lipL=mesh(bx(.03,.0065,.008),lipM,0,-.004,.002,mouth);
+ const cL=mesh(sp(.0055),lipM,.019,0,.0,mouth),cR=mesh(sp(.0055),lipM,-.019,0,.0,mouth);
+ // hair / hijab
+ const tufts=[];
+ if(girl){const hj=mesh(sp(.125),scarf,0,.0,-.045,hd);hj.scl=[1.02,1.12,1.05];
+  const dr=mesh(sp(.2),scarf,0,-.01,-.02,nk);dr.scl=[1,.5,.75];
+  const fr=mesh(sp(.113),scarf2,0,.075,-.012,hd);fr.scl=[1,.5,1];
+  [-1,1].forEach(s=>mesh(sp(.042),scarf,s*.092,-.045,0,hd).scl=[.7,1.3,1])}
+ else{const hr=mesh(sp(.113),hairM,0,.03,-.028,hd);hr.scl=[1,1,1.03];
+  const top=mesh(sp(.095),hairM,.01,.085,.004,hd);top.scl=[1.12,.72,1.22];
+  const quiff=mesh(sp(.062),hairM,.03,.108,.05,hd);quiff.scl=[1.25,.8,1.1];quiff.rot=[0,0,-.22];
+  [[-.075,.078],[-.045,.092],[-.012,.104],[.02,.108],[.05,.1],[.078,.085]].forEach((p,i)=>{const n=mesh(sp(.03),hairM,p[0],p[1],.07-Math.abs(p[0])*.2,hd);n.scl=[1,.72,.9];n.by=p[1];tufts.push(n)});
+  [[-.08,.095,-.01],[.08,.095,-.01],[0,.115,-.04]].forEach(p=>mesh(sp(.04),hairM,p[0],p[1],p[2],hd).scl=[1,.7,1]);
+  [-1,1].forEach(s=>{mesh(bx(.014,.05,.04),hairM,s*.098,.012,.0,hd);mesh(bx(.012,.03,.03),hairM,s*.099,-.02,-.02,hd)});
+  mesh(sp(.06),hairM,0,-.01,-.09,hd)}
+ // headphones (hidden by default)
+ const phones=Node();hd.add(phones);phones.vis=false;
+ const phM=Mat(0x22242c,{spec:.5,shin:40});
+ for(let i=0;i<7;i++){const a=i/6*Math.PI;const b=mesh(bx(.022,.012,.03),phM,Math.cos(a)*.118,Math.sin(a)*.118+.01,-.005,phones);b.rot=[0,0,a+Math.PI/2]}
+ [-1,1].forEach(s=>mesh(sp(.034),phM,s*.118,.005,-.005,phones).scl=[.55,1.05,1]);
+ // ---- arms ----
  const arm=side=>{const s=side;const sh=Node();ch.add(sh);sh.pos=[s*.2,.24,0];
-  mesh(sp(.062),top,0,0,0,sh);
-  mesh(cp(.05,.2),top,0,-.15,0,sh);
-  const el=Node();sh.add(el);el.pos=[0,-.29,0];mesh(sp(.046),top,0,0,0,el);mesh(cp(.042,.19),top2,0,-.13,0,el);
-  const wr=Node();el.add(wr);wr.pos=[0,-.27,0];const hand=mesh(sp(.048),skin,0,-.03,0,wr);hand.scl=[.9,1.15,.7];
-  return {sh,el,wr}};
- const A=[arm(1),arm(-1)]; // [0]=left(+x) [1]=right(-x)
- const leg=side=>{const s=side;const hp=Node();pel.add(hp);hp.pos=[s*.09,-.02,0];mesh(cp(.075,.3),pants,0,-.22,0,hp);
-  const kn=Node();hp.add(kn);kn.pos=[0,-.44,0];mesh(sp(.062),pants,0,0,0,kn);mesh(cp(.058,.3),pants,0,-.21,0,kn);
-  const an=Node();kn.add(an);an.pos=[0,-.43,0];const ft=mesh(box(.09,.07,.25),sock,0,-.03,.06,an);
+  if(girl){mesh(sp(.066),top,0,0,0,sh);mesh(cp(.052,.2),top,0,-.15,0,sh)}
+  else{mesh(sp(.062),top,0,0,0,sh);mesh(cp(.05,.2),skin,0,-.15,0,sh);mesh(cyl(.062,.066,.13,14),top,0,-.06,0,sh)}
+  const el=Node();sh.add(el);el.pos=[0,-.29,0];
+  if(girl){mesh(sp(.047),top,0,0,0,el);mesh(cp(.043,.19),top2,0,-.13,0,el)}
+  else{mesh(sp(.044),skin,0,0,0,el);mesh(cp(.04,.19),skin,0,-.13,0,el)}
+  const wr=Node();el.add(wr);wr.pos=[0,-.27,0];
+  if(girl)mesh(cyl(.046,.04,.03,10),top2,0,-.005,0,wr);
+  else if(s===1){const wb=Mat(0x0d0d10,{spec:.5,shin:40});mesh(cyl(.044,.044,.03,16),wb,0,-.012,0,wr);mesh(bx(.012,.034,.036),wb,.046,-.012,0,wr);mesh(bx(.004,.024,.026),Mat(0x1c2a3a,{spec:.9,shin:90}),.053,-.012,0,wr)}
+  const H=hand(wr,s,skin);return {sh,el,wr,H}};
+ const A=[arm(1),arm(-1)];
+ // ---- legs ----
+ const leg=side=>{const s=side;const hp=Node();pel.add(hp);hp.pos=[s*.088,-.02,0];mesh(cp(girl?.075:.07,.3),pants,0,-.22,0,hp);
+  if(!girl)mesh(bx(.034,.115,.09),pocketM,s*.073,-.24,.0,hp);
+  const kn=Node();hp.add(kn);kn.pos=[0,-.44,0];mesh(sp(girl?.062:.058),pants,0,0,0,kn);mesh(cp(girl?.058:.054,.3),pants,0,-.21,0,kn);
+  if(!girl)mesh(bx(.034,.1,.085),pocketM,s*.062,-.1,.0,kn);
+  const an=Node();kn.add(an);an.pos=[0,-.43,0];
+  if(girl){mesh(bx(.085,.045,.2),sock,0,-.02,.05,an);mesh(bx(.095,.02,.25),sole,0,-.055,.06,an);mesh(sp(.045),sock,0,-.02,.145,an).scl=[1.0,.7,.8]}
+  else{mesh(bx(.088,.05,.12),shoeM,0,-.02,.02,an);mesh(sp(.05),shoeM,0,-.03,.115,an).scl=[1.05,.72,1.5];mesh(bx(.1,.035,.27),sole,0,-.06,.06,an)}
   return {hp,kn,an}};
  const L=[leg(1),leg(-1)];
- // props held in hands
- const cup=Node();A[1].wr.add(cup);cup.pos=[0,-.07,.03];cup.vis=false;mesh(cyl(.04,.032,.08,14),Mat(0xefe7d6,{spec:.6}),0,0,0,cup);mesh(cyl(.034,.034,.004,14),Mat(0x5a2f12,{spec:.6}),0,.04,0,cup);
- const kt=Node();A[1].wr.add(kt);kt.pos=[0,-.08,.02];kt.vis=false;mesh(cyl(.085,.1,.17,18),Mat(0xb9bcc6,{spec:.9,shin:80}),.0,0,0,kt);const ks=mesh(cyl(.012,.025,.11,8),Mat(0xb9bcc6,{spec:.9}),0,.06,.1,kt);ks.rot=[1.0,0,0];
+ // ---- props ----
+ const wr1=A[1].wr;
+ const cup=Node();wr1.add(cup);cup.pos=[0,-.075,.03];cup.vis=false;mesh(cyl(.04,.032,.08,14),Mat(0xefe7d6,{spec:.6}),0,0,0,cup);mesh(cyl(.034,.034,.004,14),Mat(0x5a2f12,{spec:.6}),0,.04,0,cup);
+ const kt=Node();wr1.add(kt);kt.pos=[0,-.08,.02];kt.vis=false;mesh(cyl(.085,.1,.17,18),Mat(0xb9bcc6,{spec:.9,shin:80}),0,0,0,kt);const ks=mesh(cyl(.012,.025,.11,8),Mat(0xb9bcc6,{spec:.9}),0,.06,.1,kt);ks.rot=[1.0,0,0];
  const book=Node();ch.add(book);book.pos=[0,.04,.2];book.rot=[-.55,0,0];book.vis=false;mesh(box(.26,.025,.19),Mat(0x7a2f2f),0,0,0,book);mesh(box(.24,.012,.17),Mat(0xe9e2cf),0,.016,0,book);
- const c={root:R,pel,sp:sp1,ch,nk,hd,eyes,mouth,A,L,cup,kt,book,girl,
+ const phn=Node();wr1.add(phn);phn.pos=[.0,-.09,.01];phn.vis=false;
+ mesh(bx(.012,.15,.072),Mat(0x101218,{spec:.6}),0,0,0,phn);
+ const phScr=mesh(bx(.004,.138,.062),Mat(0x6fa0ff,{unlit:1,cast:false,bright:.75}),-.0075,0,0,phn);
+ const food=Node();wr1.add(food);food.pos=[0,-.09,.03];food.vis=false;
+ mesh(bx(.07,.016,.07),Mat(0xd9b779,{spec:.1}),0,.015,0,food);mesh(bx(.07,.016,.07),Mat(0xd9b779,{spec:.1}),0,-.015,0,food);mesh(bx(.066,.014,.066),Mat(0x6aa04a,{spec:.1}),0,0,0,food);
+ const marker=Node();wr1.add(marker);marker.pos=[0,-.1,.02];marker.rot=[1.1,0,0];marker.vis=false;
+ mesh(cyl(.008,.008,.13,8),Mat(0xf2f2f2,{spec:.3}),0,0,0,marker);mesh(cyl(.0085,.0085,.04,8),Mat(0xd02020,{spec:.3}),0,.06,0,marker);
+ const bag=Node();ch.add(bag);bag.pos=[0,.1,-.2];bag.vis=false;
+ mesh(bx(.3,.4,.14),Mat(0x2f5a52,{spec:.1}),0,0,0,bag);mesh(bx(.26,.12,.16),Mat(0x264a43,{spec:.1}),0,.14,0,bag);
+ [-1,1].forEach(s=>mesh(bx(.035,.34,.03),Mat(0x151a19,{spec:.1}),s*.1,-.04,.285,bag));
+ const c={root:R,pel,sp:sp1,ch,nk,hd,eyes,irises,lashes,brows,mouth,mIn,lipU,lipL,cL,cR,A,L,cup,kt,book,phone:phn,phScr,food,marker,bag,phones,tunic,tufts,bagM,girl,fat:0,
   breathe:0,blink:0,talk:0};
+ c.bagStraps=[];
  if(girl)R.scl=[.96,.96,.96];
  return c}
 const P0={py:.94,pz:0,sp:0,ch:0,nk:0,hd:0,hy:0,hz:0,tw:0,
  lh:0,rh:0,lk:0,rk:0,la:0,ra:0,lhz:3,rhz:3,
- ls:4,rs:4,lsz:8,rsz:8,lsi:0,rsi:0,le:-14,re:-14,lwz:0,rwz:0,mo:0,ey:0,kt:0,ck:0};
+ ls:4,rs:4,lsz:8,rsz:8,lsi:0,rsi:0,le:-14,re:-14,lwz:0,rwz:0,lwr:0,rwr:0,lf:.3,rf:.3,mo:0,ey:0,kt:0,ck:0,
+ bw:0,bf:0,sm:0,gx:0,gy:0};
 const KEYS=Object.keys(P0);
 function lerpPose(a,b,k){const o={};for(const x of KEYS)o[x]=a[x]+(b[x]-a[x])*k;return o}
 function full(p){return Object.assign({},P0,p)}
@@ -583,131 +793,279 @@ function apply(c,p,t){
  c.sp.rot[0]=r(p.sp)+Math.sin(t*1.5)*.01*c.breathe;c.sp.rot[1]=r(p.tw);
  c.ch.rot[0]=r(p.ch)+Math.sin(t*1.5+.5)*.012*c.breathe;
  c.nk.rot[0]=r(p.nk);c.nk.rot[1]=r(p.hy);c.hd.rot[0]=r(p.hd);c.hd.rot[2]=r(p.hz);
- const arms=[['l',1],['r',-1]];
- arms.forEach(([k,s],i)=>{const a=c.A[i],l=c.L[i];
-  a.sh.rot=[r(p[k+'s']),-s*r(p[k+'si']),s*r(p[k+'sz'])];a.el.rot=[r(p[k+'e']),0,0];a.wr.rot=[0,0,s*r(p[k+'wz'])];
+ [['l',1],['r',-1]].forEach(([k,s],i)=>{const a=c.A[i],l=c.L[i];
+  a.sh.rot=[r(p[k+'s']),-s*r(p[k+'si']),s*r(p[k+'sz'])];a.el.rot=[r(p[k+'e']),0,0];a.wr.rot=[0,s*r(p[k+'wr']),s*r(p[k+'wz'])];
+  const cu=p[k+'f'];a.H.F.forEach((f,j)=>{f[0].rot[2]=-s*cu*(1.05+(j%2)*.12);f[1].rot[2]=-s*cu*1.2});
+  a.H.T[0].rot[2]=-s*cu*.6;a.H.T[1].rot[2]=-s*cu*.9;
   l.hp.rot=[r(p[k+'h']),0,s*r(p[k+'hz'])];l.kn.rot=[r(p[k+'k']),0,0];l.an.rot=[r(p[k+'a']),0,0]});
- // blink + talk
- const bl=c.blink>0?1-Math.sin(Math.min(1,c.blink)*Math.PI)*.9:1;c.eyes.forEach(e=>e.scl[1]=1.3*bl*(1-p.ey*.92));
- c.mouth.scl=[1,1+(c.talk+p.mo)*3.2,1];c.kt.rot[0]=r(p.kt)}
+ // face
+ const bl=c.blink>0?1-Math.sin(Math.min(1,c.blink)*Math.PI)*.92:1;
+ const openK=Math.max(.05,bl*(1-p.ey*.92));
+ c.eyes.forEach(e=>e.scl[1]=openK);
+ c.lashes.forEach(l=>l.pos[1]=.021+.012*openK);
+ c.irises.forEach(ir=>{ir.pos[0]=p.gx*.0055;ir.pos[1]=p.gy*.0045});
+ c.brows.forEach((b,i)=>{const s=i?-1:1;b.pos[1]=.052+p.bw*.013-p.ey*.003;b.rot[2]=s*p.bf*.38});
+ const open=Math.min(1,Math.max(0,c.talk+p.mo));
+ c.mIn.scl=[1.5,open>.04?open*1.2:.02,.5];
+ c.lipU.pos[1]=.003+open*.004;c.lipL.pos[1]=-.004-open*.017;
+ const sm=p.sm,cy=sm*.009-open*.002;
+ c.cL.pos[1]=cy;c.cR.pos[1]=cy;c.cL.pos[0]=.019+sm*.004;c.cR.pos[0]=-.019-sm*.004;
+ c.lipU.scl[0]=1+sm*.1;c.lipL.scl[0]=1+sm*.1;
+ c.bagM.alpha=Math.min(.55,c.fat*.62);
+ c.tufts.forEach((n,i)=>{n.rot[2]=Math.sin(i*2.3)*.9*c.fat;n.pos[1]=n.by+.014*Math.sin(i*1.7)*c.fat});
+ if(c.tunic){const k=Math.min(1,Math.max(0,(p.py-.45)/.45));c.tunic.scl[1]=.38+.62*k}
+ c.kt.rot[0]=r(p.kt)}
 return {make,P0,full,lerpPose,apply,KEYS}
 })();
 
-// ===== scenario lines (spoken English + Arabic subtitle) =====
+
+// ===== كلام الشخصية: بالمصري، بيكلم نفسه وهو بيشتغل. [النوع, المراحل, النص, السيناريو, الانفعال] =====
 const Lines=(function(){
 const A='012345';
-const L=[
-['start',A,"Okay. The door is locked. Just me and the work.","تمام. الباب اتقفل. مفيش غيري أنا والشغل."],
-['start',A,"Let's begin. One hour at a time.","يلا نبدأ. ساعة ورا ساعة."],
-['start',A,"Nobody is coming to do it for me.","مفيش حد جاي يعملها بدالي."],
-['focus','01234',"Focus. Just the next step.","ركّز. الخطوة اللي جاية بس."],
-['focus',A,"I will do it.","أنا هعملها."],
-['focus','0123',"Small steps. Still moving.","خطوات صغيرة. بس لسه ماشي."],
-['focus','012',"Don't think. Just do.","ماتفكرش. اعمل وبس."],
-['focus','0123',"Every minute counts.","كل دقيقة ليها تمن."],
-['focus','123',"Stay with it. Stay with it.","كمّل فيها. كمّل فيها."],
-['focus','1234',"You've got this.","إنت قدّها."],
-['tired','2345',"My eyes are heavy... but I'm not stopping.","عيني تقيلة... بس مش هقف."],
-['tired','2345',"It's okay to be tired. It's not okay to quit.","عادي أتعب. مش عادي أستسلم."],
-['tired','2345',"Breathe. Then continue.","خد نفس. وكمّل."],
-['tired','345',"Tired now. Proud later.","تعبان دلوقتي. فخور بعدين."],
-['wake',A,"No no no! Wake up!","لا لا لا! اصحى!"],
-['wake',A,"I'm not sleeping. Come on!","أنا مش نايم. يلا!"],
-['wake',A,"Not now. I still have work to do.","مش دلوقتي. لسه عندي شغل."],
-['push','345',"I never give up.","عمري ما أستسلم."],
-['push','345',"I am never giving up. Never.","أنا مش هستسلم. أبداً."],
-['push','345',"Pain is temporary. Quitting lasts forever.","التعب مؤقت. الاستسلام بيفضل."],
-['push','345',"Nobody remembers who slept. They remember who finished.","ماحدش بيفتكر مين نام. بيفتكروا مين خلّص."],
-['push','345',"My body says stop. My goal says no.","جسمي بيقول كفاية. وهدفي بيقول لأ."],
-['push','345',"I can do hard things.","أنا أقدر أعمل حاجات صعبة."],
-['push','345',"Just. Don't. Stop.","بس. ماتوقفش."],
-['tea','0123',"A hot tea. Then back to work.","كوباية شاي. وبعدها نرجع للشغل."],
-['tea',A,"Warm hands, clear head.","إيدين دافية، دماغ صافية."],
-['tea','2345',"Tea fixes almost everything.","الشاي بيصلّح أي حاجة تقريباً."],
-['stretch',A,"Ahh. My back is killing me.","آه. ضهري بيوجعني."],
-['stretch',A,"Okay. Shake it off. Back at it.","تمام. فكّ نفسك. نرجع."],
-['prayer',A,"Thank you, God. Give me strength.","يا رب، اديني القوة."],
-['prayer',A,"Peace first. Then work.","الأول راحة البال. وبعدين الشغل."],
-['balcony',A,"Cold air. Fresh mind.","هوا بارد. دماغ صافية."],
-['balcony',A,"The rain doesn't stop. Neither do I.","المطر مابيقفش. وأنا كمان."],
-['balcony','1234',"The whole city is asleep. I'm building my future.","المدينة كلها نايمة. وأنا ببني مستقبلي."],
-['window',A,"Rain on the glass. And I'm still here.","مطر على الإزاز. وأنا لسه هنا."],
-['window',A,"The city sleeps. I work.","المدينة نايمة. وأنا شغّال."],
-['final','5',"Last stretch. Finish strong.","آخر مشوار. اخلّصها بقوة."],
-['final','5',"Almost there. Don't slow down now.","قربت. ماتهدّاش دلوقتي."],
-['final','5',"I can see the finish line.","شايف خط النهاية."],
-['finish',A,"I did it. I really did it.","أنا عملتها. فعلاً عملتها."],
-// scenario: study
-['focus',A,"Chapter by chapter. That's how you pass.","فصل ورا فصل. كده بتنجح.",'study'],
-['focus',A,"Exam day will thank me.","يوم الامتحان هيشكرني.",'study'],
-['focus','012',"Memorize. Repeat. Understand.","احفظ. كرّر. افهم.",'study'],
-['push','345',"One more chapter. Then another.","فصل كمان. وبعده فصل.",'study'],
-// scenario: work
-['focus',A,"Ship it. One feature at a time.","خلّصها. ميزة ورا ميزة.",'work'],
-['focus',A,"This project is going to change things.","المشروع ده هيغيّر حاجات.",'work'],
-['focus','012',"Fix this bug. Then the next one.","صلّح الغلطة دي. وبعدها اللي بعدها.",'work'],
-['push','345',"Deadlines don't move. So I do.","المواعيد مابتتحركش. فأنا اللي بتحرك.",'work'],
-// scenario: learn
-['focus',A,"Today I learn something new.","النهارده بتعلّم حاجة جديدة.",'learn'],
-['focus',A,"Skills are built in quiet rooms like this one.","المهارات بتتبني في أوض هادية زي دي.",'learn'],
-['focus','012',"Practice makes progress.","التمرين بيعمل تقدّم.",'learn'],
-['push','345',"Every expert was once a beginner.","أي خبير كان مبتدئ في يوم.",'learn']];
+const R=[
+// ---- البداية
+['start',A,"طيب. الباب اتقفل، الموبايل جنبي، والشاي جاهز... يلا.",'','calm'],
+['start',A,"هاا... نبدأ من فين؟ من الأول طبعاً.",'','mutter'],
+['start',A,"ماحدش هيعملها بدالي. يلا.",'','push'],
+['start',A,"ساعة ورا ساعة، وهنوصل.",'','calm'],
+// ---- تركيز عام
+['focus',A,"استنى بس... هو ده جه منين؟",'','mutter'],
+['focus',A,"لأ لأ مش كده. ارجع تاني.",'','mutter'],
+['focus',A,"آه! فهمتها. كانت أبسط من كده بكتير!",'','joy'],
+['focus',A,"هو أنا كنت كاتب الملاحظة دي فين...؟",'','mutter'],
+['focus',A,"تمام... والسطر اللي بعده؟",'','normal'],
+['focus',A,"ممم... لأ، دي مش صح.",'','mutter'],
+['focus',A,"اقراها تاني، بس براحة المرة دي.",'','calm'],
+['focus',A,"ثانية... لازم أكتبها قبل ما أنساها.",'','normal'],
+['focus',A,"ركّز بقى. ركّز.",'','push'],
+['focus',A,"آه ماشي، ماشي... كده سليم.",'','normal'],
+['focus',A,"طب والخطوة اللي بعدها كانت إيه؟... آه.",'','mutter'],
+['focus','012',"لسه بدري. الشغل لسه في أوله.",'','normal'],
+['focus','12',"ماشي كويس. مش وحش أنا كده.",'','calm'],
+['focus','234',"هو إحنا بقينا الساعة كام؟ لأ مش مهم، أخلّص الجزء ده الأول.",'','mutter'],
+['focus','34',"كوباية الشاي بردت من غير ما أحس.",'','mutter'],
+// ---- تفكير
+['think',A,"استنى... خليني أفكر.",'','mutter'],
+['think',A,"طب لو عملتها كده؟",'','normal'],
+['think',A,"لأ، ده هيبوّظ اللي قبله.",'','mutter'],
+['think',A,"همم... يمكن. يمكن تنفع.",'','mutter'],
+['think',A,"أنا لازم أبسّطها، دي معقدة أوي كده.",'','normal'],
+// ---- مطر وجو
+['rain',A,"صوت المطر ده بيعمل جو حلو... وبيعمل نوم كمان.",'','mutter'],
+['rain',A,"المطر لسه شغال. هو مابيبطلش النهارده ولا إيه؟",'','mutter'],
+['rain',A,"الدنيا برد بره، وأنا هنا دفيان. ماشي.",'','calm'],
+// ---- مذاكرة
+['focus',A,"الفصل ده طويل... بس هو مهم.",'study','normal'],
+['focus',A,"ده جه في امتحان السنة اللي فاتت، أنا متأكد.",'study','mutter'],
+['focus','012',"أحفظ التعريف ده إزاي؟... بالتكرار.",'study','normal'],
+['focus',A,"هحل المسألة دي لوحدي من غير ما أبص على الحل.",'study','push'],
+['focus','234',"لأ، الحل ده طلع غلط. ورقة جديدة.",'study','mutter'],
+['push','345',"فصل كمان وبعدين أريّح. بس فصل كمان.",'study','push'],
+// ---- شغل
+['focus',A,"الكود ده اشتغل من أول مرة؟ مش معقول.",'work','mutter'],
+['focus',A,"فين الغلطة بس... فين!",'work','mutter'],
+['focus','234',"كان ناقص فاصلة. فاصلة واحدة! ساعة كاملة عشان فاصلة.",'work','joy'],
+['focus','012',"هرتب الملفات الأول وبعدين أبدأ.",'work','normal'],
+['push','345',"الاجتماع بكرة... لازم أخلّص ده قبله.",'work','push'],
+// ---- تعلّم مهارة
+['focus',A,"ده تمرين سهل... ماشي، نجرب اللي بعده.",'learn','normal'],
+['focus','234',"إيدي لسه تقيلة في الحركة دي. مع التكرار هتخف.",'learn','mutter'],
+['focus',A,"فيديو كمان؟ لأ. جرّب بنفسك الأول.",'learn','push'],
+['push','345',"غلطت؟ عادي. من الأول.",'learn','push'],
+// ---- مشروع
+['focus',A,"السعر ده كتير ولا قليل؟ هبص على المنافسين.",'business','mutter'],
+['focus',A,"العميل هيحب اللون ده؟ همم... لأ.",'business','mutter'],
+['focus','012',"الإعلان لازم يبقى أبسط من كده.",'business','normal'],
+['push','345',"كتبت العرض ده تلات مرات... الرابعة أحسن أكيد.",'business','push'],
+// ---- حفظ
+['focus',A,"قولها من غير ما تبص... ماقدرتش. تاني.",'memorize','mutter'],
+['focus','234',"الجزء ده صعب. كرّره بصوت عالي.",'memorize','normal'],
+['focus',A,"الجملة دي لازم تثبت. من الأول.",'memorize','push'],
+['push','345',"تاني... تاني... لحد ما تثبت.",'memorize','push'],
+// ---- تعب
+['tired','2345',"عيني بتقفل لوحدها...",'','tired'],
+['tired','2345',"قريت السطر ده تلات مرات ومش فاهم حاجة.",'','tired'],
+['tired','2345',"دماغي ماشية بالعافية.",'','tired'],
+['tired','2345',"رقبتي... آه يا رقبتي.",'','tired'],
+['tired','345',"الساعة كام؟ لأ لأ، ماتبصش.",'','mutter'],
+['tired','345',"أنا مش شايف الكلام أصلاً.",'','tired'],
+['tired','23',"كوباية شاي كمان وأكمّل.",'','tired'],
+// ---- النوم والصحيان
+['wake',A,"هاه؟! لأ لأ، أنا صاحي، أنا صاحي!",'','shout'],
+['wake',A,"يا نهار... نمت؟ نمت قد إيه؟",'','shout'],
+['wake',A,"ده ثواني بس... أكيد ثواني.",'','mutter'],
+['wake',A,"مش وقته أنام. لسه عندي شغل.",'','push'],
+['slap',A,"اصحى... اصحى بقى.",'','shout'],
+['slap',A,"وشي ساقع... كويس. يلا.",'','push'],
+['slap',A,"فوق يا عم، فوق.",'','push'],
+// ---- إصرار
+['push','345',"لسه شوية... بس شوية.",'','push'],
+['push','345',"أنا قطعت أكتر من نص الطريق، مش هرجع دلوقتي.",'','push'],
+['push','345',"التعب ده هيعدّي، والنتيجة هتفضل.",'','push'],
+['push','345',"مش وقته. مش وقته.",'','mutter'],
+['push','345',"سطر ورا سطر... كمّل.",'','push'],
+['push','345',"جسمي بيقولي كفاية، بس أنا مش هسمعه.",'','push'],
+// ---- شاي وميّه
+['tea','0123',"هعمل كوباية شاي... دماغي عايزة حاجة سخنة.",'','calm'],
+['tea',A,"سكر؟ معلقة... لأ، النهارده اتنين.",'','calm'],
+['tea','234',"الشاي بقى ساقع تاني! كل مرة كده.",'','mutter'],
+['tea',A,"ريحة الشاي دي بتفوّق.",'','calm'],
+['water',A,"دماغي بتصدّع... أكيد مشربتش مية من الصبح.",'','tired'],
+['water',A,"مية بس، مش عايز شاي.",'','calm'],
+// ---- تمطيط
+['stretch',A,"آه يا ضهري... قاعد من إمتى كده؟",'','tired'],
+['stretch',A,"طقطقة... سمعتوا دي؟",'','mutter'],
+['stretch',A,"كل العضم بيرقع.",'','tired'],
+['stretch',A,"هقوم أتحرك شوية وأرجع.",'','normal'],
+// ---- البلكونة: وهو خارج، وهو واقف، وهو بيبص على الشارع
+['balcony0',A,"هطلع أشم هوا... دماغي ولّعت.",'','mutter'],
+['balcony0',A,"خمس دقايق بس بره وأرجع.",'','normal'],
+['balcony0',A,"الأوضة بقت خانقة شوية.",'','mutter'],
+['balcony0',A,"هطلع أشوف المطر ده لسه نازل ولا لأ.",'','mutter'],
+['balcony',A,"الجو برد أوي... بس الهوا ده بيفوّق.",'','calm'],
+['balcony',A,"المطر شغال من الصبح.",'','mutter'],
+['balcony',A,"ريحة الأرض لما بتتبل بالمطر... حلوة.",'','calm'],
+['balcony','1234',"أنا عملت كام ساعة؟... كويس، لسه ماشي.",'','mutter'],
+['balcony','345',"هرجع المذاكرة بس لسه شوية هوا.",'','tired'],
+['street',A,"الشارع فاضي خالص.",'','mutter'],
+['street',A,"شوف النور اللي في العمارة اللي قدامي... في حد صاحي غيري.",'','calm'],
+['street',A,"الراجل اللي ماشي بالشمسية ده رايح فين الساعة دي؟",'','mutter'],
+['street',A,"عربية جاية... وشها منوّر.",'','mutter'],
+['street',A,"الشارع نايم وأنا صاحي.",'','calm'],
+// ---- الشباك والبرد
+['window',A,"المطر نازل جامد.",'','mutter'],
+['window',A,"الإزاز اتغطى بخار.",'','mutter'],
+['window',A,"برق... واحد، اتنين، تلاتة... هيرعد دلوقتي.",'','mutter'],
+['window',A,"الدنيا ضلمة أوي بره.",'','mutter'],
+['cold',A,"الجو برد... هلبس حاجة تقيلة.",'','tired'],
+['cold',A,"إيدي متلجة. محتاج حاجة سخنة.",'','tired'],
+// ---- آخر المدة
+['final','5',"آخر ساعة... بس آخر ساعة.",'','push'],
+['final','5',"قربت أوي. مش هتعب دلوقتي.",'','shout'],
+['final','5',"شايف النهاية... كمّل.",'','joy'],
+['finish',A,"خلصت! أنا خلصت فعلاً!",'','joy'],
+['finish',A,"عملتها... مش مصدّق!",'','joy'],
+// ---- أكل
+['eat',A,"أنا من الصبح ماكلتش حاجة... بطني بتزقّ.",'','tired'],
+['eat',A,"ساندوتش جبنة وخلاص، مش وقت طبيخ.",'','normal'],
+['eat',A,"ممم... طعمه حلو أوي وأنا جعان.",'','joy'],
+['eat',A,"ماينفعش آكل وأنا بقرا... طب هعمل إيه.",'','mutter'],
+// ---- موبايل
+['phone',A,"إشعار؟ لأ لأ... سيبه.",'','mutter'],
+['phone',A,"هبص على الرسايل بس... خلاص كفاية.",'','mutter'],
+['phone',A,"الواي فاي وقع تاني؟",'','mutter'],
+['phone',A,"مين بيبعت دلوقتي الساعة دي!",'','mutter'],
+['phone',A,"سيبه من إيدك. سيبه.",'','push'],
+// ---- ساعة الحيطة
+['clock',A,"الساعة كام؟ لسه فاضل كتير.",'','mutter'],
+['clock',A,"ماتبصش على الساعة، بص على الشغل.",'','push'],
+['clock',A,"الوقت بيجري... مش مشكلة.",'','mutter'],
+// ---- ضغط
+['pushup',A,"لازم أحرك جسمي. أنا زي الخشبة.",'','normal'],
+['pushup',A,"آخ، دراعي!",'','tired'],
+['pushup',A,"كفاية كده. نرجع نشتغل.",'','normal'],
+// ---- جدول الساعات
+['chart',A,"ساعة كمان عدّت... اشطبها.",'','joy'],
+['chart',A,"بص كده... الحاجة بتتجمّع.",'','joy'],
+['chart',A,"لسه فاضل كتير، بس ماشي.",'','calm'],
+// ---- مشي
+['pace',A,"قول الكلام ده من الذاكرة... الأول...",'','mutter'],
+['pace',A,"استنى استنى، هو الخطوة التانية كانت إيه؟",'','mutter'],
+['pace',A,"مشيت شوية ودماغي فتحت.",'','calm'],
+// ---- موسيقى
+['music',A,"هسمع حاجة هادية تساعدني.",'','calm'],
+['music',A,"السماعات فين؟... لقيتها.",'','mutter'],
+// ---- النهاية
+['bed',A,"كفاية. جسمي مش شايلني.",'','tired'],
+['bed',A,"هقفل اللاب وأنام.",'','tired'],
+['bed',A,"نطفّي النور... وأنام.",'','tired'],
+['leave',A,"خلصت. أخيراً هتنفس هوا نضيف.",'','joy'],
+['leave',A,"هنزل أشوف الدنيا بره بقى.",'','joy'],
+['leave',A,"الأوضة دي شافت مني كتير... سلام.",'','calm'],
+// ---- حركات صغيرة
+['fidget',A,"همم.",'','mutter'],
+['fidget',A,"طيب، طيب.",'','mutter'],
+['fidget',A,"كنت فين؟",'','mutter'],
+['fidget',A,"تاني من الأول...",'','mutter']];
+// الشكل القديم [النوع, المراحل, نص, نص, السيناريو, الانفعال] علشان باقي الكود يفضل شغال
+const L=R.map(r=>[r[0],r[1],r[2],r[2],r[3],r[4]]);
+const DEF={start:'calm',focus:'normal',think:'mutter',rain:'mutter',tired:'tired',wake:'shout',push:'push',tea:'calm',water:'calm',stretch:'tired',balcony0:'mutter',balcony:'calm',street:'mutter',window:'mutter',cold:'tired',final:'push',finish:'joy'};
 let stage=0,scen='study';const recent=[];
 function pick(cat,extra){const pool=L.filter(x=>(x[0]===cat||(extra&&x[0]===extra))&&x[1].includes(String(stage))&&(!x[4]||x[4]===scen));
  let c=pool.filter(x=>!recent.includes(x[2]));if(!c.length)c=pool;if(!c.length)return null;
- const r=c[Math.floor(Math.random()*c.length)];recent.push(r[2]);if(recent.length>10)recent.shift();return r}
-return {pick,set(s,sc){stage=s;scen=sc||scen},get stage(){return stage},scenarios:{study:'مذاكرة',work:'شغل ومشروع',learn:'تعلّم مهارة'}}
+ const r=c[Math.floor(Math.random()*c.length)];recent.push(r[2]);if(recent.length>18)recent.shift();return {en:r[2],ar:r[3],emo:r[5]||DEF[cat]||'normal'}}
+return {pick,set(s,sc){stage=s;scen=sc||scen},get stage(){return stage},get scen(){return scen},
+ scenarios:{study:'مذاكرة',work:'شغل ومشروع',learn:'تعلّم مهارة',business:'بناء مشروع/براند',memorize:'حفظ ومراجعة'}}
 })();
 
+
 // ===== poses, director, camera =====
-const ST={doorTarget:0,chairTarget:-1.0,ringing:false,flash:0,typing:false};
+const ST={doorTarget:0,chairTarget:-1.0,ringing:false,flash:0,typing:false,lamp:1,night:0};
 const Dir=(function(){
 const D=Math.PI/180,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const SIT={py:.56,lh:-84,rh:-84,lk:84,rk:84,lhz:6,rhz:6};
+const TYPE={...SIT,sp:10,ch:4,nk:18,hd:4,ls:-62,rs:-62,lsz:4,rsz:4,lsi:14,rsi:14,le:-30,re:-30,lf:.45,rf:.45};
+const HIPS={ls:22,lsz:34,le:-100,rs:22,rsz:34,re:-100,sp:-2,nk:-4,lf:.5,rf:.5};
 const PO={
  stand:{},
- sitType:{...SIT,sp:10,ch:4,nk:18,hd:4,ls:-62,rs:-62,lsz:4,rsz:4,lsi:14,rsi:14,le:-30,re:-30},
- sitRead:{...SIT,sp:-2,nk:20,hd:12,ls:-48,rs:-48,lsi:26,rsi:26,le:-98,re:-98},
- sitThink:{...SIT,sp:6,nk:8,hz:8,ls:-62,le:-30,lsi:14,rs:-50,re:-140,rsi:34},
- sitSip:{...SIT,sp:2,nk:4,hd:-8,ls:-62,le:-30,lsi:14,rs:-36,re:-138,rsi:30},
- sitTired:{...SIT,sp:32,ch:12,nk:30,ls:-72,rs:-72,lsi:40,rsi:40,le:-125,re:-125,ey:.5},
- sitRub:{...SIT,sp:14,nk:22,hd:6,ls:-62,le:-30,lsi:14,rs:-52,re:-150,rsi:44,ey:.9},
- sitStretch:{...SIT,sp:-12,ch:-8,nk:-20,hd:-8,ls:-172,rs:-172,lsz:14,rsz:14,le:-8,re:-8,mo:.9,ey:.7},
+ sitType:TYPE,
+ sitRead:{...SIT,sp:-2,nk:20,hd:12,ls:-48,rs:-48,lsi:26,rsi:26,le:-98,re:-98,gy:-.6},
+ sitThink:{...SIT,sp:6,nk:8,hz:8,ls:-62,le:-30,lsi:14,rs:-50,re:-140,rsi:34,bf:.4,gy:.5,gx:.4},
+ sitSip:{...SIT,sp:2,nk:4,hd:-8,ls:-62,le:-30,lsi:14,rs:-36,re:-138,rsi:30,rf:.6},
+ sitTired:{...SIT,sp:32,ch:12,nk:30,ls:-72,rs:-72,lsi:40,rsi:40,le:-125,re:-125,ey:.5,sm:-.3},
+ sitRub:{...SIT,sp:14,nk:22,hd:6,ls:-62,le:-30,lsi:14,rs:-52,re:-150,rsi:44,ey:.9,sm:-.3},
+ sitStretch:{...SIT,sp:-12,ch:-8,nk:-20,hd:-8,ls:-172,rs:-172,lsz:14,rsz:14,le:-8,re:-8,mo:.9,ey:.7,lf:.1,rf:.1},
  sitSleep:{...SIT,sp:52,ch:18,nk:34,hd:6,hz:-10,ls:-88,rs:-88,lsi:38,rsi:38,le:-112,re:-112,ey:1},
- sitDroop:{...SIT,sp:22,ch:10,nk:34,hd:8,ls:-66,rs:-66,lsi:20,rsi:20,le:-60,re:-60,ey:.8},
- startle:{...SIT,sp:-8,nk:-12,hd:-6,ls:-50,rs:-50,lsz:40,rsz:40,le:-60,re:-60,mo:.8},
+ sitDroop:{...SIT,sp:22,ch:10,nk:34,hd:8,ls:-66,rs:-66,lsi:20,rsi:20,le:-60,re:-60,ey:.8,sm:-.2},
+ startle:{...SIT,sp:-8,nk:-12,hd:-6,ls:-50,rs:-50,lsz:40,rsz:40,le:-60,re:-60,mo:.8,bw:1,lf:.1,rf:.1},
  sitLean:{py:.74,lh:-52,rh:-52,lk:60,rk:60,lhz:6,rhz:6,sp:26,ch:8,nk:12,ls:-30,rs:-30,le:-60,re:-60},
  standLean:{sp:16,ch:4,nk:12,ls:-24,rs:-24,le:-44,re:-44,lh:-6,rh:-6,lk:10,rk:10},
- stretchUp:{ls:-176,rs:-176,lsz:10,rsz:10,le:0,re:0,sp:-8,ch:-6,nk:-14,mo:.5,ey:.5},
+ stretchUp:{ls:-176,rs:-176,lsz:10,rsz:10,le:0,re:0,sp:-8,ch:-6,nk:-14,mo:.5,ey:.5,lf:.1,rf:.1},
  backHands:{ls:18,rs:18,lsz:22,rsz:22,le:-100,re:-100,sp:-8,ch:-4,nk:-12,ey:.6},
  neckL:{hz:-22,hy:14,ls:6,rs:6},neckR:{hz:22,hy:-14,ls:6,rs:6},
  standTired:{sp:14,ch:6,nk:24,ls:8,rs:8,le:-10,re:-10,ey:.4},
- armsCross:{ls:-34,rs:-34,lsi:50,rsi:50,le:-120,re:-120,sp:3,nk:8},
+ armsCross:{ls:-34,rs:-34,lsi:50,rsi:50,le:-120,re:-120,sp:3,nk:8,rf:.7,lf:.7},
  teaReach:{sp:20,ch:4,nk:14,rs:-50,re:-20,ls:6,le:-30},
- teaLift:{sp:12,nk:10,rs:-62,re:-62,ls:6,le:-30},
- teaPour:{sp:14,nk:20,rs:-62,re:-56,kt:44,ls:6,le:-30},
- teaSip:{sp:2,nk:2,hd:-9,rs:-36,re:-140,rsi:12,ls:6,le:-30},
- carry:{ls:6,le:-20,rs:-40,re:-102},
- qiyam:{ls:-30,rs:-30,le:-110,re:-104,lsi:42,rsi:42,sp:3,nk:12},
- takbir:{ls:-30,rs:-30,lsz:34,rsz:34,le:-105,re:-105,sp:0,nk:4},
- ruku:{sp:82,ch:6,nk:-34,pz:-.14,ls:-74,rs:-74,le:-10,re:-10,lk:6,rk:6},
- sujood:{py:.28,pz:-.32,lh:-60,rh:-60,lk:150,rk:150,sp:105,ch:10,nk:-5,ls:-108,rs:-108,le:-30,re:-30},
- julus:{py:.21,pz:-.4,lh:-72,rh:-72,lk:160,rk:160,sp:4,nk:8,ls:-28,rs:-28,le:-20,re:-20},
- taslimR:{py:.21,pz:-.4,lh:-72,rh:-72,lk:160,rk:160,sp:4,nk:8,hy:-68,ls:-28,rs:-28,le:-20,re:-20},
- taslimL:{py:.21,pz:-.4,lh:-72,rh:-72,lk:160,rk:160,sp:4,nk:8,hy:68,ls:-28,rs:-28,le:-20,re:-20},
+ teaLift:{sp:12,nk:10,rs:-62,re:-62,ls:6,le:-30,rf:.55},
+ teaPour:{sp:14,nk:20,rs:-62,re:-56,kt:44,ls:6,le:-30,rf:.7},
+ teaSip:{sp:2,nk:2,hd:-9,rs:-36,re:-140,rsi:12,ls:6,le:-30,rf:.55,sm:.2},
+ carry:{ls:6,le:-20,rs:-40,re:-102,rf:.55},
  balconyLean:{sp:26,ch:6,nk:-8,ls:-52,rs:-52,le:-86,re:-86,lsi:6,rsi:6,lh:-4,rh:-4,lk:6,rk:6},
  lookUp:{sp:4,nk:-30,hd:-8,ls:4,rs:4},
  windowLook:{sp:8,ch:2,nk:6,ls:-44,rs:-44,le:-40,re:-40,lsi:10,rsi:10},
- breathe:{sp:-6,ch:-6,nk:-8,ls:2,rs:2,lsz:16,rsz:16,le:-10,re:-10},
- cheer:{ls:-165,rs:-165,lsz:32,rsz:32,le:-8,re:-8,nk:-14,sp:-6,mo:.6},
- cheer2:{ls:-150,rs:-170,lsz:20,rsz:36,le:-30,re:-5,nk:-18,sp:-8,mo:.8,py:.9}
+ breathe:{sp:-6,ch:-6,nk:-8,ls:2,rs:2,lsz:16,rsz:16,le:-10,re:-10,ey:.5},
+ cheer:{ls:-165,rs:-165,lsz:32,rsz:32,le:-8,re:-8,nk:-14,sp:-6,mo:.6,sm:1,bw:.6,lf:1,rf:1},
+ cheer2:{ls:-150,rs:-170,lsz:20,rsz:36,le:-30,re:-5,nk:-18,sp:-8,mo:.8,py:.9,sm:1,bw:.6,lf:1,rf:1},
+ // --- new ---
+ sitScratch:{...TYPE,rs:-150,re:-110,rsi:10,rsz:-10,nk:10,rf:.3,bf:.3,gy:.5},
+ sitLookL:{...TYPE,hy:55,nk:6},sitLookR:{...TYPE,hy:-55,nk:6},
+ sitNeckL:{...TYPE,hz:-22,hy:14,nk:4},sitNeckR:{...TYPE,hz:22,hy:-14,nk:4},
+ sitCrack:{...SIT,sp:8,nk:14,ls:-60,rs:-60,lsi:44,rsi:44,le:-105,re:-105,lf:.9,rf:.9},
+ phoneReach:{...TYPE,sp:16,rs:-42,re:-40,rsi:-6,rf:.2},
+ phoneHold:{...SIT,sp:12,ch:3,nk:28,hd:6,ls:-62,le:-30,lsi:14,rs:-68,re:-112,rsi:20,rf:.8,sm:.15,gy:-.6},
+ phoneEar:{sp:2,nk:4,hz:7,rs:-35,re:-152,rsi:8,rsz:14,rf:.7},
+ standHips:{...HIPS},
+ lookUpHips:{...HIPS,nk:-32,hd:-8,bw:.4},
+ plankUp:{py:.44,sp:68,lh:68,rh:68,ls:-68,rs:-68,le:0,re:0,nk:-30,lf:.1,rf:.1,lhz:3,rhz:3},
+ plankDown:{py:.26,sp:74,lh:74,rh:74,ls:16,rs:16,le:-90,re:-90,nk:-34,lf:.1,rf:.1,bf:.5},
+ markerWrite:{sp:2,nk:6,rs:-96,re:-14,rf:.55,ls:6,le:-30,gy:.3},
+ fistPump:{rs:-118,re:-100,rf:1,sp:-4,nk:-10,sm:1,bw:.4},
+ waveBye:{rs:-150,rsz:25,re:-45,rf:.1,sp:-2,sm:.9,bw:.3},
+ eatBite:{sp:6,nk:6,hd:-6,rs:-36,re:-138,rsi:12,rf:.6,ls:6,le:-30,sm:.3},
+ laptopReach:{sp:24,ch:4,nk:16,rs:-62,re:-25,rf:.2,ls:6,le:-30},
+ lampReach:{sp:20,ch:4,nk:10,rs:-86,re:-28,rf:.5,ls:6,le:-30},
+ bagReach:{sp:38,ch:6,nk:10,rs:-55,re:-15,ls:6,le:-30,rf:.8},
+ carryBook:{ls:-48,rs:-48,lsi:30,rsi:30,le:-95,re:-95,sp:2,nk:16,gy:-.5},
+ bedSit:{py:.63,lh:-84,rh:-84,lk:84,rk:84,lhz:6,rhz:6,sp:8,ch:3,nk:12,ls:-30,rs:-30,le:-55,re:-55,lsi:10,rsi:10,ey:.3},
+ bedRecline:{py:.62,lh:-70,rh:-70,lk:40,rk:40,sp:-48,ch:-4,nk:2,ls:-10,rs:-10,le:-30,re:-30,ey:.6},
+ lieBack:{py:.64,lh:-86,rh:-86,lk:6,rk:6,lhz:5,rhz:5,sp:-86,ch:-2,nk:0,hd:2,ls:12,rs:12,lsz:10,rsz:10,le:-20,re:-20,ey:1,lf:.3,rf:.3,sm:.1}
 };
 for(const k in PO)PO[k]=Rig.full(PO[k]);
-const NODE={deskSeat:[-1.0,-1.15],dA:[-1.0,-.55],center:[-.1,.2],matN:[-.25,.75],teaN:[1.45,.18],c2:[.7,-.7],doorIn:[1.67,-1.75],doorOut:[1.67,-2.6],balc:[1.67,-3.5],winPre:[-1.05,-1.75],winN:[-.85,-2.1]};
-const EDGE=[['deskSeat','dA'],['dA','center'],['center','matN'],['center','teaN'],['center','c2'],['c2','doorIn'],['doorIn','doorOut'],['doorOut','balc'],['teaN','c2'],['deskSeat','winPre'],['winPre','winN']];
+const NODE={deskSeat:[-1.0,-1.15],dA:[-1.0,-.55],center:[-.1,.2],matN:[-.25,.75],teaN:[1.45,.18],c2:[.7,-.7],doorIn:[1.67,-1.75],doorOut:[1.67,-2.6],balc:[1.67,-3.5],winPre:[-1.05,-1.75],winN:[-.85,-2.1],chart:[1.62,-1.0],bedN:[.8,2.95],lampN:[-1.3,-1.85],deskStand:[-1.28,-1.15]};
+const EDGE=[['deskSeat','dA'],['dA','center'],['center','matN'],['center','teaN'],['center','c2'],['c2','doorIn'],['doorIn','doorOut'],['doorOut','balc'],['teaN','c2'],['deskSeat','winPre'],['winPre','winN'],['c2','chart'],['chart','doorIn'],['center','bedN'],['winPre','lampN'],['deskSeat','lampN'],['dA','deskStand'],['deskSeat','deskStand']];
 const ADJ={};EDGE.forEach(([a,b])=>{(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)});
 function route(a,b){if(a===b)return [b];const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of ADJ[n]||[])if(!(m in prev)){prev[m]=n;q.push(m)}}const r=[];let n=b;while(n){r.unshift(n);n=prev[n]}return r.slice(1)}
-let me={c:null,x:-1,z:-1.15,yaw:-90*D,walk:0,ph:0,node:'deskSeat',typing:0,carry:0,seated:true,speed:.95,slouch:0,talk:0,step:0};
+let me={c:null,x:-1,z:-1.15,yaw:-90*D,walk:0,ph:0,node:'deskSeat',typing:0,carry:0,seated:true,speed:.95,slouch:0,talk:0,step:0,chew:0,music:0,gest:0,hidden:false};
 let cur=Rig.full({}),from=cur,to=cur,bt=0,bd=1,DT=.03,T=0;
 function go(name,dur){from=Object.assign({},cur);to=typeof name==='string'?PO[name]:Rig.full(name);bt=0;bd=Math.max(.01,dur);return dur}
 function stepBlend(dt){bt=Math.min(bd,bt+dt);const k=bt/bd,e=k*k*(3-2*k);cur=Rig.lerpPose(from,to,e)}
@@ -716,124 +1074,221 @@ const angd=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*
 const zc=E.canv(64,64),zx=zc.getContext('2d');zx.fillStyle='#cfe0ff';zx.font='800 54px system-ui,sans-serif';zx.textAlign='center';zx.textBaseline='middle';zx.fillText('Z',32,34);const zt=E.tex(zc,{mip:false});
 const zzs=[0,1,2].map(i=>{const m=E.mesh(E.quadZ(.16,.16),E.Mat(0xffffff,{tex:zt,unlit:1,alpha:0,cast:false,cull:false}),0,0,0,S.root);m.ph=i/3;return m});
 let zzOn=0;
+// ---- progress / chart ----
+let hoursDone=0,chartShown=0,totalH=1;
+function setProgress(done,total,instant){hoursDone=done;if(total!==totalH||instant){totalH=total;if(instant)chartShown=done;S.drawChart(totalH,chartShown)}}
+// ---- cinematic aerial camera ----
+let aerialP=1,aerialTo=1,aerialSpeed=1/9;
+function aerial(to,dur,from0){if(from0!==undefined)aerialP=from0;aerialTo=to;aerialSpeed=1/dur}
 // ---- generators ----
-function* walkLeg(p,fy){const target=p;while(true){const dx=p[0]-me.x,dz=p[1]-me.z,d=Math.hypot(dx,dz);if(d<.05)break;const h=Math.atan2(dx,dz),dy=angd(h,me.yaw);me.yaw+=Math.max(-5.5*DT,Math.min(5.5*DT,dy));
+function* tween(dur,fn){let t=0;while(t<dur){t=Math.min(dur,t+DT);fn(t/dur);yield 0}fn(1)}
+function* walkLeg(p,fy){while(true){const dx=p[0]-me.x,dz=p[1]-me.z,d=Math.hypot(dx,dz);if(d<.05)break;const h=Math.atan2(dx,dz),dy=angd(h,me.yaw);me.yaw+=Math.max(-5.5*DT,Math.min(5.5*DT,dy));
   if(Math.abs(dy)<.5){const st=Math.min(d,me.speed*DT);me.x+=Math.sin(me.yaw)*st;me.z+=Math.cos(me.yaw)*st;me.ph+=st*Math.PI*2/1.35;me.walkT=1}else me.walkT=.25;yield 0}
  me.walkT=0;if(fy!==undefined){while(Math.abs(angd(fy,me.yaw))>.04){me.yaw+=Math.max(-5*DT,Math.min(5*DT,-angd(me.yaw,fy)));yield 0}me.yaw=fy}}
 function* walkTo(name,fy){const r=route(me.node,name);me.seated=false;for(let i=0;i<r.length;i++){yield* walkLeg(NODE[r[i]],i===r.length-1?fy:undefined);me.node=r[i]}}
-function* stand_up(){me.typing=0;ST.typing=false;yield go('sitLean',.55);Snd.chair();ST.chairTarget=-.48;yield go('standLean',.6);me.seated=false;yield go('stand',.5)}
+function* turnTo(fy){while(Math.abs(angd(fy,me.yaw))>.04){me.yaw+=Math.max(-4*DT,Math.min(4*DT,-angd(me.yaw,fy)));yield 0}me.yaw=fy}
+function* stand_up(){me.typing=0;ST.typing=false;if(!me.seated){yield go('stand',.4);return}yield go('sitLean',.55);Snd.chair();ST.chairTarget=-.48;yield go('standLean',.6);me.seated=false;yield go('stand',.5)}
 function* sit_down(){me.seated=false;yield* walkTo('deskSeat',-90*D);yield go('standLean',.45);ST.chairTarget=-1.0;Snd.chair();yield go('sitLean',.6);yield go('sitType',.7);me.seated=true;me.typing=1;ST.typing=true}
-function* work(sec){let t=0;shotTimer=0;while(t<sec){const r=Math.random();
-  if(r<.55||t===0){yield go('sitType',.9);me.typing=1;ST.typing=true;const d=rnd(8,16);yield d;t+=d}
-  else if(r<.75){me.typing=0;ST.typing=false;yield go('sitThink',1);const d=rnd(4,8);yield d;t+=d+1}
-  else if(r<.9){me.typing=0;ST.typing=false;me.c.book.vis=true;yield go('sitRead',1);Snd.page();yield rnd(5,8);Snd.page();yield rnd(3,5);me.c.book.vis=false;t+=11}
+function Say2(cat){const l=Lines.pick(cat);if(l)Say(l.en,l.ar,l.emo);return l}
+function* sayWait(cat){const l=Lines.pick(cat);if(l){yield Say(l.en,l.ar,l.emo)}else yield 0}
+function* work(sec){let t=0;shotTimer=0;const sc=Lines.scen;const pRead=(sc==='study'||sc==='memorize')?.3:sc==='work'?.12:.2;
+ while(t<sec){const r=Math.random();
+  if(r<.5||t===0){yield go('sitType',.9);me.typing=1;ST.typing=true;const d=rnd(7,14);yield d;t+=d;{const q=Math.random();if(q<.42)Say2('focus');else if(q<.52)Say2('rain')}}
+  else if(r<.5+.2){me.typing=0;ST.typing=false;yield go('sitThink',1);Snd.mm();if(Math.random()<.65)Say2('think');const d=rnd(4,8);yield d;t+=d+1;if(Math.random()<.3)Say2('focus')}
+  else if(r<.7+pRead){me.typing=0;ST.typing=false;me.c.book.vis=true;yield go('sitRead',1);Snd.page();yield rnd(5,8);Snd.page();yield rnd(3,5);me.c.book.vis=false;t+=11}
   else{me.typing=0;ST.typing=false;yield go('sitSip',1.1);Snd.sip();yield 2.4;yield go('sitType',.9);t+=4}}
  me.typing=1;ST.typing=true}
-function* sayWait(cat,extra){const l=Lines.pick(cat,extra);if(l){yield Say(l[2],l[3])}else yield 0}
-function* doTired(){me.typing=0;ST.typing=false;yield go('sitDroop',1.6);yield 2;yield go('sitRub',1.2);yield 3;yield go('sitTired',1.5);Say2('tired');yield 5;yield go('sitType',1.2);me.typing=1;ST.typing=true}
+function* fidget(){me.typing=0;ST.typing=false;const k=pick(['scratch','look','neck','crack']);
+ if(k==='scratch'){yield go('sitScratch',.8);yield rnd(1.6,2.6)}
+ else if(k==='look'){yield go('sitLookL',.9);yield 1.3;yield go('sitLookR',1);yield 1.3}
+ else if(k==='neck'){yield go('sitNeckL',.9);yield 1.2;yield go('sitNeckR',1.1);yield 1.2}
+ else{yield go('sitCrack',.7);Snd.pick();yield 1.6}
+ if(Math.random()<.5){Snd.mm();Say2('fidget')}yield go('sitType',.9);me.typing=1;ST.typing=true;yield rnd(3,5)}
+function* doTired(){me.typing=0;ST.typing=false;yield go('sitDroop',1.6);yield 2;yield go('sitRub',1.2);yield 3;yield go('sitTired',1.5);Snd.sigh();Say2('tired');yield 5;yield go('sitType',1.2);me.typing=1;ST.typing=true}
 function* doSeatStretch(){me.typing=0;ST.typing=false;yield go('sitStretch',1.5);Snd.yawn();yield 3.5;Say2('stretch');yield go('sitType',1.2);me.typing=1;ST.typing=true}
-function* nodOff(){me.typing=0;ST.typing=false;setShot('desk');yield go('sitDroop',2);yield go('sitTired',2);yield go('sitSleep',3.2);zzOn=1;Snd.snore();yield rnd(7,11);zzOn=0;Snd.bump();ST.chairBump=1;shake=.5;yield go('startle',.12);yield .9;Say2('wake');yield 1.6;yield go('sitType',1);me.typing=1;ST.typing=true}
-function* standStretch(){yield* stand_up();yield* walkTo('center',0.4);setShot('follow');yield go('stretchUp',1.8);Snd.yawn();yield 3.2;Say2('stretch');yield go('backHands',1.2);yield 3;yield go('neckL',1);yield 1.4;yield go('neckR',1.2);yield 1.4;yield go('stand',.8);yield* sit_down()}
-function* tea(){yield* stand_up();setShot('follow');yield* walkTo('teaN',90*D);setShot('tea');
+function* slapFace(){for(let i=0;i<3;i++){yield go('sitTired',.25);yield go({...PO.sitTired,le:-142,re:-142,bf:.8,mo:.2},.12);Snd.slap();yield .25}yield go('sitType',.8)}
+function* nodOff(){me.typing=0;ST.typing=false;setShot('desk');yield go('sitDroop',2);yield go('sitTired',2);yield go('sitSleep',3.2);zzOn=1;Snd.snore();yield rnd(7,11);zzOn=0;Snd.bump();shake=.5;yield go('startle',.12);yield .9;Say2('wake');yield 1.6;yield* slapFace();Say2('slap');yield 2.4;me.typing=1;ST.typing=true}
+function* standStretch(){yield* stand_up();yield* walkTo('center',0.4);followShot();yield go('stretchUp',1.8);Snd.yawn();yield 3.2;Say2('stretch');yield go('backHands',1.2);yield 3;yield go('neckL',1);yield 1.4;yield go('neckR',1.2);yield 1.4;yield go('stand',.8);yield* sit_down()}
+function* tea(cat){cat=cat||'tea';yield* stand_up();followShot();yield* walkTo('teaN',90*D);setShot('tea');
  yield go('teaReach',.9);yield .2;S.kettle.vis=false;me.c.kt.vis=true;Snd.pick();yield go('teaLift',.8);yield go('teaPour',.9);Snd.kettle();S.steamK=1;yield 3.4;S.steamK=0;
  yield go('teaLift',.7);yield go('teaReach',.8);me.c.kt.vis=false;S.kettle.vis=true;Snd.pick();yield .3;
- S.tcup.vis=false;me.c.cup.vis=true;yield go('teaLift',.7);yield go('teaSip',1);Snd.sip();Say2('tea');yield 2.8;
+ S.tcup.vis=false;me.c.cup.vis=true;yield go('teaLift',.7);yield go('teaSip',1);Snd.sip();Say2(cat);yield 2.8;
  me.carry=1;yield go('carry',.7);yield* walkTo('deskSeat',-90*D);me.carry=0;yield* sit_down2();me.c.cup.vis=false;S.tcup.vis=true}
 function* sit_down2(){yield go('standLean',.45);ST.chairTarget=-1.0;Snd.chair();yield go('sitLean',.6);yield go('sitSip',.7);Snd.sip();yield 1.6;me.seated=true;yield go('sitType',.8);me.typing=1;ST.typing=true}
-function* pray(){yield* stand_up();setShot('follow');yield* walkTo('matN',90*D);setShot('mat');yield go('stand',.6);yield 1.2;Snd.pick();
- yield go('takbir',1);yield .8;yield go('qiyam',.9);yield 4;
- for(let r=1;r<=2;r++){yield go('ruku',1.5);yield 3;yield go('qiyam',1.3);yield 1.2;yield go('sujood',1.7);yield 3.2;yield go('julus',1.4);yield 1.6;yield go('sujood',1.4);yield 3.2;
-  if(r===1){yield go('qiyam',1.8);yield 3}}
- yield go('julus',1.5);yield 4;yield go('taslimR',.9);yield 1.1;yield go('taslimL',1);yield 1.3;yield go('julus',.8);yield 1.5;
- yield go('qiyam',1.8);yield 1;Say2('prayer');yield 2;yield* sit_down()}
-function* balcony(){yield* stand_up();setShot('follow');yield* walkTo('doorIn');ST.doorTarget=1.7;Snd.door();yield 1.2;yield* walkTo('doorOut');setShot('balc');yield* walkTo('balc',180*D);
- yield go('balconyLean',1.4);Snd.thunderSoon();yield 4;yield go('lookUp',1.6);yield 3.5;Say2('balcony');yield 2.4;yield go('balconyLean',1.4);yield 4;yield go('breathe',1.5);yield 3.5;
+function* eat(){S.food.vis=true;yield* stand_up();followShot();yield* walkTo('teaN',90*D);setShot('tea');
+ yield go('teaReach',.9);Snd.pick();S.food.vis=false;me.c.food.vis=true;yield go('eatBite',.9);Say2('eat');
+ for(let i=0;i<3;i++){me.chew=1;Snd.munch();yield 1.2;Snd.munch();yield 1;me.chew=0;if(i<2){yield go('teaLift',.5);yield .3;yield go('eatBite',.6)}}
+ me.c.food.vis=false;yield go('stand',.6);yield .4;yield* sit_down()}
+function* phone(){me.typing=0;ST.typing=false;yield go('phoneReach',.8);S.phone.vis=false;me.c.phone.vis=true;Snd.pick();yield go('phoneHold',.9);Snd.buzz();Say2('phone');yield 2.5;
+ yield go({...PO.phoneHold,gy:-.8,sm:.3},.5);Snd.notify();yield rnd(4,7);yield go({...PO.phoneHold,sm:-.2,bf:.5},.6);Snd.sigh();yield 1.2;Say2('phone');yield 2.6;
+ yield go('phoneReach',.8);S.phone.vis=true;me.c.phone.vis=false;Snd.pick();yield go('sitType',.9);me.typing=1;ST.typing=true;yield .5;Say2('push');yield 2}
+function* call(){yield* stand_up();followShot();yield* walkTo('winN',180*D);setShot('win');S.phone.vis=false;me.c.phone.vis=true;Snd.pick();yield go('phoneEar',1);Snd.buzz();me.gest=1;
+ const CS=pick([["ألو؟ أيوه يا ماما.","لا أنا كويس، أكلت.","حاضر هنام بدري... حاضر.","ماشي، مع السلامة."],["ألو؟ أيوه يا ماما، صاحي.","لأ مش هنزل النهارده، عندي شغل.","لأ مش جعان، أكلت.","طيب. سلام يا ماما."],["ألو؟ أيوه يا عم... لأ مش فاضي.","لأ مش هنزل، أنا قافل على نفسي.","بعدين، لما أخلص هكلمك.","ماشي، سلام."]]);
+ for(let i=0;i<CS.length;i++){Say(CS[i],CS[i],'normal');yield rnd(3.2,4.2);yield go({...PO.phoneEar,hz:i%2?3:11},.5);yield rnd(1.4,2.2)}
+ me.gest=0;S.phone.vis=true;me.c.phone.vis=false;Snd.pick();yield go('stand',.8);yield* sit_down()}
+function* clockCheck(){yield* stand_up();followShot();yield* walkTo('center',166*D);yield go('lookUpHips',1);showClock(7);yield 1.6;Snd.sigh();Say2('clock');yield 3.5;yield go('standHips',1);yield 1.2;yield* sit_down()}
+function* pace(){yield* stand_up();followShot();me.c.book.vis=true;yield go('carryBook',.8);yield* walkTo('center',0);Say2('pace');yield* walkTo('c2',90*D);yield 1.2;Say2('pace');yield* walkTo('center',-90*D);yield* walkTo('matN',0);yield 1.5;Say2('pace');yield* walkTo('center',90*D);me.c.book.vis=false;yield go('stand',.6);yield* sit_down()}
+function* music(){me.typing=0;ST.typing=false;yield go('sitType',.6);me.c.phones.vis=true;Snd.pick();me.music=1;me.typing=1;ST.typing=true;Say2('music');yield rnd(22,34);me.music=0;me.c.phones.vis=false;Snd.pick();yield 1}
+function* pushups(){yield* stand_up();followShot();yield* walkTo('matN',90*D);setShot('mat');Say2('pushup');yield go('stand',.6);yield .8;
+ yield go('plankUp',1.6);yield .5;const n=8;for(let i=0;i<n;i++){yield go('plankDown',.75);Snd.grunt();yield go('plankUp',.7);if(i===3)Say('أربعة! كمّل!','أربعة! كمّل!','push');if(i===n-2)Say2('pushup')}
+ yield go('plankUp',.3);yield go('standLean',1.3);yield go('stand',.8);Snd.sigh();yield 1.4;Say2('pushup');yield* sit_down()}
+function* markChart(){yield* stand_up();followShot();yield* walkTo('chart',90*D);setShot('chart');me.c.marker.vis=true;yield go('markerWrite',.9);Snd.marker();
+ S.drawChart(totalH,hoursDone);chartShown=hoursDone;yield 1.6;Say2('chart');yield go('fistPump',.5);yield 1.6;me.c.marker.vis=false;yield go('stand',.7);yield* sit_down()}
+function* balcony(){yield* stand_up();setShot('follow');Say2('balcony0');yield* walkTo('doorIn');ST.doorTarget=1.7;Snd.door();yield 1.2;yield* walkTo('doorOut');setShot('balc');yield* walkTo('balc',180*D);
+ yield go('balconyLean',1.4);Snd.thunderSoon();Say2('balcony');yield 4.6;
+ setShot('streetUp');yield go('lookUp',1.6);yield 3.4;Say2('street');yield 4.2;
+ setShot('balcDown');yield go('balconyLean',1.4);yield 3;Say2('street');yield 4.4;
+ setShot('balc');yield go('breathe',1.5);Say2('balcony');yield 4.2;
  me.node='balc';setShot('follow');yield* walkTo('doorIn',0);ST.doorTarget=0;Snd.door();yield .8;yield* sit_down()}
-function* windowLook(){yield* stand_up();setShot('follow');yield* walkTo('winN',180*D);setShot('win');yield go('windowLook',1.3);yield 3;Say2('window');yield 2.6;yield go('armsCross',1.2);yield 4;yield* sit_down()}
-function* intro(){me.typing=0;yield 1.2;yield go('sitType',1.2);Snd.page();me.typing=1;ST.typing=true;Say2('start');yield 4;yield* work(22)}
-function* finish(){me.typing=0;ST.typing=false;shotLock=true;setShot('follow');yield* stand_up();yield* walkTo('center',0);setShot('cheerShot');Snd.pick();yield go('cheer',.8);Say2('finish');
- for(let i=0;i<60;i++){yield go(i%2?'cheer':'cheer2',.8);yield .6}}
+function* windowLook(){yield* stand_up();followShot();yield* walkTo('winN',180*D);setShot('win');yield go('windowLook',1.3);yield 3;Say2(Math.random()<.3?'cold':'window');yield 2.6;yield go('armsCross',1.2);yield 4;yield* sit_down()}
+// ---- opening & endings ----
+function* intro(){me.typing=1;ST.typing=true;while(aerialP<.86)yield 0;yield go('sitType',.8);Snd.page();Say2('start');yield 4.5;yield* work(22)}
+function* cheerBlock(){setShotF('cheerShot');Snd.pick();yield go('cheer',.8);Say2('finish');for(let i=0;i<5;i++){yield go(i%2?'cheer':'cheer2',.7);yield .5}yield go('stand',.6)}
+function* closeLaptop(){yield* walkTo('deskStand',-90*D);yield go('laptopReach',.8);yield .3;yield* tween(.8,k=>{S.lid.rot[2]=.3-1.8*k});Snd.pick();yield go('stand',.7)}
+function* lampOff(){yield* walkTo('lampN',-90*D);yield go('lampReach',.9);yield .3;Snd.sw();ST.lamp=0;yield .8;yield go('stand',.7)}
+function* endSleep(){
+ setShotF('follow');yield* stand_up();yield* walkTo('center',0);yield* cheerBlock();
+ yield* closeLaptop();Say2('bed');yield 3.4;yield* lampOff();ST.night=1;
+ setShotF('follow');yield* walkTo('bedN',-90*D);yield go('stand',.4);
+ // sit on the bed edge (walk backwards onto it)
+ setShotF('bed');const x0=me.x;yield go('bedSit',.9);yield* tween(.9,k=>{me.x=x0+(1.2-x0)*k});Say2('bed');yield 3.2;
+ // lie down: rotate to lie along the bed
+ Snd.rustle();const y0=me.yaw,xx=me.x,zz=me.z;yield go('bedRecline',.8);
+ yield* tween(1.8,k=>{const e=k*k*(3-2*k);me.x=xx+(1.6-xx)*e;me.z=zz+(2.95-zz)*e;me.yaw=y0+(0-y0)*e;if(k>.4)S.setBlanket(0)});
+ yield go('lieBack',1.4);Snd.rustle();yield* tween(1.6,k=>S.setBlanket(k));
+ Say('تصبح على خير يا أوضة...','تصبح على خير يا أوضة...','tired');yield 3.6;zzOn=1;
+ // pull the camera back up over the house, lights out
+ yield 4;aerial(0,11);
+ for(;;){Snd.snore();yield 5}}
+function* endLeave(){
+ setShotF('follow');yield* stand_up();yield* walkTo('center',0);yield* cheerBlock();
+ yield* closeLaptop();Say2('leave');yield 3.2;yield* lampOff();
+ yield* walkTo('doorIn',137*D);yield go('bagReach',.9);yield .4;Snd.zip();S.bag.vis=false;me.c.bag.vis=true;yield go('stand',.7);yield .6;
+ setShotF('door');ST.doorTarget=1.7;Snd.door();yield 1.2;yield* walkTo('doorOut',0);
+ yield* turnTo(0);yield go('waveBye',.7);Say2('leave');yield 2.4;yield go('stand',.5);
+ yield* turnTo(180*D);yield* walkLeg([1.67,-3.1]);ST.doorTarget=0;Snd.door();yield 1.4;me.hidden=true;Snd.lock();ST.night=0;
+ yield 3.5;aerial(0,11);
+ for(;;){yield 5}}
+// instant end states (page reopened long after the timer ended)
+function instantEnd(mode){gen=null;shotLock=true;ST.lamp=0;S.lid.rot[2]=-1.5;
+ if(mode==='sleep'){ST.night=1;me.x=1.6;me.z=2.95;me.yaw=0;me.seated=false;cur=PO.lieBack;from=cur;to=cur;bt=bd;S.setBlanket(1);zzOn=1;setShotF('bed');gen=(function*(){for(;;){Snd.snore();yield 5}})()}
+ else{me.hidden=true;S.bag.vis=false;setShotF('wide');gen=(function*(){for(;;)yield 5})()}}
 // ---- scheduler ----
-const cd={tea:0,pray:0,balc:0,win:0,sleep:0,stretch:0,tired:0};const last={};let blockName='';let gen=null,wait=0,mode='preview';
-let fatigue=0,elapsedH=0,hasFirst=false;
-const PRAYER_H=[5.3,11.95,14.8,17.0,18.4];
-function weights(){const f=fatigue,hr=new Date().getHours()+new Date().getMinutes()/60;let pb=0;for(const p of PRAYER_H)if(hr>=p&&hr<p+.7)pb=1;
- return [['work',4,()=>work(rnd(20,38))],['tired',cd.tired<=0?.6+3*f:0,function*(){yield* doTired()}],['seatStretch',cd.stretch<=0?1+2*f:0,function*(){yield* doSeatStretch()}],
-  ['sleep',(cd.sleep<=0&&f>.2)?.5+4.5*f:0,function*(){yield* nodOff()}],['standStretch',cd.stretch<=0?1.2+f:0,function*(){yield* standStretch()}],
-  ['tea',cd.tea<=0?1.8:0,function*(){yield* tea()}],['pray',cd.pray<=0?(.9+pb*6):0,function*(){yield* pray()}],['balcony',cd.balc<=0?1.3:0,function*(){yield* balcony()}],['window',cd.win<=0?.8:0,function*(){yield* windowLook()}]]}
-function chooseNext(){const w=weights().filter(x=>x[1]>0&&x[0]!==blockName);let s=0;w.forEach(x=>s+=x[1]);let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0){return x}}return w[0]}
-function startBlock(){const x=chooseNext();blockName=x[0];const c={tea:300,pray:420,balcony:360,window:240,sleep:170,standStretch:150,seatStretch:90,tired:100};
- const key={tea:'tea',pray:'pray',balcony:'balc',window:'win',sleep:'sleep',standStretch:'stretch',seatStretch:'stretch',tired:'tired'}[x[0]];if(key)cd[key]=c[x[0]]*(1+Math.random()*.3);
- gen=(function*(){yield* x[2]();if(blockName!=='work'){yield* work(rnd(14,24))}})();wait=0}
-function Say2(cat){const l=Lines.pick(cat);if(l)Say(l[2],l[3])}
+const cd={tea:0,water:0,balc:0,win:0,sleep:0,stretch:0,tired:0,eat:0,phone:0,call:0,clock:0,push:0,chart:0,pace:0,music:0};
+let blockName='',gen=null,wait=0,mode='preview',fatigue=0,elapsedH=0;
+function weights(){const f=fatigue,hr=new Date().getHours()+new Date().getMinutes()/60;let meal=0;[[7,9.5],[13,15.5],[19,21.5]].forEach(([a,b])=>{if(hr>=a&&hr<b)meal=1});
+ const chartDue=hoursDone>chartShown&&elapsedH>=.4;const sc=Lines.scen;
+ return [['work',3.2,()=>work(rnd(18,34))],['fidget',2.4,fidget],
+  ['tired',cd.tired<=0?.6+3*f:0,doTired],['seatStretch',cd.stretch<=0?1+2*f:0,doSeatStretch],
+  ['sleep',(cd.sleep<=0&&f>.2)?.5+4.5*f:0,nodOff],['standStretch',cd.stretch<=0?1.2+f:0,standStretch],
+  ['tea',cd.tea<=0?1.6:0,tea],['eat',cd.eat<=0?(.4+meal*3.6):0,eat],['water',cd.water<=0?(.8+f*.9):0,()=>tea('water')],
+  ['balcony',cd.balc<=0?1.2:0,balcony],['window',cd.win<=0?.8:0,windowLook],
+  ['phone',cd.phone<=0?.8+f*1.4:0,phone],['call',cd.call<=0?.45:0,call],['clock',cd.clock<=0?.7+f*.8:0,clockCheck],
+  ['pushup',cd.push<=0?.4+f*1.3:0,pushups],['chart',(chartDue&&cd.chart<=0)?6:0,markChart],
+  ['pace',cd.pace<=0?((sc==='study'||sc==='memorize')?1.4:.4):0,pace],['music',cd.music<=0?.8:0,music]]}
+const CDKEY={tea:['tea',300],eat:['eat',700],water:['water',260],balcony:['balc',360],window:['win',240],sleep:['sleep',170],standStretch:['stretch',150],seatStretch:['stretch',90],tired:['tired',100],phone:['phone',320],call:['call',900],clockCheck:['clock',260],pushup:['push',520],chart:['chart',90],pace:['pace',420],music:['music',480]};
+function chooseNext(){const w=weights().filter(x=>x[1]>0&&x[0]!==blockName);let s=0;w.forEach(x=>s+=x[1]);let r=Math.random()*s;for(const x of w){r-=x[1];if(r<=0)return x}return w[0]}
+function startBlock(){const x=chooseNext();blockName=x[0];const k=CDKEY[x[0]];if(k)cd[k[0]]=k[1]*(1+Math.random()*.3);
+ gen=(function*(){yield* x[2]();if(blockName!=='work'&&blockName!=='fidget'){yield* work(rnd(12,22))}})();wait=0}
 // ---- camera ----
 const SH={wide:{tg:[.1,1.25,-.3],az:0,pt:16,w:4.7},wideL:{tg:[-.3,1.2,-.5],az:-26,pt:14,w:4.2},wideR:{tg:[.2,1.2,-.4],az:28,pt:15,w:4.2},
  desk:{tg:[-1.4,1.0,-1.15],az:78,pt:10,w:2.3},deskF:{tg:[-1.4,1.0,-1.15],az:38,pt:8,w:2.0},deskHi:{tg:[-1.4,1.0,-1.15],az:55,pt:30,w:2.3},deskB:{tg:[-1.4,1.0,-1.15],az:100,pt:8,w:2.4},
  clock:{tg:[.6,1.9,-2.6],az:0,pt:4,w:1.7},mat:{tg:[0,.5,.75],az:10,pt:20,w:2.4},tea:{tg:[1.75,1.0,.2],az:-55,pt:10,w:1.9},
  balc:{tg:[1.6,1.15,-3.2],az:5,pt:8,w:2.3},win:{tg:[-.85,1.3,-2.3],az:0,pt:5,w:2.1},follow:{tg:'me',az:22,pt:12,w:2.1},cheerShot:{tg:'me',az:10,pt:8,w:2.2},
- orbit:{tg:[0,.15,-.5],az:0,pt:15,w:4.3}};
-const SEATSHOTS=['desk','deskF','wide','deskHi','wideL','deskB','wideR','desk'];
+ chart:{tg:[1.9,1.3,-1.0],az:-62,pt:8,w:2.2},door:{tg:[1.6,1.1,-2.3],az:-35,pt:8,w:2.7},bed:{tg:[1.5,.65,2.8],az:-72,pt:26,w:3.9},
+ orbit:{tg:[0,.15,-.5],az:0,pt:15,w:4.3},
+ top:{tg:[.1,.4,.3],az:18,pt:74,w:5.8},topDesk:{tg:[-1.0,.7,-1.1],az:40,pt:64,w:3.4},hiWide:{tg:'me',az:-32,pt:42,w:4.6},
+ streetUp:{tg:'me',cp:[1.9,-4.0,-6.8],az:0,pt:0,w:2,out:1},balcDown:{tg:[1.2,-5.0,-8.2],cp:[1.9,3.3,-3.0],az:0,pt:0,w:2,out:1},
+ deskFr:{tg:[-1.25,1.0,-1.15],az:-70,pt:8,w:1.9},deskFr2:{tg:[-1.25,1.05,-1.15],az:-40,pt:6,w:1.6},deskFr3:{tg:[-1.2,1.0,-1.15],az:-100,pt:14,w:2.4}};
+const SEATSHOTS=['deskFr','desk','top','deskFr2','wide','deskF','topDesk','deskFr3','wideL','hiWide','deskHi','deskFr','wideR'];
+function followShot(){setShot(Math.random()<.4?(Math.random()<.5?'top':'hiWide'):'follow')}
 let shot=SH.orbit,shotName='orbit',shotTimer=0,shotLock=false,cs=null,shake=0,clockUntil=0;
-function setShot(n){if(shotLock&&n!=='follow'&&n!=='cheerShot')return;shotName=n;shot=SH[n]||SH.wide;shotTimer=rnd(9,15)}
+function setShot(n){if(shotLock)return;shotName=n;shot=SH[n]||SH.wide;shotTimer=rnd(9,15)}
+function setShotF(n){shotName=n;shot=SH[n]||SH.wide;shotTimer=999;shotLock=true;if(n==='follow'||n==='cheerShot')return}
 function showClock(sec){clockUntil=T+sec}
-function camUpdate(dt,t){let g=shot;if(clockUntil>T)g=SH.clock;
+const lerp=(a,b,k)=>a+(b-a)*k;
+function camUpdate(dt,t){E.cam.far=aerialP<1?500:(cs&&cs.cw>.02?220:60);let g=shot;if(clockUntil>T&&!shotLock)g=SH.clock;
  let tg=g.tg==='me'?[me.x,.95,me.z]:g.tg;
- if(!cs){cs={tg:tg.slice(),az:g.az,pt:g.pt,w:g.w}}
- const k=1-Math.exp(-dt*2.0);for(let i=0;i<3;i++)cs.tg[i]+=(tg[i]-cs.tg[i])*k;cs.az+=(g.az-cs.az)*k;cs.pt+=(g.pt-cs.pt)*k;cs.w+=(g.w-cs.w)*k;
+ if(!cs){cs={tg:tg.slice(),az:g.az,pt:g.pt,w:g.w,cw:0,cp:null}}
+ const k=1-Math.exp(-dt*2.0);for(let i=0;i<3;i++)cs.tg[i]+=(tg[i]-cs.tg[i])*k;
+ if(!g.cp){cs.az+=(g.az-cs.az)*k;cs.pt+=(g.pt-cs.pt)*k;cs.w+=(g.w-cs.w)*k}
+ cs.cw+=((g.cp?1:0)-cs.cw)*k*.9;if(g.cp){if(!cs.cp)cs.cp=E.cam.pos.slice();for(let i=0;i<3;i++)cs.cp[i]+=(g.cp[i]-cs.cp[i])*k}
  const asp=E.W/E.H,fv=E.cam.fov;let d=(cs.w/2)/(Math.tan(fv/2)*Math.min(asp,1.5));d=Math.max(d,1.8);
  let az=cs.az*D+(mode==='preview'?Math.sin(t*.12)*.32:Math.sin(t*.17)*.025),pt=cs.pt*D+Math.sin(t*.23)*.012;
  if(shake>0){shake=Math.max(0,shake-dt*1.2)}
  const sx=shake*Math.sin(t*61)*.03,sy=shake*Math.cos(t*47)*.03;
- const tx=cs.tg[0]+sx,ty=cs.tg[1]+sy,tz=cs.tg[2];
- E.cam.pos=[tx+Math.sin(az)*Math.cos(pt)*d,ty+Math.sin(pt)*d,tz+Math.cos(az)*Math.cos(pt)*d];E.cam.tgt=[tx,ty+.0,tz]}
+ let tx=cs.tg[0]+sx,ty=cs.tg[1]+sy,tz=cs.tg[2];
+ if(aerialP<1){const e0=aerialP,e=e0*e0*(3-2*e0);const A={tx:0,ty:0,tz:1.4,az:.55,pt:79*D,d:Math.max(150,d*14)};
+  tx=lerp(A.tx,tx,e);ty=lerp(A.ty,ty,e);tz=lerp(A.tz,tz,e);az=lerp(A.az,az,e);pt=lerp(A.pt,pt,e);d=A.d*Math.pow(d/A.d,e)}
+ let pos=[tx+Math.sin(az)*Math.cos(pt)*d,ty+Math.sin(pt)*d,tz+Math.cos(az)*Math.cos(pt)*d];
+ if(cs.cw>.001&&aerialP>=1&&cs.cp){const e=cs.cw*cs.cw*(3-2*cs.cw);pos=pos.map((v,i)=>v+(cs.cp[i]-v)*e)}
+ S.setOutside(cs.cw>.02&&aerialP>=1);
+ E.cam.pos=pos;E.cam.tgt=[tx,ty,tz]}
 // ---- per-frame ----
-let blinkT=2,speaking=0;
+let blinkT=2,speaking=0,emoNow='neutral';
+const face={sm:0,bf:0,bw:0,ey:0};
+const EMOF={neutral:{sm:.12,bf:0,bw:0,ey:0},normal:{sm:.15,bf:0,bw:.1,ey:0},tired:{sm:-.35,bf:.25,bw:-.2,ey:.45},push:{sm:-.1,bf:.85,bw:0,ey:0},shout:{sm:-.2,bf:.7,bw:.9,ey:0},calm:{sm:.35,bf:0,bw:.1,ey:.1},joy:{sm:1,bf:0,bw:.5,ey:0},mutter:{sm:0,bf:.35,bw:0,ey:.1}};
 function setSpeaking(v){speaking=v}
+function setEmotion(e){emoNow=e||'neutral'}
 function update(dt,t){DT=dt;T=t;const c=me.c;
  for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);
- // generator
+ if(aerialP!==aerialTo){const s=aerialTo>aerialP?1:-1;aerialP+=s*aerialSpeed*dt;if((s>0&&aerialP>aerialTo)||(s<0&&aerialP<aerialTo))aerialP=aerialTo}
+ S.setAerial(aerialP);
  if(mode==='run'||mode==='win'||mode==='preview'){
   if(!gen&&mode==='run'){startBlock()}
   if(gen){wait-=dt;let g=0;while(wait<=0&&g++<8){const r=gen.next();if(r.done){gen=null;break}wait=(typeof r.value==='number')?r.value:0;if(wait===0)break}}}
  stepBlend(dt);
- // layers
  const o=Object.assign({},cur);
  const wk=me.walkT||0;me.walk+=(wk-me.walk)*Math.min(1,dt*7);
  if(me.walk>.01){const w=me.walk,p=me.ph;const L=(a,b)=>a+(b-a)*w;
   o.lh=L(o.lh,-26*Math.sin(p));o.rh=L(o.rh,26*Math.sin(p));o.lk=L(o.lk,4+38*Math.max(0,Math.cos(p)));o.rk=L(o.rk,4+38*Math.max(0,-Math.cos(p)));
-  o.la=L(o.la,0);o.ra=L(o.ra,0);o.ls=L(o.ls,4+20*Math.sin(p));o.le=L(o.le,-16);
-  const carryArm=me.carry;o.rs=carryArm?L(o.rs,-40):L(o.rs,4-20*Math.sin(p));o.re=carryArm?L(o.re,-102):L(o.re,-16);
+  o.la=L(o.la,0);o.ra=L(o.ra,0);o.ls=me.c.book.vis?L(o.ls,-48):L(o.ls,4+20*Math.sin(p));o.le=me.c.book.vis?L(o.le,-95):L(o.le,-16);
+  const hold=me.carry||me.c.phone.vis||me.c.book.vis;o.rs=hold?L(o.rs,me.c.book.vis?-48:-40):L(o.rs,4-20*Math.sin(p));o.re=hold?L(o.re,me.c.book.vis?-95:-102):L(o.re,-16);
   o.py-=.022*Math.abs(Math.cos(p))*w;o.sp+=3*w;
   const sn=Math.floor(p/Math.PI);if(sn!==me.step){me.step=sn;Snd.step()}}
  else if(me.carry){o.rs=-40;o.re=-102}
- if(me.typing>.5){o.ls+=Math.sin(t*14)*2.2;o.rs+=Math.sin(t*11+1)*2.2;o.le+=Math.sin(t*17)*3;o.re+=Math.sin(t*13+2)*3;o.hd+=Math.sin(t*.5)*1.6;o.hy+=Math.sin(t*.31)*3}
+ if(me.typing>.5){o.ls+=Math.sin(t*14)*2.2;o.rs+=Math.sin(t*11+1)*2.2;o.le+=Math.sin(t*17)*3;o.re+=Math.sin(t*13+2)*3;o.hd+=Math.sin(t*.5)*1.6;o.hy+=Math.sin(t*.31)*3;o.lf+=Math.sin(t*19)*.15;o.rf+=Math.sin(t*16+1)*.15}
+ if(me.music>.5){o.hd+=Math.sin(t*5.2)*4;o.nk+=Math.sin(t*2.6)*2.5;o.hz+=Math.sin(t*2.6)*3}
  if(me.seated&&me.slouch>0){o.sp+=me.slouch*10;o.nk+=me.slouch*8}
- // speaking
- if(speaking>0){c.talk=(.18+.22*Math.abs(Math.sin(t*16)))*Math.min(1,speaking);o.hy+=Math.sin(t*1.3)*4}else c.talk=0;
- // blink
+ // speaking: lips, head nods, hand gestures, brows
+ if(speaking>0){const env=Math.abs(Math.sin(t*11))*.6+Math.abs(Math.sin(t*7.3+1))*.4;c.talk=(.1+.34*env)*Math.min(1,speaking);o.hy+=Math.sin(t*1.3)*4;o.hd+=Math.sin(t*4.6)*2.4;o.bw+=.25*Math.abs(Math.sin(t*2.2));
+  if(me.typing<.5&&!me.carry&&!me.c.phone.vis&&!me.c.book.vis&&!me.c.cup.vis&&!me.c.kt.vis&&!me.c.food.vis&&me.seated===false&&Math.abs(o.ls-4)<14){o.ls+=-22*Math.abs(Math.sin(t*2.6));o.le+=-26*Math.abs(Math.sin(t*2.6+.4));o.rs+=-16*Math.abs(Math.sin(t*2.1+1));o.re+=-20*Math.abs(Math.sin(t*2.1+1.2))}}
+ else c.talk=0;
+ if(me.gest){o.ls=-40+Math.sin(t*3)*14;o.le=-80+Math.sin(t*3.4)*18;o.lf=.4}
+ if(me.chew){o.mo+=.14+.16*Math.abs(Math.sin(t*9));o.hd+=Math.sin(t*9)*1.2}
+ // expression layer
+ const ft=EMOF[(speaking>0||emoNow!=='neutral')?emoNow:'neutral']||EMOF.neutral;for(const k in face)face[k]+=(ft[k]-face[k])*Math.min(1,dt*6);
+ o.sm+=face.sm-.3*fatigue;o.bf+=face.bf+.15*fatigue;o.bw+=face.bw;o.ey=Math.min(.9,o.ey+face.ey+.22*fatigue);
+ if(me.walk<.1){o.gx+=Math.sin(t*.4)*.35;if(me.typing>.5)o.gy-=.35}
  blinkT-=dt;if(blinkT<=0){c.blink=.001;blinkT=rnd(2,5)}if(c.blink>0){c.blink+=dt*7;if(c.blink>=1)c.blink=0}
- c.breathe=1;
+ c.breathe=1;c.fat=fatigue;c.root.vis=!me.hidden;
+ if(c.phone.vis)c.phScr.mat.bright=.7+.12*Math.sin(t*3);
  c.root.pos[0]=me.x;c.root.pos[2]=me.z;c.root.rot[1]=me.yaw;
  Rig.apply(c,o,t);
- // chair & misc
- const S0=S.chair;S0.pos[0]+=(ST.chairTarget-S0.pos[0])*Math.min(1,dt*3.5);if(ST.chairBump){S0.pos[0]-=.0;ST.chairBump=0}
- // zzz
- zzs.forEach((m,i)=>{const k=((t*.3+m.ph)%1);const on=zzOn;m.pos=[me.x-.46-.08*i+Math.sin(t+i)*.03,.95+.45+k*.32,me.z+.02];const sc=.7+k*1.3;m.scl=[sc,sc,sc];m.mat.alpha=on*Math.sin(Math.PI*k)*.9;
+ const S0=S.chair;S0.pos[0]+=(ST.chairTarget-S0.pos[0])*Math.min(1,dt*3.5);
+ zzs.forEach((m,i)=>{const k=((t*.3+m.ph)%1);const on=zzOn;const hx=me.x,hz=me.z;m.pos=[hx-.46-.08*i+Math.sin(t+i)*.03,.95+.45+k*.32+(on&&me.yaw===0?.0:0),hz+.02];if(on&&Math.abs(me.yaw)<.1){m.pos=[hx+.1*i-.05,1.05+k*.34,hz-.75]}const sc=.7+k*1.3;m.scl=[sc,sc,sc];m.mat.alpha=on*Math.sin(Math.PI*k)*.9;
   m.rot=[0,Math.atan2(E.cam.pos[0]-m.pos[0],E.cam.pos[2]-m.pos[2]),0]});
- // camera shot rotation
  if(mode==='run'&&!shotLock&&!(me.walkT>0)&&me.seated){shotTimer-=dt;if(shotTimer<=0){let n;do{n=pick(SEATSHOTS)}while(n===shotName);setShot(n)}}
  if(mode==='preview'){shot=SH.orbit}
  camUpdate(dt,t);
  return o}
 function setChar(c){if(me.c&&me.c.root.parent){const p=me.c.root.parent,i=p.kids.indexOf(me.c.root);if(i>=0)p.kids.splice(i,1)}me.c=c;S.root.add(c.root);c.root.pos=[me.x,0,me.z];c.root.rot=[0,me.yaw,0]}
-function reset(){gen=null;wait=0;me.x=-1;me.z=-1.15;me.yaw=-90*D;me.node='deskSeat';me.seated=true;me.typing=1;me.carry=0;me.walkT=0;me.walk=0;ST.chairTarget=-1.0;ST.doorTarget=0;ST.typing=true;S.kettle.vis=true;S.tcup.vis=true;me.c&&(me.c.kt.vis=false,me.c.cup.vis=false,me.c.book.vis=false);zzOn=0;cur=PO.sitType;from=cur;to=cur;bt=bd;shotLock=false;blockName='';Object.keys(cd).forEach(k=>cd[k]=0);cd.tea=90;cd.pray=150;cd.balc=120;cd.win=60;cd.sleep=60}
-function setMode(m,res){mode=m;if(m==='preview'){reset();shot=SH.orbit;shotName='orbit';cs=null}
- if(m==='run'){if(res){gen=null;blockName='work'}else{gen=intro();blockName='intro'}shotLock=false;setShot('desk')}
- if(m==='win'){gen=finish();blockName='finish'}}
+function reset(){gen=null;wait=0;me.x=-1;me.z=-1.15;me.yaw=-90*D;me.node='deskSeat';me.seated=true;me.typing=1;me.carry=0;me.walkT=0;me.walk=0;me.hidden=false;me.chew=0;me.music=0;me.gest=0;
+ ST.chairTarget=-1.0;ST.doorTarget=0;ST.typing=true;ST.lamp=1;ST.night=0;S.kettle.vis=true;S.tcup.vis=true;S.food.vis=true;S.phone.vis=true;S.bag.vis=true;S.setBlanket(0);S.lid.rot[2]=.3;
+ if(me.c){me.c.kt.vis=false;me.c.cup.vis=false;me.c.book.vis=false;me.c.phone.vis=false;me.c.food.vis=false;me.c.marker.vis=false;me.c.bag.vis=false;me.c.phones.vis=false}
+ zzOn=0;cur=PO.sitType;from=cur;to=cur;bt=bd;shotLock=false;blockName='';speaking=0;emoNow='neutral';
+ Object.keys(cd).forEach(k=>cd[k]=0);cd.tea=90;cd.water=120;cd.balc=120;cd.win=60;cd.sleep=60;cd.eat=240;cd.phone=140;cd.call=500;cd.clock=100;cd.push=260;cd.pace=200;cd.music=180}
+function clearProps(){gen=null;wait=0;me.typing=0;ST.typing=false;me.carry=0;me.chew=0;me.music=0;me.gest=0;me.walkT=0;S.kettle.vis=true;S.tcup.vis=true;S.food.vis=true;S.phone.vis=true;if(me.c){const c=me.c;c.kt.vis=c.cup.vis=c.book.vis=c.phone.vis=c.food.vis=c.marker.vis=c.phones.vis=false}zzOn=0;ST.doorTarget=0;ST.chairTarget=-1.0;speaking=0}
+function setMode(m,res,endMode,instant){mode=m;
+ if(m==='preview'){reset();shot=SH.orbit;shotName='orbit';cs=null;aerialP=1;aerialTo=1}
+ if(m==='run'){reset();if(res){gen=null;blockName='work';aerialP=1;aerialTo=1}else{gen=intro();blockName='intro';aerialP=0;aerialTo=1;aerialSpeed=1/10.5}shotLock=false;setShot('desk');
+   if(!res){cs={tg:[-1.4,1.0,-1.15],az:78,pt:10,w:2.3}}}
+ if(m==='win'){shotLock=false;if(!instant)clearProps();if(instant){reset();aerialP=1;aerialTo=1;instantEnd(endMode)}else{aerialTo=1;gen=endMode==='leave'?endLeave():endSleep();blockName=endMode==='leave'?'endLeave':'endSleep'}}}
 function setLevel(f,h){fatigue=f;elapsedH=h;me.slouch=f;me.speed=.95-.15*f}
-function force(n){const m={tea,pray,balcony,window:windowLook,sleep:nodOff,standStretch,tired:doTired,seatStretch:doSeatStretch};gen=(function*(){yield* m[n]();yield* work(10)})();wait=0;blockName=n}
-return {force,update,setChar,setMode,setShot,showClock,reset,setLevel,setSpeaking,me,get mode(){return mode},resetAll(){hasFirst=false;reset()},resume(){hasFirst=true},shake(a){shake=Math.max(shake,a)},get fatigue(){return fatigue}}
+function force(n){const m={tea,water:()=>tea('water'),balcony,window:windowLook,sleep:nodOff,standStretch,tired:doTired,seatStretch:doSeatStretch,eat,phone,call,clock:clockCheck,pushup:pushups,chart:markChart,pace,music,fidget,endSleep,endLeave};gen=(function*(){yield* m[n]();yield* work(10)})();wait=0;blockName=n}
+return {dbg(o){shotLock=true;shot=o;shotName='dbg'},force,update,setChar,setMode,setShot,showClock,reset,setLevel,setSpeaking,setEmotion,setProgress,me,go,PO,NODE,get mode(){return mode},get block(){return blockName},get aerial(){return aerialP},resetAll(){reset()},shake(a){shake=Math.max(shake,a)},get fatigue(){return fatigue}}
 })();
+
 
 // ===== sound: rain, wind, thunder, footsteps, keys, kettle... (all synthesized) =====
 const Snd=(function(){
@@ -878,6 +1333,18 @@ const api={
  thunderSoon(){setTimeout(thunder,1400)},
  click(n){if(!ready())return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=(n%2)?1700:1250;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.035);o.connect(g);g.connect(master);o.start(t);o.stop(t+.05)},
  beep(t0,f,d){const a=AC;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.01);g.gain.setValueAtTime(.18,t0+d-.02);g.gain.linearRampToValueAtTime(0,t0+d);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+.02)},
+ slap(){burst({type:'bandpass',f:1800,q:1.2,d:.09,v:.35,a:.001});burst({type:'lowpass',f:500,d:.12,v:.2,a:.001})},
+ grunt(){tone(130,.35,.05,'sawtooth');burst({type:'bandpass',f:400,q:2,d:.3,v:.07,a:.05})},
+ munch(){burst({type:'bandpass',f:900,q:2,d:.08,v:.12,a:.002});burst({type:'bandpass',f:1300,q:2,d:.07,v:.1,a:.002,delay:.14})},
+ buzz(){for(let i=0;i<3;i++)tone(180,.18,.05,'square',i*.28)},
+ notify(){tone(1320,.12,.05,'sine');tone(1760,.18,.05,'sine',.13)},
+ marker(){burst({type:'highpass',f:2500,d:.45,v:.07,a:.05,sweep:4000})},
+ sw(){burst({type:'bandpass',f:2200,q:4,d:.03,v:.25,a:.001});burst({type:'lowpass',f:300,d:.1,v:.15,delay:.02})},
+ rustle(){burst({type:'bandpass',f:1500,q:.6,d:.9,v:.1,a:.2})},
+ zip(){burst({type:'highpass',f:2000,d:.5,v:.08,a:.02,sweep:5500})},
+ lock(){burst({type:'lowpass',f:700,d:.08,v:.25,a:.001});burst({type:'highpass',f:2500,d:.04,v:.1,delay:.12})},
+ mm(){if(!ready())return;const t=AC.currentTime,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(132,t);o.frequency.linearRampToValueAtTime(112,t+.55);f.type='lowpass';f.frequency.value=520;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.09);g.gain.linearRampToValueAtTime(0,t+.6);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.65)},
+ sigh(){burst({type:'bandpass',f:700,q:.8,d:1.1,v:.08,a:.3,sweep:300})},
  ringOnce(){if(!ready())return;const t=AC.currentTime+.05;for(let i=0;i<4;i++)api.beep(t+i*.16,2200,.09);for(let i=0;i<4;i++)api.beep(t+.8+i*.16,2200,.09)}
 };
 return api})();
@@ -891,7 +1358,7 @@ const nat=(f,...a)=>{try{window.NAT&&NAT[f]&&NAT[f](...a)}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return pad(Math.floor(ms/3600))+':'+pad(Math.floor(ms%3600/60))+':'+pad(ms%60)};
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-let pref={girl:false,sc:'study'};try{Object.assign(pref,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
+let pref={girl:false,sc:'study',en:'sleep'};try{Object.assign(pref,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify(pref))}catch(e){}};
 // ---- setup chips ----
 const HRS=[12,24,40,48,72];
@@ -900,19 +1367,49 @@ function mark(){document.querySelectorAll('#chips button').forEach((b,i)=>b.clas
 $('#hrs').addEventListener('input',mark);
 function chipSet(id,items,get,set){const box=$(id);box.innerHTML='';items.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=get()===k?'on':'';b.onclick=()=>{set(k);chipSet(id,items,get,set)};box.appendChild(b)})}
 function drawChips(){chipSet('#gChips',[[false,'👦 ولد'],[true,'👧 بنت']],()=>pref.girl,k=>{pref.girl=k;savePref();buildChar()});
- chipSet('#scChips',Object.entries(Lines.scenarios),()=>pref.sc,k=>{pref.sc=k;savePref()})}
+ chipSet('#scChips',Object.entries(Lines.scenarios),()=>pref.sc,k=>{pref.sc=k;savePref()});
+ chipSet('#enChips',[['sleep','😴 ينام'],['leave','🚪 يخرج من الأوضة']],()=>pref.en,k=>{pref.en=k;savePref()})}
 function buildChar(){const c=Rig.make(pref.girl);Dir.setChar(c)}
 // ---- sound buttons / speech ----
 let voiceOn=true;try{voiceOn=localStorage.getItem('dare.voice')!=='0'}catch(e){}
 function sndBtn(){$('#snd').textContent=Snd.on?'🔊':'🔇';$('#voice').style.opacity=voiceOn?1:.45}
 $('#snd').onclick=()=>{Snd.ac();Snd.setOn(!Snd.on);sndBtn()};
 $('#voice').onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('dare.voice',voiceOn?'1':'0')}catch(e){}if(!voiceOn){nat('stopSpeak');try{speechSynthesis.cancel()}catch(e){}}sndBtn()};
-let subT=null,spkT=null;
-window.Say=function(en,arb){const dur=Math.max(3.4,en.length*.085+1.2);
- $('#subEn').textContent=en;$('#subAr').textContent=arb;$('#sub').classList.add('on');clearTimeout(subT);subT=setTimeout(()=>$('#sub').classList.remove('on'),dur*1000);
- if(voiceOn&&Snd.on){let done=false;try{if(window.NAT&&NAT.speak){NAT.speak(en,pref.girl?1.25:.88,.92);done=true}}catch(e){}
-  if(!done){try{const u=new SpeechSynthesisUtterance(en);u.lang='en-US';u.rate=.92;u.pitch=pref.girl?1.3:.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
- Dir.setSpeaking(1);clearTimeout(spkT);spkT=setTimeout(()=>Dir.setSpeaking(0),Math.max(1.8,en.length*.07)*1000);return dur};
+let spkT=null,bubT=null;
+let voiceMode='ar';try{if(localStorage.getItem('dare.vm')==='off')voiceMode='off'}catch(e){}
+let voices=[];function loadV(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function pickVoice(lang){const L=voices.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang));if(!L.length)return null;
+ const re=lang==='en'?(pref.girl?/female|samantha|zira|susan|aria|jenny|karen|google us english/i:/\bmale\b|daniel|david|mark|guy|alex|james|fred|google uk english male/i):(pref.girl?/female|laila|zariyah/i:/\bmale\b|naayf|hamed|maged|shakir/i);
+ return L.find(v=>re.test(v.name))||L[0]}
+const EMV={normal:[1,1,1],calm:[.97,.9,.85],tired:[.88,.76,.72],push:[1.02,1.0,.95],shout:[1.18,1.15,1],mutter:[.92,.88,.45],joy:[1.14,1.05,.95]};
+function sndBtn(){$('#snd').textContent=Snd.on?'🔊':'🔇';$('#voice').textContent=voiceMode==='off'?'🤐':'🗣';$('#voice').style.opacity=voiceMode==='off'?.55:1}
+$('#snd').onclick=()=>{Snd.ac();Snd.setOn(!Snd.on);sndBtn()};
+$('#voice').onclick=()=>{voiceMode=voiceMode==='off'?'ar':'off';try{localStorage.setItem('dare.vm',voiceMode)}catch(e){}if(voiceMode==='off'){nat('stopSpeak');try{speechSynthesis.cancel()}catch(e){}}sndBtn()};
+const bub=$('#bub'),bsv=$('#bubSvg'),btail=$('#bubTail');
+window.Say=function(en,arb,emo){emo=emo||'normal';const txt=arb||en;const dur=Math.max(3.2,txt.length*.075+1.2);
+ bub.textContent=txt;bub.className='on '+emo+' ar';bsv.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>{bub.classList.remove('on');bsv.classList.remove('on')},dur*1000);
+ const ev=EMV[emo]||EMV.normal;
+ if(voiceMode!=='off'&&Snd.on){let done=false;
+  try{if(window.NAT&&NAT.speak){NAT.speak(txt,(pref.girl?1.2:.9)*ev[0]*(1+(Math.random()-.5)*.06),.86*ev[1]);done=true}}catch(e){}
+  if(!done){try{const u=new SpeechSynthesisUtterance(txt);u.lang='ar-EG';const v=pickVoice('ar');if(v){u.voice=v;u.lang=v.lang}
+   u.rate=.92*ev[1];u.pitch=Math.min(2,(pref.girl?1.3:.85)*ev[0]);u.volume=ev[2];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
+ Dir.setEmotion(emo);Dir.setSpeaking(1);clearTimeout(spkT);spkT=setTimeout(()=>{Dir.setSpeaking(0);Dir.setEmotion('neutral')},Math.max(1.8,txt.length*.07)*1000);return dur};
+// bubble follows the character's mouth: oval above the head + curved tail ending at the lips
+function placeBubble(){const c=Dir.me.c;if(!c||!bub.classList.contains('on')||Dir.me.hidden||Dir.aerial<.92){bub.style.visibility='hidden';bsv.style.visibility='hidden';return}
+ const w=c.hd.w,VP=E.VP,CW=E.cv.clientWidth,CH=E.cv.clientHeight;
+ const pr=(lx,ly,lz)=>{const x=w[0]*lx+w[4]*ly+w[8]*lz+w[12],y=w[1]*lx+w[5]*ly+w[9]*lz+w[13],z=w[2]*lx+w[6]*ly+w[10]*lz+w[14];
+  const cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12],cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13],cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(cw<=.01)return null;return [(cx/cw*.5+.5)*CW,(1-(cy/cw*.5+.5))*CH]};
+ const m=pr(0,-.052,.1),top=pr(0,.16,0),sd=pr(.13,-.02,0);if(!m||!top||!sd){bub.style.visibility='hidden';bsv.style.visibility='hidden';return}
+ bub.style.visibility='visible';bsv.style.visibility='visible';
+ const bw=bub.offsetWidth,bh=bub.offsetHeight,hr=Math.max(10,Math.abs(sd[0]-m[0])),headTop=Math.min(top[1],m[1]-hr);
+ let left=m[0]-bw/2+(m[0]<CW/2?bw*.18:-bw*.18);left=Math.max(8,Math.min(CW-bw-8,left));
+ let ty=headTop-bh-Math.max(18,hr*.5);if(ty<8)ty=8;
+ bub.style.transform='translate('+left.toFixed(1)+'px,'+ty.toFixed(1)+'px)';
+ const s=(m[0]<left+bw/2)?1:-1;const tipx=m[0]+s*hr*.34,tipy=m[1]-hr*.02;
+ const bx=Math.max(left+bw*.22,Math.min(left+bw*.78,tipx+s*hr*.9)),by=ty+bh-4,hw=Math.max(8,Math.min(13,bw*.07));
+ const b1=[bx-hw,by],b2=[bx+hw,by];
+ const q=(a)=>[(a[0]+tipx)/2,(a[1]+tipy)/2];const c1=q(b1),c2=q(b2);c1[0]-=s*hr*.45;c2[0]+=s*hr*.2;
+ btail.setAttribute('d','M'+b1[0].toFixed(1)+' '+b1[1].toFixed(1)+' Q'+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+' '+tipx.toFixed(1)+' '+tipy.toFixed(1)+' Q'+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+' '+b2[0].toFixed(1)+' '+b2[1].toFixed(1)+' Z')}
 // ---- state machine ----
 function show(id){document.body.classList.toggle('run',id==='s-run');document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));nat('setLocked',id==='s-run')}
 let ringT=null,lastSec=-1,tm=null,lastTod=0,clockSec=-1;
@@ -923,13 +1420,13 @@ function todNow(){const d=new Date();return d.getHours()+d.getMinutes()/60}
 function setTod(){S.setTime(todNow());lastTod=Date.now()}
 $('#start').onclick=()=>{
  const h=parseFloat($('#hrs').value);if(!(h>0)){$('#hrs').focus();return}
- Snd.ac();const now=Date.now(),st={hours:h,goal:$('#goal').value.trim(),start:now,end:now+h*3600000,done:false,girl:pref.girl,sc:pref.sc};
+ Snd.ac();const now=Date.now(),st={hours:h,goal:$('#goal').value.trim(),start:now,end:now+h*3600000,done:false,girl:pref.girl,sc:pref.sc,en:pref.en};
  wr(st);nat('setAlarm',st.end,st.goal||'خلصت المدة');lastSec=-1;run(false)};
 function run(resume){
  const st=rd();if(!st){toSetup();return}
- if(st.finished){win(st);return}
+ if(st.finished){win(st,true);return}
  if(st.girl!==undefined&&st.girl!==pref.girl){pref.girl=st.girl;buildChar()}
- if(st.sc)pref.sc=st.sc;Lines.set(0,pref.sc);
+ if(st.sc)pref.sc=st.sc;Lines.set(0,pref.sc);S.setScen(pref.sc);
  show('s-run');S.drawBoard(st.goal||'');setTod();
  $('#rInfo').innerHTML='🔒 الباب اتقفل'+(st.goal?' · هدفي: <b></b>':'');if(st.goal)$('#rInfo b').textContent=st.goal;
  Dir.setMode('run',!!resume);Snd.start();sndBtn();
@@ -939,7 +1436,7 @@ function tick(){const st=rd();if(!st||st.finished)return;
  const now=Date.now(),left=st.end-now,tot=st.end-st.start,el=Math.max(0,now-st.start);
  const hn=Math.min(Math.ceil(tot/3600000),Math.floor(el/3600000)+1),p=Math.min(1,Math.max(0,el/tot)),hH=el/3600000;
  const fat=Math.min(1,hH/20*.7+p*.5);let stage=fat<.12?0:fat<.3?1:fat<.5?2:fat<.75?3:4;if(left<Math.max(3600000,tot*.06))stage=5;
- Lines.set(stage,pref.sc);Dir.setLevel(fat,hH);
+ Lines.set(stage,pref.sc);Dir.setLevel(fat,hH);Dir.setProgress(Math.min(Math.floor(tot/3600000),Math.floor(hH+1e-6)),tot/3600000);
  const s=Math.floor(now/1000);
  if(s!==lastSec){lastSec=s;if(left>0)Snd.click(s);const txt=fmt(left);S.drawClock(txt,tot,hn,'الساعة '+ar(hn)+' من '+ar(Math.round(tot/360000)/10),p)}
  $('#rInfo').firstChild&&0;
@@ -947,8 +1444,8 @@ function tick(){const st=rd();if(!st||st.finished)return;
  if(left<=0)finish(false)}
 function finish(early){const st=rd();if(!st||st.finished)return;
  st.finished=early?Date.now():Math.min(Date.now(),st.end);st.early=!!early;wr(st);clearInterval(tm);
- if(early)nat('cancelAlarm');win(st);if(!early)startRing()}
-function win(st){show('s-win');Dir.setMode('win');
+ if(early)nat('cancelAlarm');win(st,false);if(!early)startRing()}
+function win(st,instant){show('s-win');Dir.setProgress(Math.floor(((st.finished||Date.now())-st.start)/3600000),(st.end-st.start)/3600000,true);S.setScen(st.sc||pref.sc);Dir.setMode('win',false,st.en||'sleep',!!instant);
  const spent=(st.finished||Date.now())-st.start,h=Math.floor(spent/3600000),m=Math.floor(spent%3600000/60000);
  $('#wTitle').textContent=st.early?'حققتها. إنت دكر فعلاً':'المدة خلصت. إنت دكر فعلاً';
  $('#wText').textContent='قعدت '+ar(h)+' ساعة و'+ar(m)+' دقيقة'+(st.goal?' عشان: '+st.goal:'')+'. خطوة كبيرة في طريق اللي انت عايزه. افتخر بنفسك.'}
@@ -969,7 +1466,7 @@ $('#gl').addEventListener('click',()=>{if(document.body.classList.contains('run'
 let last=0,t=0,keyT=0,fN=0,fSum=0,qLvl=0;
 function loop(ts){requestAnimationFrame(loop);if(ts-last<31)return;const dt=Math.min(.1,(ts-last)/1000);last=ts;t+=dt;fN++;fSum+=dt;if(fN>=100){const avg=fSum/fN;fN=0;fSum=0;if(avg>.05&&qLvl<2){qLvl++;if(qLvl===1)E.setShadow(false);else E.setCap(1)}}
  if(Dir.me.typing>.5&&Snd.on){keyT-=dt;if(keyT<=0){Snd.key();keyT=.07+Math.random()*.14}}
- const n=window.__spd||1;for(let i=0;i<n;i++){Dir.update(dt,t);S.update(dt,t,ST);t+=dt}E.render(S.root)}
+ const n=window.__spd||1;for(let i=0;i<n;i++){Dir.update(dt,t);S.update(dt,t,ST);t+=dt}E.render(S.root);placeBubble()}
 // ---- boot ----
 if(window.NAT===undefined&&0){}
 buildChar();S.drawClock('00:00:00',1,1,'',0);setTod();sndBtn();

@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override public void onInit(int status) {
                 if (status == TextToSpeech.SUCCESS) {
-                    try { tts.setLanguage(Locale.US); } catch (Exception e) { }
+                    try { tts.setLanguage(new Locale("ar", "EG")); } catch (Exception e) { }
                     ttsReady = true;
                 }
             }
@@ -109,7 +109,13 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() {
                 if (tts != null && ttsReady) {
                     try {
-                        tts.setLanguage(Locale.US);
+                        int r = tts.setLanguage(new Locale("ar", "EG"));
+                        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            r = tts.setLanguage(new Locale("ar"));
+                        }
+                        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            return;
+                        }
                         tts.setPitch(pitch);
                         tts.setSpeechRate(rate);
                         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dare");
