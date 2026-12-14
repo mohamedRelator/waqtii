@@ -19,6 +19,7 @@ jobs:
           mkdir -p app/src/main/java/app/dare/timer app/src/main/assets app/src/main/res/drawable app/src/main/res/mipmap-anydpi-v26 app/src/main/res/values
           mv *.java app/src/main/java/app/dare/timer/
           mv index.html app/src/main/assets/
+          mv voice app/src/main/assets/voice
           mv AndroidManifest.xml app/src/main/
           mv app-build.gradle app/build.gradle
           mv razman.keystore app/razman.keystore
