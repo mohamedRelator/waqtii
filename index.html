@@ -435,7 +435,12 @@ const dfr=Mat(0x2b2d33,{spec:.4});
 B(doorLeaf,.04,2.1,.05,.02,1.05,0,dfr);B(doorLeaf,.04,2.1,.05,.83,1.05,0,dfr);B(doorLeaf,.85,.05,.05,.425,.03,0,dfr);B(doorLeaf,.85,.05,.05,.425,2.1,0,dfr);B(doorLeaf,.85,.04,.05,.425,1.05,0,dfr);
 mesh(quadZ(.78,2.0),Mat(0x9ab8d8,{alpha:.1,unlit:1,cast:false,cull:false}),.425,1.05,0,doorLeaf);
 B(doorLeaf,.03,.12,.05,.78,1.0,.04,steel);
-let doorOpen=0;
+let doorOpen=0,entryOpen=0;
+const eDoor=Node();eDoor.pos=[2.17,0,6.95];root.add(eDoor);
+(function(){const dm=Mat(0x4a2f1c,{spec:.4,shin:36}),dm2=Mat(0x3a2314,{spec:.3,shin:24}),mt=Mat(0xc9a24a,{spec:.9,shin:70});
+ B(eDoor,.05,2.05,.9,0,1.025,-.45,dm);B(eDoor,.02,1.75,.62,-.03,1.1,-.45,dm2);mesh(sphere(.035,10),mt,-.05,1.0,-.82,eDoor);
+ B(root,.07,2.12,.06,2.17,1.06,5.97,dm2);B(root,.07,2.12,.06,2.17,1.06,6.97,dm2);B(root,.07,.06,1.06,2.17,2.12,6.47,dm2)})();
+const hallP=mesh(quadZ(.9,2.05),Mat(0xe7c58a,{unlit:1,cast:false}),2.19,1.025,6.45,root);hallP.rot=[0,-Math.PI/2,0];hallP.vis=false;
 // ---- wall clock (alarm clock style) ----
 const clk=Node();clk.pos=[.6,1.95,-2.6];root.add(clk);
 const clkBody=Node();clk.add(clkBody);
@@ -695,7 +700,7 @@ let rainK=.6;const RN=520,rp=new Float32Array(RN*3),rbuf=new Float32Array(RN*6);
 function stepRain(dt){for(let i=0;i<RN;i++){let y=rp[i*3+1]-dt*(7.5+2.2*rainK),x=rp[i*3]-dt*1.4;if(y<-6){y=5.5;x=-3.5+rnd()*8;rp[i*3+2]=-2.8-rnd()*7}rp[i*3]=x;rp[i*3+1]=y;const L=.38;rbuf.set([x,y,rp[i*3+2],x+L*.16,y+L,rp[i*3+2]],i*6)}E.setLines(rbuf.subarray(0,Math.max(6,Math.floor(RN*(.08+.92*rainK))*6)))}
 // ---- state/updates ----
 let curTod=null;
-function setTime(h){const T=tod(h);curTod=T;const L=E.lights;L.hemiS=[T.hemiS[0]*.95+.035,T.hemiS[1]*.88+.02,T.hemiS[2]*.7+.005];L.hemiG=[T.hemiG[0]*1.3+.045,T.hemiG[1]*1.15+.024,T.hemiG[2]*.9+.01];L.dirC=T.dirC.map(v=>v*.7);L.dirD=[.25,-.5,-.8];L.exp=T.exp*.9;streetLight(T.night);
+function setTime(h){const T=tod(h);curTod=T;const L=E.lights;L.hemiS=[T.hemiS[0]*.95+.035,T.hemiS[1]*.88+.02,T.hemiS[2]*.7+.005];L.hemiG=[T.hemiG[0]*1.3+.045,T.hemiG[1]*1.15+.024,T.hemiG[2]*.9+.01];const dy=Math.max(0,1-T.night*1.25);L.hemiS=L.hemiS.map(v=>v*(1+.75*dy));L.hemiG=L.hemiG.map(v=>v*(1+.5*dy));L.dirC=T.dirC.map(v=>v*(.7+.9*dy));L.dirD=[.25,-.5,-.8];L.exp=T.exp*.9;streetLight(T.night);
  L.pp[2]=[-.85,1.7,-2.3];L.pc[2]=T.winL.map(v=>v*.55);drawSky(h);{const nn=T.night>.5;if(nn!==lastNight){lastNight=nn;drawWin(nn);gM.col=nn?[.06,.07,.09]:[.3,.32,.34]}}E.lights.winL=T.winL;E.setLines&&0}
 // lamp spot
 (function(){const L=E.lights;L.spP=[-1.64,1.2,-1.78];L.spD=(()=>{const v=[1.3,-1.15,1.6],l=Math.hypot(...v);return v.map(a=>a/l)})();L.spC=[3.7,2.6,1.25];L.spCone=[.25,.62];
@@ -704,6 +709,7 @@ let T0=0;drawLap(0);
 function update(dt,t,st){
  // door
  const dt2=st.doorTarget-doorOpen;doorOpen+=dt2*Math.min(1,dt*3.2);door.rot=[0,doorOpen,0];
+ entryOpen+=((st.entryTarget||0)-entryOpen)*Math.min(1,dt*3);eDoor.rot=[0,entryOpen,0];hallP.vis=entryOpen>.05;
  // curtains sway
  windGust=.32+.68*Math.abs(Math.sin(t*.23)*Math.sin(t*.11+1.7));
  curt.forEach((g,i)=>{g.rot=[0,0,Math.sin(t*.7+i)*.02*windGust];g.kids.forEach((k,j)=>{k.pos[2]=(j%2)*.03+Math.sin(t*.9+j+i*2)*.016*windGust})});
@@ -740,11 +746,11 @@ function hand(parent,s,skin){
  const t1=Node();h.add(t1);t1.pos=[-s*.018,-.03,.036];t1.rot=[.5,0,0];mesh(cp(.011,.026),skin,0,-.02,0,t1);
  const t2=Node();t1.add(t2);t2.pos=[0,-.044,0];mesh(cp(.0095,.02),skin,0,-.014,0,t2);
  return {h,F,T:[t1,t2]}}
-function make(girl){
- const skin=Mat(0xcd9266,{spec:.25,shin:22}),skin2=Mat(0xb97d54,{spec:.2});
- const top=Mat(girl?0xd0a24e:0x1b1b20,{spec:.1,shin:10}),top2=Mat(girl?0xb88b3a:0x141418,{spec:.1,shin:10});
- const pants=Mat(girl?0x34344a:0x17171b,{spec:.08}),pocketM=Mat(0x212127,{spec:.08}),sock=Mat(girl?0xe6c9d2:0x131316,{spec:.1}),sole=Mat(girl?0x7a4a5a:0x2b2b31,{spec:.25,shin:20}),shoeM=Mat(girl?0x7a4a5a:0x0f0f12,{spec:.2,shin:16});
- const hairM=Mat(0x1c1418,{spec:.35,shin:30}),hairG=Mat(0x3b241b,{spec:.55,shin:52}),scarf=Mat(0x3f6f73,{spec:.2}),scarf2=Mat(0x335a5e,{spec:.2});
+function make(girl,o){o=o||{};const oc=(k,d)=>o[k]!==undefined?o[k]:d;
+ const skin=Mat(oc('skin',0xcd9266),{spec:.25,shin:22}),skin2=Mat(0xb97d54,{spec:.2});
+ const top=Mat(oc('top',girl?0xd0a24e:0x1b1b20),{spec:.1,shin:10}),top2=Mat(oc('top2',girl?0xb88b3a:0x141418),{spec:.1,shin:10});
+ const pants=Mat(oc('pants',girl?0x34344a:0x17171b),{spec:.08}),pocketM=Mat(0x212127,{spec:.08}),sock=Mat(girl?0xe6c9d2:0x131316,{spec:.1}),sole=Mat(girl?0x7a4a5a:0x2b2b31,{spec:.25,shin:20}),shoeM=Mat(girl?0x7a4a5a:0x0f0f12,{spec:.2,shin:16});
+ const hairM=Mat(oc('hair',0x1c1418),{spec:.35,shin:30}),hairG=Mat(oc('hairG',0x3b241b),{spec:.55,shin:52}),scarf=Mat(oc('scarf',0x3f6f73),{spec:.2}),scarf2=Mat(oc('scarf2',0x335a5e),{spec:.2});
  const lipM=Mat(girl?0xb25a63:0x9a5646,{spec:.3,shin:30}),inM=Mat(0x3b0f12,{spec:.1});
  const eyeW=Mat(0xf2efe8,{spec:.5,shin:50}),irisM=Mat(0x35190d,{spec:.7,shin:70}),pupM=Mat(0x050505,{spec:.2});
  const R=Node();const pel=Node();R.add(pel);pel.pos=[0,.94,0];
@@ -916,7 +922,7 @@ return {pick,set(s,sc){stage=s;scen=sc||scen},setPhase(p){phase=Math.max(1,Math.
 
 
 // ===== poses, director, camera =====
-const ST={doorTarget:0,chairTarget:-1.0,ringing:false,flash:0,typing:false,lamp:1,night:0};
+const ST={entryTarget:0,doorTarget:0,chairTarget:-1.0,ringing:false,flash:0,typing:false,lamp:1,night:0};
 const Dir=(function(){
 const D=Math.PI/180,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const SIT={py:.56,lh:-84,rh:-84,lk:84,rk:84,lhz:6,rhz:6};
@@ -977,8 +983,8 @@ const PO={
  lieBack:{py:.64,lh:-86,rh:-86,lk:6,rk:6,lhz:5,rhz:5,sp:-86,ch:-2,nk:0,hd:2,ls:12,rs:12,lsz:10,rsz:10,le:-20,re:-20,ey:1,lf:.3,rf:.3,sm:.1}
 };
 for(const k in PO)PO[k]=Rig.full(PO[k]);
-const NODE={deskSeat:[-1.0,-1.15],dA:[-1.0,-.55],center:[-.1,.2],matN:[-.25,.75],teaN:[1.45,.18],c2:[.7,-.7],doorIn:[1.67,-1.75],doorOut:[1.67,-2.6],balc:[1.67,-3.5],winPre:[-1.05,-1.75],winN:[-.85,-2.1],chart:[1.62,-1.0],bedN:[.8,2.95],lampN:[-1.3,-1.85],deskStand:[-1.28,-1.15]};
-const EDGE=[['deskSeat','dA'],['dA','center'],['center','matN'],['center','teaN'],['center','c2'],['c2','doorIn'],['doorIn','doorOut'],['doorOut','balc'],['teaN','c2'],['deskSeat','winPre'],['winPre','winN'],['c2','chart'],['chart','doorIn'],['center','bedN'],['winPre','lampN'],['deskSeat','lampN'],['dA','deskStand'],['deskSeat','deskStand']];
+const NODE={deskSeat:[-1.0,-1.15],dA:[-1.0,-.55],center:[-.1,.2],matN:[-.25,.75],teaN:[1.45,.18],c2:[.7,-.7],doorIn:[1.67,-1.75],doorOut:[1.67,-2.6],balc:[1.67,-3.5],winPre:[-1.05,-1.75],winN:[-.85,-2.1],chart:[1.62,-1.0],bedN:[.8,2.95],lampN:[-1.3,-1.85],deskStand:[-1.28,-1.15],hallN:[.25,5.2],entry:[1.1,5.75]};
+const EDGE=[['deskSeat','dA'],['dA','center'],['center','matN'],['center','teaN'],['center','c2'],['c2','doorIn'],['doorIn','doorOut'],['doorOut','balc'],['teaN','c2'],['deskSeat','winPre'],['winPre','winN'],['c2','chart'],['chart','doorIn'],['center','bedN'],['winPre','lampN'],['deskSeat','lampN'],['dA','deskStand'],['deskSeat','deskStand'],['center','hallN'],['hallN','entry']];
 const ADJ={};EDGE.forEach(([a,b])=>{(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)});
 function route(a,b){if(a===b)return [b];const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const m of ADJ[n]||[])if(!(m in prev)){prev[m]=n;q.push(m)}}const r=[];let n=b;while(n){r.unshift(n);n=prev[n]}return r.slice(1)}
 let me={c:null,x:-1,z:-1.15,yaw:-90*D,walk:0,ph:0,node:'deskSeat',typing:0,carry:0,seated:true,speed:.95,slouch:0,talk:0,step:0,chew:0,music:0,gest:0,hidden:false};
@@ -1135,7 +1141,7 @@ const SH={wide:{tg:[.1,1.25,-.3],az:0,pt:16,w:4.7},wideL:{tg:[-.3,1.2,-.5],az:-2
  clock:{tg:[.6,1.9,-2.6],az:0,pt:4,w:1.7},mat:{tg:[0,.5,.75],az:10,pt:20,w:2.4},tea:{tg:[1.75,1.0,.2],az:-55,pt:10,w:1.9},
  balc:{tg:[1.6,1.15,-3.2],az:5,pt:8,w:2.3},win:{tg:[-.85,1.3,-2.3],az:0,pt:5,w:2.1},follow:{tg:'me',az:22,pt:12,w:2.1},cheerShot:{tg:'me',az:10,pt:8,w:2.2},
  chart:{tg:[1.9,1.3,-1.0],az:-62,pt:8,w:2.2},door:{tg:[1.6,1.1,-2.3],az:-35,pt:8,w:2.7},bed:{tg:[1.5,.65,2.8],az:-72,pt:26,w:3.9},
- orbit:{tg:[0,.15,-.5],az:0,pt:15,w:4.3},
+ entry:{tg:[1.55,1.15,6.05],az:-48,pt:8,w:3.0},entryWide:{tg:[1.1,1.2,5.9],az:-62,pt:8,w:3.6},orbit:{tg:[0,.15,-.5],az:0,pt:15,w:4.3},
  top:{tg:[.1,.4,.3],az:18,pt:74,w:5.8},topDesk:{tg:[-1.0,.7,-1.1],az:40,pt:64,w:3.4},hiWide:{tg:'me',az:-32,pt:42,w:4.6},
  ceil:{tg:[0,.5,.1],az:6,pt:88,w:4.6},ceilDesk:{tg:[-1.1,.6,-.9],az:20,pt:84,w:3.2},
  streetUp:{tg:'me',cp:[1.9,-4.0,-6.8],az:0,pt:0,w:2,out:1},balcDown:{tg:[1.2,-5.0,-8.2],cp:[1.9,3.3,-3.0],az:0,pt:0,w:2,out:1},
@@ -1211,11 +1217,33 @@ function update(dt,t){DT=dt;T=t;const c=me.c;arcT-=dt;if(!arc||arcT<=0)rollArc()
  meBlob.pos=[me.x,.007,me.z];meBlob.vis=!me.hidden;meBlob.scl=[me.seated?.95:1.15,1,me.seated?.95:1.15];
  if(mode==='run'&&!shotLock&&!(me.walkT>0)&&me.seated){shotTimer-=dt;if(shotTimer<=0){let n;do{n=pick(SEATSHOTS)}while(n===shotName);setShot(n)}}
  if(mode==='preview'){shot=SH.orbit}
+ visUpdate(dt,t);
  camUpdate(dt,t);
  return o}
+
+const VK={
+ gf:{girl:1,o:{top:0xc9788a,top2:0xaa6072,scarf:0x7a3a4a,scarf2:0x6a3040}},
+ mom:{girl:1,o:{top:0x7a5a99,top2:0x654a82,scarf:0x3a2a50,scarf2:0x2f2240}},
+ neighbour:{girl:1,o:{top:0x4f7a5f,top2:0x3f6650,scarf:0x2e4a38,scarf2:0x253c2d}},
+ friend:{girl:0,o:{top:0x2f4f8a,top2:0x264070,pants:0x23232b}},
+ delivery:{girl:0,o:{top:0xe0702a,top2:0xb85a20,pants:0x1a1a20,hair:0x201710}},
+ courier:{girl:0,o:{top:0x6a4a34,top2:0x573b29,pants:0x23232b}}};
+const V={c:null,pose:'stand',talk:0,on:false,x:1.85,z:6.4};
+function visShow(k){visHide();const d=VK[k]||VK.friend;V.c=Rig.make(!!d.girl,d.o);S.root.add(V.c.root);V.c.root.pos=[V.x,0,V.z];V.c.root.rot=[0,-125*D,0];V.on=true;V.pose='stand';V.talk=0;V.k=k;
+ if(k==='delivery'&&V.c.bag)V.c.bag.vis=true;if(k==='courier'&&V.c.book)V.c.book.vis=false}
+function visHide(){if(V.c&&V.c.root.parent){const p=V.c.root.parent,i=p.kids.indexOf(V.c.root);if(i>=0)p.kids.splice(i,1)}V.c=null;V.on=false}
+function visTalk(v){V.talk=v?1:0}
+function visPose(n){V.pose=n}
+let vBl=2;
+function visUpdate(dt,t){if(!V.on||!V.c)return;const c=V.c;let o=Rig.full(PO[V.pose]||PO.stand);o=Object.assign({},o);
+ if(V.talk>0){const env=Math.abs(Math.sin(t*11))*.6+Math.abs(Math.sin(t*7.3+1))*.4;c.talk=.1+.34*env;o.hy=(o.hy||0)+Math.sin(t*1.3)*5;o.hd=(o.hd||0)+Math.sin(t*4.6)*2.4}else c.talk=0;
+ vBl-=dt;if(vBl<=0){c.blink=.001;vBl=rnd(2,5)}if(c.blink>0){c.blink+=dt*7;if(c.blink>=1)c.blink=0}
+ c.breathe=1;c.fat=0;c.root.pos=[V.x,0,V.z];c.root.rot=[0,-125*D,0];Rig.apply(c,o,t)}
+function* enterDoor(){yield* stand_up();followShot();yield* walkTo('hallN');ST.entryTarget=1.65;Snd.door();setShotF('entryWide');yield .9;yield* walkTo('entry',55*D);setShotF('entry');shotLock=false}
+function* leaveDoor(){visTalk(0);visPose('stand');ST.entryTarget=0;Snd.door();yield .9;visHide();shotLock=false;followShot();yield* sit_down()}
 function setChar(c){if(me.c&&me.c.root.parent){const p=me.c.root.parent,i=p.kids.indexOf(me.c.root);if(i>=0)p.kids.splice(i,1)}me.c=c;S.root.add(c.root);c.root.pos=[me.x,0,me.z];c.root.rot=[0,me.yaw,0]}
 function reset(){gen=null;wait=0;me.x=-1;me.z=-1.15;me.yaw=-90*D;me.node='deskSeat';me.seated=true;me.typing=1;me.carry=0;me.walkT=0;me.walk=0;me.hidden=false;me.chew=0;me.music=0;me.gest=0;
- ST.chairTarget=-1.0;ST.doorTarget=0;ST.typing=true;ST.lamp=1;ST.night=0;S.kettle.vis=true;S.tcup.vis=true;S.food.vis=true;S.phone.vis=true;S.bag.vis=true;S.setBlanket(0);S.lid.rot[2]=.3;
+ ST.chairTarget=-1.0;ST.doorTarget=0;ST.entryTarget=0;ST.typing=true;ST.lamp=1;ST.night=0;S.kettle.vis=true;S.tcup.vis=true;S.food.vis=true;S.phone.vis=true;S.bag.vis=true;S.setBlanket(0);S.lid.rot[2]=.3;
  if(me.c){me.c.kt.vis=false;me.c.cup.vis=false;me.c.book.vis=false;me.c.phone.vis=false;me.c.food.vis=false;me.c.marker.vis=false;me.c.bag.vis=false;me.c.phones.vis=false}
  zzOn=0;cur=PO.sitType;from=cur;to=cur;bt=bd;shotLock=false;blockName='';speaking=0;emoNow='neutral';
  Object.keys(cd).forEach(k=>cd[k]=0);cd.tea=90;cd.water=120;cd.balc=120;cd.win=60;cd.sleep=60;cd.eat=240;cd.phone=140;cd.call=500;cd.clock=100;cd.push=260;cd.pace=200;cd.music=180}
@@ -1227,7 +1255,7 @@ function setMode(m,res,endMode,instant){mode=m;
  if(m==='win'){shotLock=false;if(!instant)clearProps();if(instant){reset();aerialP=1;aerialTo=1;instantEnd(endMode)}else{aerialTo=1;gen=endMode==='leave'?endLeave():endSleep();blockName=endMode==='leave'?'endLeave':'endSleep'}}}
 function setLevel(f,h){S.setMess(f);fatigue=f;elapsedH=h;me.slouch=f;me.speed=.95-.15*f}
 function force(n){const m={tea,water:()=>tea('water'),balcony,window:windowLook,sleep:nodOff,standStretch,tired:doTired,seatStretch:doSeatStretch,eat,phone,call,clock:clockCheck,pushup:pushups,chart:markChart,pace,music,fidget,endSleep,endLeave};gen=(function*(){yield* m[n]();yield* work(10)})();wait=0;blockName=n}
-return {acts:{markChart,balcony,windowLook,tea,eat,call,standStretch,doTired,clockCheck,pace,music,fidget},dbg(o){shotLock=true;shot=o;shotName='dbg'},force,update,setChar,setMode,setShot,showClock,reset,setLevel,setSpeaking,setEmotion,setProgress,me,go,PO,NODE,get mode(){return mode},get block(){return blockName},get aerial(){return aerialP},resetAll(){reset()},shake(a){shake=Math.max(shake,a)},get fatigue(){return fatigue}}
+return {acts:{enterDoor,leaveDoor,visShow,visHide,visTalk,visPose,markChart,balcony,windowLook,tea,eat,call,standStretch,doTired,clockCheck,pace,music,fidget},dbg(o){shotLock=true;shot=o;shotName='dbg'},force,update,setChar,setMode,setShot,showClock,reset,setLevel,setSpeaking,setEmotion,setProgress,me,go,PO,NODE,get mode(){return mode},get block(){return blockName},get aerial(){return aerialP},resetAll(){reset()},shake(a){shake=Math.max(shake,a)},get fatigue(){return fatigue}}
 })();
 
 
@@ -1612,7 +1640,7 @@ function stopClip(){try{if(curClip){curClip.pause();curClip.currentTime=0}}catch
 function warmClips(){if(clipWarmed)return;clipWarmed=true;const ks=Object.keys(VCLIP).filter(t=>{const k=VCLIP[t].k;return /_01$/.test(k)||k==='voice_sample'});let i=0;
  const step=function(){for(let n=0;n<4&&i<ks.length;n++,i++){const c=VCLIP[ks[i]];if(!clipEls[c.k]){try{const el=new Audio(clipURL(c.k,false));el.preload='auto';clipEls[c.k]=el}catch(e){}}}if(i<ks.length)setTimeout(step,150)};
  setTimeout(step,800)}
-window.Say=function(en,arb,emo){if(!window.__sayOn){const __n=performance.now();if(__evBusy||__n-__lastSay<9000)return 0;__lastSay=__n}emo=emo||'normal';const txt=arb||en;const ev=EMV[emo]||EMV.normal;
+window.Say=function(en,arb,emo){if(!window.__sayOn){const __n=performance.now();if(__evBusy||__n-__lastSay<((Dir.me&&Dir.me.seated)?180000:9000))return 0;__lastSay=__n}emo=emo||'normal';const txt=arb||en;const ev=EMV[emo]||EMV.normal;
  function deviceVoice(){let done=false;
   try{if(window.NAT&&NAT.say){NAT.say(txt,(pref.girl?1.16:.84)*ev[0],.88*ev[1],myVoice());done=true}else if(window.NAT&&NAT.speak){NAT.speak(txt,(pref.girl?1.2:.88)*ev[0],.86*ev[1]);done=true}}catch(e){}
   if(!done){try{const u=new SpeechSynthesisUtterance(txt);u.lang='ar-EG';const v=pickVoice('ar');if(v){u.voice=v;u.lang=v.lang}
@@ -1715,6 +1743,31 @@ EVENTS.push(
    yield* __me('كل علامة هنا يوم عدّى بتعب.');yield* __me('وكل يوم بيقربني من حاجة أحلى.');yield* __me('هعمل فخر لأهلي، وهكبر.')}},
  {n:'coldBlanket',run:function*(){yield* Dir.acts.standStretch();
    yield* __me('البرد النهارده مش طبيعي.');yield* __me('هعمل كوباية شاي سخنة وأكمل.');yield* Dir.acts.tea()}}
+);
+
+function* __door(kind,who){yield* Dir.acts.enterDoor();Snd.knock&&0;Dir.acts.visShow(kind);yield .8}
+EVENTS.push(
+ {n:'gfvisit',run:function*(){const she=__she(),kind=she?'friend':'gf',w=VG+(she?1:0);Snd.knock();yield 2;
+   yield* Dir.acts.enterDoor();Dir.acts.visShow(kind);yield .6;Dir.acts.visTalk(1);
+   yield* __v(w,she?'صباح الخير، جبتلك سندوتشات.':'إزيك يا حبيبي؟ قلت أعدي عليك.');Dir.acts.visTalk(0);
+   yield* __me(she?'تعالي، اتفضلي، أنا بذاكر من بدري.':'وحشتني! أنا في ضغط بس مبسوط إنك جيتي.');
+   Dir.acts.visTalk(1);yield* __v(w,she?'أنا عارفة إنك هتعملها.':'مش عايزاك تتعب نفسك أوي.');Dir.acts.visTalk(0);
+   yield* __me('لازم أخلص، ده طريقي.');Dir.acts.visTalk(1);yield* __v(w,'أنا واثقة فيك. يلا همشي عشان متتعطلش.');Dir.acts.visTalk(0);
+   yield* __me('ربنا يخليكي ليا.');yield* Dir.acts.leaveDoor()}},
+ {n:'friendvisit',run:function*(){Snd.knock();yield 2;yield* Dir.acts.enterDoor();Dir.acts.visShow('friend');yield .6;Dir.acts.visTalk(1);
+   yield* __v(0,'يا عم إنت متقفل على نفسك ليه؟ تعالى نخرج شوية.');Dir.acts.visTalk(0);
+   yield* __me('مش هينفع النهارده، عندي حاجة لازم تخلص.');Dir.acts.visTalk(1);yield* __v(0,'ماشي يا بطل. ربنا معاك.');Dir.acts.visTalk(0);
+   yield* __me('بعد ما أخلص أنا اللي أعزمك.');yield* Dir.acts.leaveDoor()}},
+ {n:'deliveryDoor',run:function*(){Snd.knock();yield 2;yield* Dir.acts.enterDoor();Dir.acts.visShow('delivery');yield .6;Dir.acts.visTalk(1);
+   yield* __v(3,'أوردر حضرتك وصل. بالهنا والشفا!');Dir.acts.visTalk(0);yield* __me('تسلم إيدك، ده جه في وقته.');
+   yield* Dir.acts.leaveDoor();yield* Dir.acts.eat();yield* __me('الأكل الساخن في البرد ده حاجة تانية.')}},
+ {n:'momvisit',run:function*(){Snd.knock();yield 2;yield* Dir.acts.enterDoor();Dir.acts.visShow('mom');yield .6;Dir.acts.visTalk(1);
+   yield* __v(VG+2,'جبتلك أكل سخن يا حبيبي. متنساش تاكل.');Dir.acts.visTalk(0);yield* __me('تسلم إيدك يا ماما، متتعبيش نفسك.');
+   Dir.acts.visTalk(1);yield* __v(VG+2,'تعبك مش هيروح، ربنا معاك.');Dir.acts.visTalk(0);yield* __me('دعواتك يا ماما.');
+   yield* Dir.acts.leaveDoor();yield* Dir.acts.eat()}},
+ {n:'courierBox',run:function*(){Snd.knock();yield 2;yield* Dir.acts.enterDoor();Dir.acts.visShow('courier');yield .6;Dir.acts.visTalk(1);
+   yield* __v(3,'شحنة باسمك، وقّع هنا لو سمحت.');Dir.acts.visTalk(0);yield* __me('الكتب اللي كنت مستنيها وصلت!');
+   yield* Dir.acts.leaveDoor();yield* __me('كده معايا مرجع جديد. يلا بينا.')}}
 );
 function __planEvents(sec){
  __evTimes=[];__evIdx=0;__evElapsed=0;__evBusy=0;

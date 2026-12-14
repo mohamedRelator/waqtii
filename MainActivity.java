@@ -16,6 +16,9 @@ import android.speech.tts.Voice;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
+import android.net.Uri;
 import android.webkit.WebView;
 import java.util.Locale;
 
@@ -23,6 +26,7 @@ public class MainActivity extends Activity {
     WebView web;
     TextToSpeech tts;
     boolean ttsReady = false;
+    ValueCallback<Uri[]> fileCb;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -46,9 +50,32 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) { try { fileCb.onReceiveValue(null); } catch (Exception e) { } }
+                fileCb = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("audio/*");
+                    startActivityForResult(Intent.createChooser(i, "اختار أغنية"), 77);
+                } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "NAT");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override protected void onActivityResult(int rc, int res, Intent d) {
+        super.onActivityResult(rc, res, d);
+        if (rc == 77 && fileCb != null) {
+            Uri[] r = null;
+            if (res == RESULT_OK && d != null && d.getData() != null) r = new Uri[]{d.getData()};
+            fileCb.onReceiveValue(r);
+            fileCb = null;
+        }
     }
 
     @Override protected void onResume() {
