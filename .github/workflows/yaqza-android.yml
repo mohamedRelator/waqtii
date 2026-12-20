@@ -1,0 +1,82 @@
+name: Build Yaqza APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'yaqza/**'
+      - '.github/workflows/yaqza-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: yaqza
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Generate app icons
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@3 generate --android
+
+      - name: Allow microphone and speech recognition
+        run: |
+          python3 - <<'EOF'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          add = ""
+          if "android.permission.RECORD_AUDIO" not in s:
+              add += '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+          if "android.speech.RecognitionService" not in s:
+              add += '    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n'
+          s = s.replace("</manifest>", add + "</manifest>")
+          open(p, "w", encoding="utf-8").write(s)
+          EOF
+          cat android/app/src/main/AndroidManifest.xml
+
+      - name: Sync web files and plugins
+        run: npx cap sync android
+
+      - name: Use the fixed signing key (so updates install over old versions)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
+      - name: Build APK
+        working-directory: yaqza/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Keep a copy as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yaqza-apk
+          path: yaqza/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk yaqza.apk
+          gh release create "yaqza-v${{ github.run_number }}" yaqza.apk \
+            --title "يقظة v${{ github.run_number }}" \
+            --notes "نزّل yaqza.apk وثبّته على أندرويد (اسمح بالتثبيت من مصدر غير معروف لو طلب)." \

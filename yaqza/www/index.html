@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1b3f">
+<title>يقظة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='38' fill='%23ffb3c6'/%3E%3Ccircle cx='50' cy='14' r='10' fill='%23ffd54a'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b1b3f; --navy2:#12275a; --card:#16306b; --card2:#1b3a82;
+  --blue:#4aa3ff; --glow:#7cc4ff; --pink:#ffb3c6; --pink2:#ff8fab;
+  --yellow:#ffd54a; --white:#f4f7ff; --muted:#a9b9e0; --green:#62c370;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  color:var(--white); min-height:100vh;
+  background:
+    radial-gradient(900px 500px at 80% -10%, rgba(74,163,255,.28), transparent 60%),
+    radial-gradient(700px 400px at 0% 20%, rgba(255,179,198,.12), transparent 60%),
+    linear-gradient(180deg,var(--navy) 0%, #081230 100%);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+#mascot{width:84px;height:84px;flex:none;filter:drop-shadow(0 6px 18px rgba(124,196,255,.45))}
+#mascot img,#mascot svg{width:100%;height:100%;object-fit:contain;display:block}
+.brand h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.5px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.gear{margin-inline-start:auto;background:rgba(255,255,255,.08);border:0;color:var(--white);width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.tabs{display:flex;gap:8px;background:rgba(255,255,255,.06);padding:6px;border-radius:999px;margin:10px 0 16px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:10px;border-radius:999px;cursor:pointer}
+.tab.on{background:linear-gradient(135deg,var(--blue),#6fb8ff);color:#06183d;box-shadow:0 4px 16px rgba(74,163,255,.4)}
+.card{background:linear-gradient(160deg,var(--card),var(--navy2));border:1px solid rgba(124,196,255,.18);border-radius:var(--r);padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+label.q{display:block;font-weight:700;margin-bottom:10px;font-size:17px}
+textarea{width:100%;min-height:96px;resize:vertical;border-radius:16px;border:1px solid rgba(124,196,255,.25);background:rgba(8,18,48,.55);color:var(--white);font:inherit;font-size:16px;padding:12px 14px;outline:none}
+textarea:focus{border-color:var(--glow);box-shadow:0 0 0 3px rgba(124,196,255,.2)}
+textarea::placeholder{color:#7f92c4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid rgba(124,196,255,.3);background:rgba(255,255,255,.05);color:var(--white);font:inherit;font-size:14px;padding:7px 13px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--pink);color:#4a1230;border-color:var(--pink);font-weight:700}
+.row{display:flex;gap:12px;align-items:center;margin-top:6px}
+.mic{flex:none;width:68px;height:68px;border-radius:50%;border:0;cursor:pointer;font-size:28px;color:#4a1230;background:radial-gradient(circle at 30% 30%,#ffd3df,var(--pink2));box-shadow:0 0 0 0 rgba(255,143,171,.6),0 8px 22px rgba(255,143,171,.45)}
+.mic.rec{animation:pulse 1.2s infinite;background:radial-gradient(circle at 30% 30%,#ff9fb5,#ff4f7a)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,79,122,.65)}100%{box-shadow:0 0 0 22px rgba(255,79,122,0)}}
+.go{flex:1;height:56px;border:0;border-radius:18px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;color:#3a2a00;background:linear-gradient(135deg,var(--yellow),#ffb938);box-shadow:0 8px 22px rgba(255,213,74,.35)}
+.go:disabled{opacity:.6}
+.hint{color:var(--muted);font-size:13px;margin:10px 2px 0;min-height:18px}
+#out{margin-top:18px}
+.out-title{font-weight:800;font-size:18px;margin:4px 2px 12px}
+.item{background:linear-gradient(160deg,#18356f,#13295c);border:1px solid rgba(124,196,255,.18);border-radius:20px;padding:14px 16px;margin-bottom:12px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.item h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.b-s{background:rgba(255,213,74,.18);color:var(--yellow)}
+.b-k{background:rgba(255,179,198,.18);color:var(--pink)}
+.b-c{background:rgba(98,195,112,.18);color:var(--green)}
+.why{margin:0 0 4px;line-height:1.7}
+.sub{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.empty{text-align:center;padding:18px;color:var(--muted);line-height:1.8}
+.tip{margin-top:14px;text-align:center;background:rgba(98,195,112,.12);border:1px solid rgba(98,195,112,.3);border-radius:18px;padding:12px;line-height:1.8}
+.search{width:100%;border-radius:999px;border:1px solid rgba(124,196,255,.25);background:rgba(8,18,48,.55);color:var(--white);font:inherit;padding:11px 16px;margin-bottom:10px;outline:none}
+.istighfar{margin:26px auto 0;display:block;border:0;border-radius:20px;padding:12px 20px;font:inherit;font-weight:700;color:var(--white);background:rgba(255,255,255,.08);cursor:pointer}
+.istighfar b{color:var(--yellow)}
+.foot{color:#7f92c4;font-size:12.5px;line-height:1.8;text-align:center;margin-top:16px}
+dialog{border:1px solid rgba(124,196,255,.3);border-radius:22px;background:var(--navy2);color:var(--white);width:min(92vw,440px);padding:18px;font-family:inherit}
+dialog::backdrop{background:rgba(3,8,24,.7)}
+dialog h2{margin:0 0 10px;font-size:18px}
+dialog input[type=text]{width:100%;direction:ltr;border-radius:12px;border:1px solid rgba(124,196,255,.3);background:rgba(8,18,48,.6);color:var(--white);padding:10px;font:inherit;margin:8px 0}
+dialog .sw{display:flex;gap:10px;align-items:center;margin:8px 0}
+dialog small{color:var(--muted);line-height:1.7;display:block}
+dialog button{margin-top:12px;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.save{background:var(--blue);color:#06183d}.close{background:rgba(255,255,255,.1);color:var(--white);margin-inline-start:8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0e2457;border:1px solid var(--glow);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div id="mascot"></div>
+    <div class="brand"><h1>يقظة</h1><p>قبل ما تقع.. اتأكد ✨</p></div>
+    <button class="gear" id="gear" aria-label="إعدادات">⚙</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-t="check">افحص موقفي</button>
+    <button class="tab" data-t="list">القايمة كاملة</button>
+  </div>
+
+  <section id="p-check">
+    <div class="card">
+      <label class="q" for="ta">إنت فين دلوقتي؟ وبتعمل إيه؟</label>
+      <textarea id="ta" placeholder="مثلًا: قاعد في مجلس مع أصحابي وبنتكلم عن ناس.."></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
+        <button class="go" id="go">نبّهني ✨</button>
+      </div>
+      <p class="hint" id="hint">اضغط المايك وتكلم، أو اكتب، أو اختار مكانك من فوق.</p>
+    </div>
+    <div id="out"></div>
+  </section>
+
+  <section id="p-list" class="hide">
+    <input class="search" id="q" placeholder="دوّر في القايمة..">
+    <div class="chips" id="fchips"></div>
+    <div id="all"></div>
+  </section>
+
+  <button class="istighfar" id="ist">أستغفر الله وأتوب إليه · <b id="cnt">0</b></button>
+  <p class="foot">يقظة تذكير ومساعدة على المراجعة، مش فتوى. للأحكام اسأل أهل العلم الموثوقين.<br>القايمة مبنية على ما جمعه صاحب التطبيق وتحتاج مراجعة عالم قبل النشر.</p>
+</div>
+
+<dialog id="dlg">
+  <h2>إعدادات الذكاء الاصطناعي</h2>
+  <div class="sw"><input type="checkbox" id="aiOn"><label for="aiOn">استخدم الذكاء الاصطناعي في التحليل</label></div>
+  <small>رابط السيرفر الصغير (Worker) اللي بيخبّي مفتاح الـ API:</small>
+  <input type="text" id="aiUrl" placeholder="https://yaqza.xxxx.workers.dev">
+  <small>لو اتفعّل، وصف موقفك بيتبعت للسيرفر عشان التحليل. ماتكتبش أسماء أو بيانات تعريفية. من غيره، التطبيق بيشتغل أوفلاين بمطابقة الكلمات.</small>
+  <button class="save" id="aiSave">حفظ</button><button class="close" id="aiClose">إغلاق</button>
+</dialog>
+<div id="toast"></div>
+
+<script>
+/* ========= إعداد الذكاء الاصطناعي: ضع رابط الـ Worker هنا أو من شاشة الإعدادات ========= */
+const AI_URL = "";
+
+/* ========= القايمة: [النوع, شائع, العنوان, ليه/إزاي, كلمات مفتاحية] =========
+   النوع: s = الشرك الخفي، k = الكبائر. تقدر تعدّل أو تضيف هنا بسهولة. */
+const D = [
+["s",0,"اتباع الأحبار والدعاة عكس الكتاب","لما تاخد كلام شيخ أو داعية وهو بيخالف القرآن والسنة، وتقدّم كلامه على النص.","شيخ داعيه فتوي عالم اتبع قال الشيخ خالف حلل حرم كلام الشيخ"],
+["s",0,"زيارة الأضرحة والمقامات بنية الرزق والدعاء منهم","الرزق والنفع بيد الله وحده؛ ادعُه هو مباشرة من غير واسطة.","ضريح مقام ولي سيدي مولد زياره قبر حسين زينب بدوي رزق نذر مسجد"],
+["s",0,"اتخاذ الملائكة والأنبياء أولياء وأربابًا","هم عباد لله، فلا نستغيث بهم ولا نعظّمهم كأنهم بيتصرفوا في الكون.","ملايكه ملائكه نبي انبياء استغاثه اشفع يا رسول الله يا جبريل"],
+["s",0,"الرياء","لما تعمل الخير عشان الناس تشوفك وتمدحك. جدّد نيتك لله قبل العمل.","رياء شوف يشوفوني مدح يمدحوني صوره ستوري نشر صدقه صلاه قيام صيام تباهي ناس عرض"],
+["s",1,"التشاؤم","لما تحس إن يوم أو رقم أو طير أو شخص هيجيب النحس. توكّل على الله وامضِ.","نحس شوم تشاؤم تطير فال بوم غراب رقم يوم نحس بالفال"],
+["s",0,"الخوف من الحسد","خوف زايد من العين لحد ما يتعلق القلب بيها أو تلبس خرزة أو حجاب. تحصّن بالأذكار وتوكل على الله.","حسد عين خرزه حجاب تميمه خمسه كف حدوه خايف عين"],
+["s",1,"الحلف بغير الله","الحلف بالنبي أو الأمانة أو أبويا أو الشرف. الحلف يكون بالله وحده.","احلف حلف والنبي بحياه حياه ورحمه امانه شرف ابويا قسم وحياتك"],
+["s",0,"إشراك أحد مع الله في المشيئة","قول زي: «ما شاء الله وشئت» أو «لولا الله وفلان». قل «ثم» بدل الواو.","لولا شاء وشئت ماشاءالله وانت ربنا وفلان ربنا وانت"],
+["s",0,"سب الدهر","الزمن والأيام خلق الله؛ سبّها اعتراض على المُقدِّر.","دهر زمن زمان وحش يوم اسود ايام نيله ملعونه سب الايام"],
+["s",1,"الذهاب للعرّافين والمشعوذين وتصديقهم","الأبراج وقراءة الفنجان والكف والسحرة ادّعاء لعلم الغيب.","عرافه كاهن برج ابراج حظك قارئه فنجان تاروت منجم كف مشعوذ دجال سحر شيخ فتح"],
+["s",0,"إسناد الفضل لغير الله أو للأسباب","نجاحك أو نجاتك تنسبها للواسطة أو الذكاء أو الحظ وتنسى فضل الله.","لولا فضل نجحت بسبب شاطر واسطه حظ ذكائي بفضل نعمه"],
+
+["k",1,"سماع الأغاني (جهرًا وسرًّا)","من ذنوب الخلوات اللي بتمرّ بسهولة، خصوصًا مع السماعات واليوتيوب.","اغاني اغنيه موسيقي مزيكا سماعات يوتيوب كليب طرب سبوتيفاي مهرجان"],
+["k",1,"عقوق الوالدين","رفع الصوت أو الإهمال أو الجفاء معهم. حتى كلمة «أف» ماينفعش.","ابويا امي اهلي زعق اف صوت عالي رد عليهم ماكلمهمش والدي والدتي اتخانقت"],
+["k",1,"قول الزور","شهادة أو كلام باطل بيضيّع حق حد أو يجمّل الباطل.","شهاده زور كلام باطل محكمه اشهد شاهد زور تزوير"],
+["k",0,"الزنا","قرّب من الأسباب بالابتعاد عنها: الخلوة والنظر والكلام اللي بيجرّ لحرام.","زنا علاقه حرام خلوه بنت صاحبتي خطيبتي شات حب"],
+["k",1,"أذى الجار أو الناس","إزعاج وصوت عالي وركنة تضايق وكلمة تجرح.","جار جيران صوت ازعاج ركن عربيه اذي ضايق"],
+["k",0,"قتل الغير أو النفس","النفس أمانة، وأي عنف أو إيذاء بالغ بيبدأ بخناقة أو غضب.","قتل انتحار ضرب خناقه سلاح مطواه عنف"],
+["k",1,"ترك الصلاة","التأجيل والنوم والانشغال بالموبايل أو الشغل كلها طرق توصّل لتركها.","صلاه فجر ظهر عصر مغرب عشاء نوم اجل موبايل مشغول اذان"],
+["k",0,"ترك الزكاة","لو المال بلغ النصاب وحال عليه الحول، الزكاة حق للفقراء مش منّة.","زكاه فلوس نصاب ذهب حول مال"],
+["k",0,"ترك صوم رمضان دون عذر","الفطر من غير عذر شرعي من الكبائر.","رمضان صيام فطر افطار صايم"],
+["k",0,"ترك الحج مع القدرة عليه","لو استطعت بالمال والصحة، ماتأجّلش.","حج استطاعه مناسك"],
+["k",1,"الكذب","كذبة صغيرة للهروب من موقف أو تجميل كلام، وبتكبر مع الوقت.","كدب اكذب كذبه حلف كذب مدير اجازه عذر تبرير هقوله ازاي اتهرب"],
+["k",1,"الغيبة","تذكر أخاك بما يكره في غيابه، حتى لو كان صحيح. اسكت أو غيّر الموضوع.","غيبه فلان كلام عن حد قعده سيره ناس بنتكلم عنه مجلس بنتكلم شايفه بيقول عنه"],
+["k",1,"النميمة","نقل كلام من حد لحد عشان تفسد بينهم.","نميمه نقل كلام فلان قال عنك بيني وبين بلغني"],
+["k",0,"المنّ","تفتكّر الناس بفضلك وإحسانك عليهم.","من منيه فضل عليك ساعدتك عملت معاك الصدقه افتكر"],
+["k",0,"البخل","منع الحق الواجب أو التضييق على النفس والناس بدافع الحرص.","بخل ابخل منع صدقه مساعده شحيح"],
+["k",0,"قطع الرحم","مقاطعة القرايب أو الجفاء معاهم بسبب زعل أو خلاف.","رحم قاطع قرايب خالتي عمي مقاطعه اخويا اخوي عمتي خلاف عيله"],
+["k",0,"تشبّه الرجال بالنساء وعكسه","في اللبس أو الحركة أو الكلام.","تشبه بنات ولاد لبس مكياج ميوعه"],
+["k",0,"الكذب على الله ورسوله","نشر حديث من غير تأكد إنه صحيح، أو نسبة كلام لله أو للنبي من غير علم.","حديث ضعيف موضوع قال النبي نشر منقول بوست ادعيه شير رسول الله"],
+["k",0,"اللواط","فعل قوم لوط.","لواط شذوذ مثلي"],
+["k",1,"قذف المحصنات","اتهام حد بالزنا أو سيرته من غير دليل.","قذف اتهام سمعه عرض بنت سيره زنا اتهم شرف"],
+["k",0,"سب الصحابة","الصحابة قدوة، والسب فيهم من أبواب الفتنة.","صحابه سب شيعه خلاف عمر ابوبكر عايشه"],
+["k",0,"القمار (لعب الأومار)","كل لعب فيه رهان بالمال، حتى لو بسيط أو أونلاين.","قمار لعب رهان بيتنج مراهنه كوتشينه نرد العاب حظ تخمين مراهنات"],
+["k",0,"أكل مال اليتيم","أي تصرف في مال يتيم من غير حق.","يتيم ميراث وصي"],
+["k",0,"إنقاص الميزان","الغش في الكيل والوزن والسعر والمواصفات.","ميزان كيل غش تاجر بيع وزن بخس سلعه زبون"],
+["k",1,"الظلم","أخذ حق، أو تجاوز، أو استغلال ضعف حد.","ظلم ظلمت حق اخد حقه استغل مظلوم"],
+["k",0,"أكل المال الحرام","كسب من مصدر مشبوه أو غير مشروع.","حرام رشوه سرقه مكسب فلوس شغل مشبوه نصب"],
+["k",0,"الربا","الفايدة على القروض وبعض أنواع بطاقات الائتمان والأقساط.","ربا فايده قرض بنك قسط بطاقه ائتمان تقسيط"],
+["k",0,"التألّي على الله","لما تحلف إن ربنا مش هيغفر لفلان أو مش هيهديه. الأمر لله وحده.","والله ماربنا يغفر له مش هيتوب مايدخل الجنه عمره ما ربنا مش هيسامحه"],
+["k",0,"الذبح لغير الله","الذبح تقرّبًا لولي أو جن أو صاحب مقام.","دبح ذبح نذر سيدي عجل قربان"],
+["k",0,"تغيير منار الأرض","تحريك علامات حدود الأرض وسرقة شبر من أرض الجار.","حدود ارض جاري زراعه متر قطعه سور"],
+["k",0,"الوشم","رسم الوشم على الجلد.","وشم تاتو"],
+["k",0,"عدم التنزّه من البول","ترشيش البول على الملابس أو الجسم وعدم الاستنجاء الكامل.","بول حمام ترشيش استنجاء دوره مياه"],
+["k",0,"عدم إعطاء الأجير أجره","تأخير أو انتقاص أجر العامل أو الموظف.","عامل اجير اجره شغال مرتب تاخير عمال موظفين راتب"],
+["k",0,"إتيان الزوجة في الدبر","محرّم حتى بين الزوجين.","زوجتي مراتي علاقه زوجيه"],
+["k",0,"التبرّج","إظهار الزينة والكشف أمام الأجانب.","تبرج زينه خروج لبس كشف مكياج"],
+["k",0,"دعاء الناس إلى الضلالة","ترويج فكرة أو شبهة أو محتوى بيبعد الناس عن الحق.","دعوه ضلاله انشر فكر شبهه ترويج محتوى تشكيك"],
+["k",0,"عدم رد الدين","المماطلة في سداد الدين مع القدرة.","دين سلف مماطله فلوس ارجع قرض استلفت"],
+["k",0,"الفرار من الزحف","ترك الصف والهروب وقت القتال المشروع.","حرب هروب جيش معركه تجنيد"],
+["k",0,"الرشوة","دفع أو أخذ مال مقابل تمرير مصلحة.","رشوه اكراميه واسطه هديه موظف دفع تمشيه"],
+["k",0,"معاداة أولياء الله","إيذاء الصالحين أو السخرية منهم بسبب التزامهم.","عدا ولي صالح اذى متدين ملتزم سخريه الملتزمين لحيه نقاب"],
+["k",0,"الأمن من مكر الله","الاستهتار بالذنب وتأجيل التوبة وكأن مفيش حساب.","مش خايف مستهتر هتوب بعدين اذنب متساهل بعدين"],
+["k",0,"عدم قراءة الفاتحة في الصلاة","ركن في الصلاة عند أكثر أهل العلم.","فاتحه صلاه قراءه"],
+["k",1,"القنوط من رحمة الله","اليأس إن ربنا مش هيغفر لك، مع إن بابه مفتوح دايمًا.","يأس مش هيغفر ياس قنوط استسلام ذنوبي كتير مفيش فايده خلاص"],
+["k",1,"سوء الظن بالله","لما تفتكر إن ربنا بيعاقبك أو ظلمك أو مش سامعك.","ربنا بيعاقبني ليه انا ربنا مش بيسمعني ظلمني ربنا ليه ربنا"],
+["k",1,"القول على الله بغير علم","تقول «ده حرام» أو «ده حلال» أو «ربنا عايز كده» من غير دليل.","حرام حلال افتي من دماغي ربنا عايز اكيد فتوي افتي"],
+["k",0,"وطء الحائض","الجماع وقت الحيض.","حيض جماع زوجتي مراتي"],
+["k",1,"كتم العلم","تسكت عن نصيحة أو معلومة دينية مهمة وانت محتاجها الناس.","كتم علم سكت مش هقول نصيحه معلومه دين اسكت"],
+["k",0,"الغلول وخيانة المال العام","أخذ من مال عام أو عهدة من غير حق.","غلول مال عام اختلاس شغل عهده سرقه شركه"],
+["k",0,"تحريم الحلال وتحليل الحرام","تغيّر حكم الله بالهوى أو الراحة.","حرمت حلال احلل حرام مفيش حاجه اسمها"],
+["k",0,"عدم الوفاء بالعهد","وعد أو عقد أو اتفاق وعدت بيه ومانفّذتوش.","عهد وعد وفا اخلاف وعد غدر اتفاق عقد"],
+["k",0,"قتال المسلمين","السلاح والخناقات اللي بتوصل لدم المسلم.","قتال خناقه سلاح فتنه دم"],
+["k",0,"تتبّع عورات المسلمين","التجسس وتتبع الفضايح وسقطات الناس.","تجسس فضايح اتجسس عورات بتتبع سر اتفرج موبايل حد بحث ورا حساب بتاع"],
+["k",1,"الحسد","تمنّي زوال النعمة عن غيرك أو الضيق من خيره.","حسد غيره حاقد غيران نعمه عينه بيتفاخر شايف"],
+["k",1,"المجاهرة بالمعصية","إعلان الذنب أو التفاخر بيه بدل الستر.","مجاهره ذنب اعلن انشر ذنبي بتفاخر بالمعصيه ستوري سهره بفتخر"],
+["k",0,"عدم غسل الأعقاب في الوضوء","ترك العقب من غير غسل كامل.","وضوء كعب عقب وضو غسل"],
+["k",0,"الكبر","احتقار الناس ورفض الحق لأنه جاي من حد أقل منك.","كبر تكبر استعلاء احتقار مغرور انا احسن غرور"],
+["k",0,"لبس الحرير والذهب للرجال","محرّم على الرجال.","حرير ذهب خاتم سلسله دبله دهب"],
+["k",0,"الانتساب إلى غير الأب","ادّعاء نسب غير حقيقي.","ابويا نسب ادعاء نسب عيلة"],
+["k",1,"اللعن","كثرة اللعن والشتيمة بالدعاء بالطرد من الرحمة.","لعن العن يلعن ملعون يلعن ابوك شتيمه سب دين"],
+["k",0,"وصل الشعر","الباروكة وإضافات الشعر الصناعية للوصل.","باروكه وصل شعر اكستنشن"],
+["k",0,"الكذب في المنام","ادّعاء رؤيا ما رأيتهاش.","حلم رؤيا منام فسرلي"],
+["k",0,"اتخاذ ذي الروح هدفًا للرماية","تعذيب حيوان أو طير للتسلية أو للتصويب عليه.","رمايه صيد تسليه طير تصويب خرطوش قطه كلب حيوان"],
+["k",0,"حمل السلاح على المسلم","التهديد أو الإشارة بالسلاح أو الأداة الحادة حتى مزاحًا.","سلاح سيف مطواه تهديد هزار سكينه"],
+["k",0,"اللطم والنياحة على الميت","الصراخ وشق الهدوم والندب في العزاء.","لطم نواح عزاء ندب صراخ شق هدوم ميت جنازه وفاه"],
+["k",0,"الطعن في الأنساب","السخرية من عيلة أو أصل حد.","نسب سخريه من عيله اصل عيله اهله"],
+["k",0,"الشرب في إناء الفضة","محرّم الأكل والشرب في آنية الفضة.","فضه اناء كوبايه"],
+["k",0,"الإضرار بالوصية","حرمان وارث أو التحايل على الميراث والوصية.","وصيه ميراث ورث وصي تركه"],
+["k",0,"قطع الطريق","ترويع الناس واعتراضهم بالقوة.","قطع طريق ترويع سرقه بلطجه"],
+["k",0,"الدياثة","إقرار الأهل على الفاحشة وعدم الغيرة على المحارم.","غيره زوجتي اهلي اهمال ما يغارش بنت خروج اختي"],
+["k",0,"تغيير خلق الله","تغييرات في الخلقة بقصد الزينة المحرمة كالنمص والتفليج.","تجميل عمليات نمص تفليج تعديل حواجب"]
+];
+
+const SITS = [
+ ["في مجلس/قعدة","قعده مجلس اصحاب كلام فلان غيبه سيره ضحك سخريه حلف كذب شيخ ناس"],
+ ["في الشغل","شغل مدير زميل رشوه عهده اجير وقت كذب اجازه مرتب موظف"],
+ ["على السوشيال","موبايل سوشيال ستوري تعليق نشر صوره اغاني يوتيوب بوست لعن شير"],
+ ["في الشارع","شارع مواصلات ميكروباص نظر بنات زحمه شتيمه لعن خناقه جار"],
+ ["في السوق","سوق بيع شراء ميزان سعر زبون ربا قرض غش دين حلف"],
+ ["في البيت","بيت ابويا امي اخويا جار زوجتي ولاد صوت اغاني صلاه"],
+ ["فرح أو عزاء","فرح عزاء اغاني مناسبه لطم نواح ندب تبرج ذهب"],
+ ["مذاكرة/امتحان","امتحان غش مذاكره دكتور كذب حسد"],
+ ["قبل النوم","نوم فجر صلاه موبايل ذنب مجاهره"]
+];
+
+const CAT = {s:["الشرك الخفي","b-s"],k:["الكبائر","b-k"]};
+const $ = s => document.querySelector(s);
+const norm = s => String(s).replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").toLowerCase();
+const items = D.map((r,i)=>({id:i,cat:r[0],c:r[1],t:r[2],w:r[3],kw:norm(r[4]).split(/\s+/).filter(Boolean),tn:norm(r[2])}));
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),3200)}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ----- الشخصية: لو وضعت mascot.png جنب الملف هتظهر، وإلا الرسمة دي ----- */
+const FALLBACK_SVG = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="g" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd3df"/><stop offset="1" stop-color="#ff9fb8"/></radialGradient>
+<radialGradient id="b" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#ffd54a"/></radialGradient></defs>
+<circle cx="100" cy="30" r="30" fill="#ffd54a" opacity=".25"/>
+<circle cx="100" cy="28" r="16" fill="url(#b)"/><rect x="93" y="42" width="14" height="9" rx="3" fill="#8b5a2b"/>
+<g fill="url(#g)"><circle cx="58" cy="108" r="30"/><circle cx="100" cy="92" r="38"/><circle cx="142" cy="108" r="30"/><circle cx="72" cy="140" r="30"/><circle cx="128" cy="140" r="30"/><circle cx="100" cy="146" r="34"/></g>
+<path d="M30 200c6-38 38-52 70-52s64 14 70 52z" fill="#14161c"/>
+<g fill="none" stroke="#111" stroke-width="6"><rect x="62" y="108" width="34" height="30" rx="10"/><rect x="104" y="108" width="34" height="30" rx="10"/><path d="M96 120h8"/></g>
+<circle cx="80" cy="123" r="9" fill="#fff"/><circle cx="122" cy="123" r="9" fill="#fff"/><circle cx="82" cy="124" r="5.5" fill="#111"/><circle cx="124" cy="124" r="5.5" fill="#111"/>
+<path d="M90 152q10 8 20 0" fill="none" stroke="#c2506f" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+(function(){const m=$("#mascot");m.innerHTML=FALLBACK_SVG;const im=new Image();im.alt="يقظان";im.onload=()=>{m.innerHTML="";m.appendChild(im)};im.src="mascot.png"})();
+
+/* ----- التبويبات ----- */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  $("#p-check").classList.toggle("hide",b.dataset.t!=="check");
+  $("#p-list").classList.toggle("hide",b.dataset.t!=="list");
+});
+
+/* ----- الأماكن/المواقف ----- */
+const picked = new Set();
+SITS.forEach((s,i)=>{const c=el("button","chip",s[0]);c.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);c.classList.toggle("on")};$("#chips").appendChild(c)});
+
+/* ----- المطابقة الأوفلاين ----- */
+function localMatch(text){
+  const qn = norm(text), toks = new Set(qn.split(/[^\u0600-\u06FFa-z0-9]+/).filter(Boolean));
+  const cn = [...picked].map(i=>norm(SITS[i][1])).join(" ");
+  const ctoks = new Set(cn.split(/\s+/).filter(Boolean));
+  const res = [];
+  items.forEach(it=>{
+    let s=0, cs=0;
+    it.kw.forEach(w=>{
+      if(w.length<3 ? toks.has(w) : qn.includes(w)) s+=1;
+      if(ctoks.has(w)) cs+=.34;
+    });
+    if(qn.includes(it.tn)) s+=2;
+    const total = s+cs;
+    if(s>=1 || cs>=1.0) res.push({it,score:total+(it.c?.15:0)});
+  });
+  return res.sort((a,b)=>b.score-a.score).slice(0,6).map(r=>({id:r.it.id,why:null}));
+}
+
+/* ----- الذكاء الاصطناعي (اختياري عبر Worker) ----- */
+function aiConfig(){
+  const url=(store("yaqza_ai_url")||AI_URL||"").trim();
+  const on=store("yaqza_ai_on")==="1" || (!!AI_URL && store("yaqza_ai_on")===null);
+  return {url,on:on&&!!url};
+}
+async function aiMatch(text,url){
+  const ctx=[...picked].map(i=>SITS[i][0]).join("، ");
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+      body:JSON.stringify({text:(ctx?ctx+" — ":"")+text,items:items.map(i=>({id:i.id,t:i.t}))})});
+    if(!r.ok) throw new Error("http "+r.status);
+    const j=await r.json();
+    return (j.results||[]).filter(x=>items[x.id]).slice(0,5);
+  } finally {clearTimeout(to)}
+}
+
+/* ----- العرض ----- */
+function card(it,why,n){
+  const d=el("div","item");d.style.animationDelay=(n*60)+"ms";
+  const h=el("h3");h.appendChild(document.createTextNode(it.t));
+  const b=el("span","badge "+CAT[it.cat][1],CAT[it.cat][0]);h.appendChild(b);
+  if(it.c){h.appendChild(el("span","badge b-c","شائع"))}
+  d.appendChild(h);
+  if(why){d.appendChild(el("p","why",why));d.appendChild(el("p","sub",it.w))}
+  else d.appendChild(el("p","why",it.w));
+  return d;
+}
+function render(list,note){
+  const out=$("#out");out.innerHTML="";
+  if(!list.length){
+    const e=el("div","empty","ماوصلتش لذنب واضح مرتبط بكلامك. ده مش معناه إن الموقف سليم 100%؛ راجع نيتك، واحفظ لسانك وبصرك، وجرّب توصف موقفك بتفاصيل أكتر.");
+    out.appendChild(e);
+  } else {
+    out.appendChild(el("div","out-title","خلّي بالك، ممكن تقرّب من:"));
+    list.forEach((r,i)=>out.appendChild(card(items[r.id],r.why,i)));
+  }
+  out.appendChild(el("div","tip","لو حسّيت إنك وقعت في حاجة منهم: اقطعها فورًا، واستغفر، وانوي ماترجعش. التوبة بابها مفتوح. 🌿"));
+  if(note)out.appendChild(el("p","hint",note));
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+let busy=false;
+async function check(){
+  const text=$("#ta").value.trim();
+  if(busy)return;
+  if(!text && !picked.size){toast("اكتب أو سجّل أو اختار مكانك الأول");return}
+  busy=true;$("#go").disabled=true;$("#go").textContent="يقظان بيفكّر…";
+  const cfg=aiConfig();let list=null,note="";
+  if(cfg.on){
+    try{list=await aiMatch(text||"(من غير وصف)",cfg.url)}catch(e){note="الذكاء الاصطناعي مش متاح دلوقتي، استخدمت المطابقة العادية."}
+  }
+  if(!list||!list.length){const l=localMatch(text);if(!list||l.length)list=l}
+  render(list,note);
+  busy=false;$("#go").disabled=false;$("#go").textContent="نبّهني ✨";
+}
+$("#go").onclick=check;
+
+/* ----- التسجيل الصوتي ----- */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const NSR=NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins.SpeechRecognition:null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,nativeWired=false,nativeBase="";
+function setL(v){listening=v;$("#mic").classList.toggle("rec",v);$("#hint").textContent=v?"بسمعك.. اتكلم، واضغط المايك تاني لما تخلّص.":"اضغط المايك وتكلم، أو اكتب، أو اختار مكانك من فوق."}
+async function nativeToggle(){
+  if(listening){
+    try{await NSR.stop()}catch(e){}
+    setTimeout(()=>{if(listening){setL(false);if($("#ta").value.trim()&&!busy)check()}},700);
+    return;
+  }
+  try{
+    const av=await NSR.available();
+    if(!av.available){toast("التعرف على الصوت مش متاح على الجهاز ده");return}
+    let p=await NSR.checkPermissions();
+    if(p.speechRecognition!=="granted")p=await NSR.requestPermissions();
+    if(p.speechRecognition!=="granted"){toast("محتاج تسمح باستخدام المايك");return}
+    if(!nativeWired){
+      nativeWired=true;
+      NSR.addListener("partialResults",d=>{const t=(d.matches&&d.matches[0])||"";$("#ta").value=nativeBase+t});
+      NSR.addListener("listeningState",d=>{
+        if(d.status==="started")setL(true);
+        else if(d.status==="stopped"){const was=listening;setL(false);if(was&&$("#ta").value.trim()&&!busy)check()}
+      });
+    }
+    nativeBase=$("#ta").value?$("#ta").value.trim()+" ":"";
+    await NSR.start({language:"ar-EG",maxResults:1,partialResults:true,popup:false});
+    setL(true);
+  }catch(e){setL(false);toast("حصلت مشكلة في المايك، جرّب تاني")}
+}
+$("#mic").onclick=()=>{
+  if(NSR){nativeToggle();return}
+  if(!SR){toast("التسجيل الصوتي مش مدعوم هنا. افتح التطبيق من Chrome أو اكتب.");return}
+  if(listening){rec&&rec.stop();return}
+  rec=new SR();rec.lang="ar-EG";rec.interimResults=true;rec.continuous=false;
+  const base=$("#ta").value?$("#ta").value.trim()+" ":"";
+  rec.onstart=()=>setL(true);
+  rec.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$("#ta").value=base+t};
+  rec.onerror=e=>{setL(false);toast(e.error==="not-allowed"?"محتاج تسمح باستخدام المايك":"حصلت مشكلة في التسجيل، جرّب تاني")};
+  rec.onend=()=>{setL(false);if($("#ta").value.trim()&&!busy)check()};
+  try{rec.start()}catch(e){setL(false)}
+};
+
+/* ----- القايمة الكاملة ----- */
+let filt="all";
+[["all","الكل"],["s","الشرك الخفي"],["k","الكبائر"],["c","الشائعة"]].forEach(([k,l])=>{
+  const c=el("button","chip"+(k==="all"?" on":""),l);
+  c.onclick=()=>{filt=k;document.querySelectorAll("#fchips .chip").forEach(x=>x.classList.toggle("on",x===c));drawAll()};
+  $("#fchips").appendChild(c);
+});
+function drawAll(){
+  const q=norm($("#q").value.trim()),box=$("#all");box.innerHTML="";
+  let n=0;
+  items.forEach(it=>{
+    if(filt==="s"||filt==="k"){if(it.cat!==filt)return}
+    if(filt==="c"&&!it.c)return;
+    if(q&&!(it.tn.includes(q)||norm(it.w).includes(q)||it.kw.some(w=>w.includes(q))))return;
+    box.appendChild(card(it,null,0));n++;
+  });
+  if(!n)box.appendChild(el("div","empty","مفيش نتايج."));
+}
+$("#q").oninput=drawAll;drawAll();
+
+/* ----- الاستغفار ----- */
+let cnt=parseInt(store("yaqza_ist")||"0",10)||0;$("#cnt").textContent=cnt;
+$("#ist").onclick=()=>{cnt++;$("#cnt").textContent=cnt;store("yaqza_ist",String(cnt))};
+
+/* ----- الإعدادات ----- */
+const dlg=$("#dlg");
+$("#gear").onclick=()=>{const c=aiConfig();$("#aiOn").checked=c.on;$("#aiUrl").value=store("yaqza_ai_url")||AI_URL||"";dlg.showModal()};
+$("#aiClose").onclick=()=>dlg.close();
+$("#aiSave").onclick=()=>{store("yaqza_ai_url",$("#aiUrl").value.trim());store("yaqza_ai_on",$("#aiOn").checked?"1":"0");dlg.close();toast("اتحفظت الإعدادات")};
+</script>
+</body>
+</html>

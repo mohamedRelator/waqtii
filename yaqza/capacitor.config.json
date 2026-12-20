@@ -1,0 +1,8 @@
+{
+  "appId": "com.mohamedrelator.yaqza",
+  "appName": "يقظة",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b1b3f"
+  }
+}
